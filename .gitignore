@@ -1,0 +1,17 @@
+.env
+.env.local
+.env.*.local
+.env.*
+!.env.example
+.venv/
+node_modules/
+.next/
+out/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+data/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.neon

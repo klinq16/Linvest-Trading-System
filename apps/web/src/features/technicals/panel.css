@@ -1,0 +1,34 @@
+.technical-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid #dbe4d7;
+  margin: 16px 0;
+}
+.technical-metrics > div {
+  padding: 12px;
+  border-bottom: 1px solid #e6ebe3;
+  min-width: 0;
+}
+.technical-metrics dt {
+  font-size: 10px;
+  color: #64755e;
+}
+.technical-metrics dd {
+  margin: 5px 0 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .technical-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media print {
+  .technical-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    break-inside: avoid;
+  }
+  .technical-metrics dd {
+    font-size: 13px;
+  }
+}

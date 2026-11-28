@@ -1,0 +1,399 @@
+from datetime import datetime, timedelta, timezone
+from statistics import mean
+
+from pydantic import BaseModel, Field, model_validator
+from sqlalchemy import select
+
+from stock_platform.integrations.ssi import SSIError, ssi
+from stock_platform.modules.financials.service import (
+    ASSETS,
+    PROFIT,
+    REVENUE,
+    annuals,
+    applicable_ratio,
+    company_type,
+    financial_summary,
+    first,
+    peer_stats,
+)
+from stock_platform.modules.technicals.indicators import (
+    analyze_bars,
+    normalize_comparison,
+)
+from stock_platform.persistence.models import (
+    Annual,
+    Catalog,
+    NewsArticle,
+    NewsCoverage,
+    Symbol,
+)
+
+
+class ReportOptions(BaseModel):
+    years: int = Field(5, ge=3, le=6)
+    pe_bear: float | None = Field(None, gt=0, le=100)
+    pe_base: float | None = Field(None, gt=0, le=100)
+    pe_bull: float | None = Field(None, gt=0, le=100)
+    pb_bear: float | None = Field(None, gt=0, le=20)
+    pb_base: float | None = Field(None, gt=0, le=20)
+    pb_bull: float | None = Field(None, gt=0, le=20)
+
+    @model_validator(mode="after")
+    def validate_scenarios(self):
+        for kind in ("pe", "pb"):
+            values = [getattr(self, kind + "_" + k) for k in ("bear", "base", "bull")]
+            if any(v is not None for v in values) and (
+                any(v is None for v in values)
+                or not values[0] <= values[1] <= values[2]
+            ):
+                raise ValueError(
+                    "Kịch bản phải điền đủ ba mức, theo thứ tự bi quan ≤ cơ sở ≤ lạc quan."
+                )
+        return self
+
+
+def cagr(start, end, years):
+    return (
+        (end / start) ** (1 / years) - 1
+        if start is not None and end is not None and start > 0 and end > 0 and years > 0
+        else None
+    )
+
+
+def metric_mapping(values, catalog, candidates):
+    for code in candidates:
+        if first(values, [code]) is not None:
+            return {
+                "code": code,
+                "name": catalog.get(code, {}).get("name", code),
+                "value": values[code],
+            }
+    return {"code": None, "name": None, "value": None}
+
+
+def valuation_scenarios(eps, bvps, price, options):
+    methods = []
+    for kind, base, label in [
+        ("pe", eps, "P/E theo EPS báo cáo năm"),
+        ("pb", bvps, "P/B theo BVPS quy đổi"),
+    ]:
+        if base is None or base <= 0 or getattr(options, kind + "_base") is None:
+            continue
+        values = {
+            k: base * getattr(options, kind + "_" + k) for k in ("bear", "base", "bull")
+        }
+        methods.append(
+            {
+                "method": label,
+                "kind": kind,
+                "input": base,
+                "multiples": {
+                    k: getattr(options, kind + "_" + k)
+                    for k in ("bear", "base", "bull")
+                },
+                "values": values,
+            }
+        )
+    targets = {
+        k: mean(m["values"][k] for m in methods) if methods else None
+        for k in ("bear", "base", "bull")
+    }
+    return {
+        "methods": methods,
+        "targets": targets,
+        "upside": targets["base"] / price - 1 if price and targets["base"] else None,
+        "note": "Giả định bội số do người dùng nhập; nếu có hai phương pháp thì trọng số bằng nhau. Không phải giá mục tiêu/khuyến nghị đã kiểm chứng. P/B dùng vốn cuối FY và số CP hiện tại, không phải BVPS cùng thời điểm.",
+    }
+
+
+def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
+    rows = annuals(db, symbol.ticker, dataset)[-options.years :]
+    catalog = db.get(Catalog, dataset.id).data
+    latest = rows[-1] if rows else None
+    values = latest.values if latest else {}
+    selected = {
+        "revenue": REVENUE,
+        "profit": PROFIT,
+        "assets": ASSETS,
+        "liabilities": ["bs_tong_no_phai_tra", "bs_no_phai_tra"],
+        "equity": [
+            "bs_von_chu_so_huu_6cda78ae",
+            "bs_von_chu_so_huu_4d280b22",
+            "bs_von_chu_so_huu",
+        ],
+        "eps": ["is_lai_co_ban_tren_co_phieu"],
+        "cfo": [
+            "cf_luu_chuyen_tien_thuan_tu_cac_hoat_dong_san_xuat_kinh_doanh",
+            "cf_luu_chuyen_tien_thuan_tu_hoat_dong_kinh_doanh",
+        ],
+    }
+    mapping = {
+        key: metric_mapping(values, catalog["items"], candidates)
+        for key, candidates in selected.items()
+    }
+    sources = [
+        {
+            "item": "BCTC năm / tỷ số",
+            "source": "vn-annual-report-miner",
+            "as_of": f"FY{latest.year}" if latest else None,
+            "fetched_at": dataset.created_at,
+            "note": "Ngày nhập không phải ngày công bố; giữ công thức gốc.",
+        }
+    ]
+    limitations = list(dataset.manifest.get("notes", []))
+    prices = {"bars": [], "as_of": None, "fetched_at": None, "stale": False}
+    benchmark = {"bars": [], "as_of": None, "fetched_at": None}
+    for code, label in [(symbol.ticker, "Giá cổ phiếu"), ("VNINDEX", "VN-Index")]:
+        try:
+            payload = ssi.prices(code, 400)
+            if code == symbol.ticker:
+                prices = payload
+            else:
+                benchmark = payload
+            sources.append(
+                {
+                    "item": label,
+                    "source": payload["source"],
+                    "as_of": payload.get("as_of"),
+                    "fetched_at": payload.get("fetched_at"),
+                    "note": payload.get("basis", "")
+                    + (" Cache cũ do lỗi nguồn." if payload.get("stale") else ""),
+                }
+            )
+        except SSIError as error:
+            limitations.append(label + ": " + error.message)
+    shares = None
+    try:
+        metadata = ssi.security(symbol.ticker)
+        shares = metadata.get("shares")
+        sources.append(
+            {
+                "item": "Số cổ phiếu hiện tại",
+                "source": metadata["source"],
+                "as_of": None,
+                "fetched_at": metadata.get("fetched_at"),
+                "note": "listedShare tại lúc truy vấn, không phải số CP lịch sử hoặc số CP bình quân tính EPS.",
+            }
+        )
+    except SSIError as error:
+        limitations.append("Số cổ phiếu: " + error.message)
+    technical = analyze_bars(prices["bars"])
+    comparisons = normalize_comparison(prices["bars"], benchmark["bars"])
+    summary = financial_summary(rows)
+    growth = (
+        cagr(
+            summary[0]["profit"],
+            summary[-1]["profit"],
+            summary[-1]["year"] - summary[0]["year"],
+        )
+        if len(summary) >= 2
+        else None
+    )
+    quote = prices["bars"][-1]["close"] if prices["bars"] else None
+    eps = mapping["eps"]["value"]
+    bvps = (
+        mapping["equity"]["value"] / shares
+        if shares and mapping["equity"]["value"] is not None
+        else None
+    )
+    valuation = valuation_scenarios(eps, bvps, quote, options)
+    if not latest:
+        peer = {
+            "year": None,
+            "count": 0,
+            "metrics": [],
+            "note": "Không có BCTC để so sánh.",
+        }
+    else:
+        peer = peer_stats(db, symbol, dataset, latest.year)
+    peers = []
+    if latest and peer.get("level") and peer.get("name"):
+        candidates = db.execute(
+            select(Symbol, Annual.ratios)
+            .join(
+                Annual,
+                (Symbol.ticker == Annual.ticker)
+                & (Symbol.dataset_id == Annual.dataset_id),
+            )
+            .where(
+                Symbol.dataset_id == dataset.id,
+                Annual.year == latest.year,
+                getattr(Symbol, peer["level"]) == peer["name"],
+                Symbol.ticker != symbol.ticker,
+            )
+            .order_by(Symbol.ticker)
+        )
+        peers = [
+            {
+                "ticker": p.ticker,
+                "name": p.name,
+                "roe": ratios.get("roe"),
+                "roa": ratios.get("roa"),
+            }
+            for p, ratios in candidates
+            if company_type(p) == company_type(symbol)
+        ][:30]
+    now = datetime.now(timezone.utc)
+    articles = list(
+        db.scalars(
+            select(NewsArticle)
+            .where(
+                NewsArticle.ticker == symbol.ticker,
+                NewsArticle.published_at >= (now - timedelta(days=30)).isoformat(),
+                NewsArticle.published_at <= now.isoformat(),
+            )
+            .order_by(NewsArticle.published_at.desc())
+            .limit(10)
+        )
+    )
+    coverage = db.get(NewsCoverage, symbol.ticker)
+    sources.append(
+        {
+            "item": "Tin 30 ngày",
+            "source": "Kho tin đã thu thập",
+            "as_of": "30 ngày trước thời điểm tạo báo cáo",
+            "fetched_at": coverage.checked_at if coverage else None,
+            "note": coverage.note
+            if coverage
+            else "Chưa thu thập; không kết luận không có tin.",
+        }
+    )
+    checks = [
+        {
+            "status": "PASS" if rows else "WARN",
+            "name": "Có BCTC năm",
+            "detail": f"{len(rows)} kỳ được chọn; không tự điền năm thiếu.",
+        },
+        {
+            "status": "PASS" if len(rows) >= 3 else "WARN",
+            "name": "Số kỳ phân tích",
+            "detail": "Cần ít nhất 3 kỳ cho bối cảnh tài chính.",
+        },
+        {
+            "status": "SKIP",
+            "name": "Ngày công bố / vintage",
+            "detail": "Nguồn hiện tại chưa có; không dùng làm backtest cơ bản point-in-time.",
+        },
+        {
+            "status": "PASS" if prices["bars"] else "WARN",
+            "name": "Lịch sử giá",
+            "detail": f"{len(prices['bars'])} phiên SSI; basis điều chỉnh chưa xác minh.",
+        },
+        {
+            "status": "PASS" if len(comparisons) >= 2 else "WARN",
+            "name": "So sánh VN-Index",
+            "detail": f"{len(comparisons)} ngày chung; gốc 100 tại ngày chung đầu tiên.",
+        },
+        {
+            "status": "WARN" if not coverage or coverage.state != "ready" else "PASS",
+            "name": "Độ phủ tin tức",
+            "detail": coverage.note if coverage else "Chưa thu thập cho mã này.",
+        },
+    ]
+    for row in rows:
+        assets = first(row.values, selected["assets"])
+        debt = first(row.values, selected["liabilities"])
+        equity = first(row.values, selected["equity"])
+        if assets is None or assets <= 0 or debt is None or equity is None:
+            status, detail = "SKIP", "Thiếu hoặc chưa xác định chỉ tiêu tổng hợp."
+        else:
+            gap = abs(assets - debt - equity) / assets
+            status, detail = (
+                ("PASS" if gap <= 0.01 else "WARN"),
+                f"Sai lệch {gap:.2%}; ngưỡng kiểm tra 1%, không tự chỉnh số.",
+            )
+        checks.append(
+            {
+                "status": status,
+                "name": f"FY{row.year}: tài sản = nợ + vốn",
+                "detail": detail,
+            }
+        )
+    if prices.get("as_of"):
+        age = (now.date() - datetime.fromisoformat(prices["as_of"]).date()).days
+        checks.append(
+            {
+                "status": "WARN" if age > 7 or prices.get("stale") else "PASS",
+                "name": "Độ mới giá",
+                "detail": f"{age} ngày lịch; ngưỡng cảnh báo 7 ngày, chưa phải lịch phiên giao dịch đầy đủ.",
+            }
+        )
+    findings = []
+    if growth is not None:
+        findings.append(
+            f"LNST theo chỉ tiêu đã ánh xạ: CAGR {summary[0]['year']}–{summary[-1]['year']} là {growth:.1%}."
+        )
+    if latest:
+        findings.append(
+            f"BCTC mới nhất trong bộ dữ liệu là FY{latest.year}; các tỷ số giữ định nghĩa từ arminer."
+        )
+    if technical["observations"]:
+        findings.append(technical["observations"][0])
+    ratios = [
+        {"code": key, **info, "values": {str(r.year): r.ratios.get(key) for r in rows}}
+        for key, info in catalog["ratios"].items()
+        if applicable_ratio(info, symbol) and any(key in r.ratios for r in rows)
+    ]
+    tables = {}
+    for statement in ("income_statement", "balance_sheet", "cash_flow"):
+        tables[statement] = [
+            {
+                "code": code,
+                "name": info["name"],
+                "values": {str(r.year): r.values.get(code) for r in rows},
+            }
+            for code, info in catalog["items"].items()
+            if info["statement"] == statement
+            and any(code in r.values and r.values[code] != 0 for r in rows)
+        ]
+    return {
+        "version": 1,
+        "profile": {
+            "ticker": symbol.ticker,
+            "name": symbol.name,
+            "exchange": symbol.exchange,
+            "sector": symbol.sector,
+            "industry": symbol.industry,
+            "icb4": symbol.icb4,
+        },
+        "dataset_id": dataset.id,
+        "options": options.model_dump(),
+        "years": [r.year for r in rows],
+        "summary": summary,
+        "tables": tables,
+        "ratios": ratios,
+        "quote": {
+            "price": quote,
+            "as_of": prices.get("as_of"),
+            "shares": shares,
+            "eps": eps,
+            "bvps": bvps,
+            "pe": quote / eps if quote and eps and eps > 0 else None,
+            "pb": quote / bvps if quote and bvps and bvps > 0 else None,
+        },
+        "comparison": comparisons,
+        "technical": technical,
+        "peers": peer,
+        "peer_rows": peers,
+        "valuation": valuation,
+        "news": [
+            {
+                "title": a.title,
+                "url": a.url,
+                "source": a.source,
+                "published_at": a.published_at,
+            }
+            for a in articles
+        ],
+        "news_coverage": coverage.state if coverage else "pending",
+        "mapping": mapping,
+        "checks": checks,
+        "sources": sources,
+        "findings": findings,
+        "limitations": limitations
+        + [
+            "Chưa có nguồn vĩ mô tích hợp trong báo cáo này.",
+            "Chưa có nhận định LLM: không tự sinh nhãn mua/bán hoặc điểm tổng hợp.",
+            "Số liệu BCTC và giá có thể khác thời điểm; P/E/P/B là tỷ lệ tham khảo theo basis đã nêu, chưa phải định giá đã kiểm chứng.",
+        ],
+    }

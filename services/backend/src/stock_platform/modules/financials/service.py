@@ -1,0 +1,156 @@
+import math
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from stock_platform.persistence.models import Annual, Dataset, Symbol
+
+
+def active_dataset(db: Session) -> Dataset | None:
+    return db.scalar(select(Dataset).where(Dataset.active.is_(True)))
+
+
+def get_symbol(db: Session, ticker: str, dataset: Dataset) -> Symbol | None:
+    return db.scalar(
+        select(Symbol).where(
+            Symbol.dataset_id == dataset.id, Symbol.ticker == ticker.upper()
+        )
+    )
+
+
+def annuals(db: Session, ticker: str, dataset: Dataset) -> list[Annual]:
+    return list(
+        db.scalars(
+            select(Annual)
+            .where(Annual.dataset_id == dataset.id, Annual.ticker == ticker.upper())
+            .order_by(Annual.year)
+        )
+    )
+
+
+def first(values: dict, candidates: list[str]) -> float | None:
+    for key in candidates:
+        v = values.get(key)
+        if isinstance(v, (float, int)) and math.isfinite(v):
+            return float(v)
+    return None
+
+
+REVENUE = ["is_doanh_so_thuan", "is_tong_thu_nhap_hoat_dong", "is_doanh_thu_hoat_dong"]
+PROFIT = [
+    "is_loi_nhuan_cua_co_dong_cua_cong_ty_me",
+    "is_co_dong_cua_cong_ty_me",
+    "is_lai_lo_thuan_sau_thue",
+    "is_loi_nhuan_sau_thue",
+]
+ASSETS = ["bs_tong_tai_san", "bs_tong_cong_tai_san"]
+
+
+def company_type(symbol: Symbol) -> str:
+    import unicodedata
+
+    text = " ".join([symbol.sector, symbol.industry, symbol.icb4]).lower()
+    text = "".join(
+        c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn"
+    )
+    if "ngan hang" in text:
+        return "bank"
+    if "chung khoan" in text:
+        return "securities"
+    if "bao hiem" in text:
+        return "insurance"
+    if "bat dong san" in text or "xay dung" in text:
+        return "real_estate"
+    return "non_financial"
+
+
+def applicable_ratio(info: dict, symbol: Symbol) -> bool:
+    group = info.get("group", "")
+    target = {"6.": "bank", "7.": "securities", "8.": "real_estate"}
+    for prefix, kind in target.items():
+        if group.startswith(prefix):
+            return company_type(symbol) == kind
+    return True
+
+
+def financial_summary(rows: list[Annual]) -> list[dict]:
+    return [
+        {
+            "year": r.year,
+            "revenue": first(r.values, REVENUE),
+            "profit": first(r.values, PROFIT),
+            "assets": first(r.values, ASSETS),
+            "roe": r.ratios.get("roe"),
+            "roa": r.ratios.get("roa"),
+        }
+        for r in rows
+    ]
+
+
+def peer_stats(db: Session, symbol: Symbol, dataset: Dataset, year: int) -> dict:
+    import numpy as np
+
+    level, peers = "icb4", []
+    for attr in ("icb4", "industry", "sector"):
+        value = getattr(symbol, attr)
+        if not value or value == "Chưa phân loại":
+            continue
+        peers = list(
+            db.execute(
+                select(Annual, Symbol)
+                .join(
+                    Symbol,
+                    (Annual.ticker == Symbol.ticker)
+                    & (Annual.dataset_id == Symbol.dataset_id),
+                )
+                .where(
+                    Annual.dataset_id == dataset.id,
+                    Annual.year == year,
+                    Symbol.ticker != symbol.ticker,
+                    getattr(Symbol, attr) == value,
+                )
+            )
+        )
+        peers = [(a, p) for a, p in peers if company_type(p) == company_type(symbol)]
+        level = attr
+        if len(peers) >= 5:
+            break
+    own = db.scalar(
+        select(Annual).where(
+            Annual.dataset_id == dataset.id,
+            Annual.ticker == symbol.ticker,
+            Annual.year == year,
+        )
+    )
+    metrics = []
+    keys = (
+        ["roa", "roe"]
+        if company_type(symbol) in ("bank", "securities", "insurance")
+        else ["roa", "roe", "net_margin", "debt_to_assets", "current_ratio"]
+    )
+    for key in keys:
+        # Sector-specific banking/securities metrics aren't compared with non-financial ratios.
+        vals = [
+            a.ratios[key]
+            for a, _ in peers
+            if isinstance(a.ratios.get(key), (float, int))
+            and math.isfinite(a.ratios[key])
+        ]
+        own_value = own.ratios.get(key) if own else None
+        metrics.append(
+            {
+                "key": key,
+                "own": own_value,
+                "count": len(vals),
+                "mean": float(np.mean(vals)) if len(vals) >= 5 else None,
+                "median": float(np.median(vals)) if len(vals) >= 5 else None,
+            }
+        )
+    return {
+        "year": year,
+        "level": level,
+        "name": getattr(symbol, level),
+        "count": len(peers),
+        "metrics": metrics,
+        "note": "Loại mã đang xem; thống kê chỉ hiện khi có ít nhất 5 giá trị cùng kỳ. Công thức theo arminer.",
+    }

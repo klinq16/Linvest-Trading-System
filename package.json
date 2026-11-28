@@ -1,0 +1,15 @@
+{
+  "name": "linvest",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix apps/web run build",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:pdf": "npm --prefix apps/pdf-renderer start",
+    "test:pdf": "npm --prefix apps/pdf-renderer test",
+    "typecheck": "npm --prefix apps/web run typecheck"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "linvest-pdf-renderer",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "node server.mjs", "test": "node --test", "check": "node --check server.mjs"},
+  "dependencies": {"puppeteer-core": "^25.19.0"}
+}

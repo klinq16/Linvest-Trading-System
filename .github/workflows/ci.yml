@@ -1,0 +1,53 @@
+name: Foundation checks
+on:
+  push:
+  pull_request:
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/pdf-renderer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/pdf-renderer/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          python-version: '3.12'
+      - run: uv sync --frozen --extra dev
+      - run: uv run pytest -q
+      - run: uv run ruff check src tests --select F
+      - name: Test migrations on fresh local database
+        env:
+          DATABASE_URL: sqlite:///ci-migration.db
+          DIRECT_DATABASE_URL: sqlite:///ci-migration.db
+        run: uv run alembic upgrade head

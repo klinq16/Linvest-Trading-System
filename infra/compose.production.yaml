@@ -1,0 +1,41 @@
+# Standalone production API compose; web is hosted on Vercel.
+# Provide env with --env-file; never commit the file. Use an HTTPS reverse proxy.
+name: linvest-production
+services:
+  api:
+    build: ../services/backend
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set pooled Neon URL}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?Set deployed web HTTPS origin}
+      SSI_API_KEY: ${SSI_API_KEY:-}
+      SSI_API_SECRET: ${SSI_API_SECRET:-}
+      PDF_RENDERER_URL: http://pdf:8101
+      REPORT_WEB_ORIGIN: ${REPORT_WEB_ORIGIN:?Set deployed web origin}
+      PDF_RENDERER_TOKEN: ${PDF_RENDERER_TOKEN:?Set private renderer token}
+    volumes: ["report-data:/data"]
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  pdf:
+    build: ../apps/pdf-renderer
+    environment:
+      REPORT_ORIGIN: ${REPORT_WEB_ORIGIN:?Set deployed web origin}
+      API_ORIGIN: ${PUBLIC_API_ORIGIN:?Set public API origin used by web bundle}
+      INTERNAL_API_ORIGIN: http://api:8000
+      PDF_RENDERER_TOKEN: ${PDF_RENDERER_TOKEN:?Set private renderer token}
+    shm_size: 256mb
+    restart: unless-stopped
+  migrate:
+    build: ../services/backend
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set pooled Neon URL}
+      DIRECT_DATABASE_URL: ${DATABASE_URL_UNPOOLED:?Set direct Neon URL}
+    command: ["alembic", "upgrade", "head"]
+volumes:
+  report-data:

@@ -1,0 +1,2 @@
+NAME = "Linvest"
+SLOGAN = "KNOWLEDGE & LOGIC INVEST"
