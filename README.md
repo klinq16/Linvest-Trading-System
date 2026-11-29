@@ -67,6 +67,7 @@ Từ `services/backend/`:
 .venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news VCB --dry-run
 .venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news VCB --days 30
 .venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --all-banks
+.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --all-stocks --limit 100 --workers 4 --benchmark-file ../../data/news-benchmark-100-parallel.json
 ```
 
 Nguồn chính: danh sách tin doanh nghiệp CafeF có phân trang theo mã; bổ sung RSS
@@ -76,6 +77,18 @@ không dùng AI. Giữ độ phủ **partial**, không cam kết tìm đủ mọ
 
 `--days` nhận 1–90, mặc định hôm nay và 29 ngày trước theo giờ Việt Nam.
 `--dry-run` không ghi database; `--all-banks` chọn ngân hàng trong active dataset.
+`--tickers VCB,FPT,HPG` chạy một danh sách mã cụ thể (loại trùng, chuẩn hóa viết
+hoa); có thể dùng để chạy tiếp các mã còn lại sau khi đối chiếu log của lượt bị ngắt.
+`--all-stocks` chọn toàn bộ mã của active dataset. Khi kết hợp `--limit`, danh
+sách được lấy luân phiên theo ngành với seed cố định để tránh chỉ lấy các mã
+đầu bảng chữ cái. Bỏ `--limit` để chạy hết danh mục. Giới hạn này không phải
+checkpoint: chạy lại cùng dataset sẽ chọn cùng nhóm, chưa tự chuyển nhóm sau.
+`--workers` nhận 1–8, mặc định 4 mã đồng thời; mỗi mã dùng HTTP client và
+database session riêng. RSS được tải một lần cho mỗi nguồn trong cả đợt,
+lỗi một mã không dừng các mã còn lại. `--workers 1` dùng để đo đối chứng tuần tự.
+`--benchmark-file` lưu thời gian thực, tốc độ, số bài, lỗi nguồn và kết quả
+từng mã; thời gian bao gồm đọc database, khóa batch, RSS và ghi kết quả vào Neon.
+Phương pháp và số đo thực tế: [benchmark 100 mã](docs/news-parallel-benchmark.md).
 Chạy lại upsert cùng mã/URL và giữ lịch sử. Có phân loại cổ tức, tăng vốn, cổ
 đông/nội bộ, nhân sự, kết quả kinh doanh và khác. Gộp tiêu đề gần trùng trong
 3 ngày khi các con số khớp; chưa nhận biết mọi bài cùng sự kiện.

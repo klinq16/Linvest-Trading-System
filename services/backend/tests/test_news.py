@@ -1,4 +1,7 @@
+from contextlib import nullcontext
 from datetime import UTC, datetime
+from threading import Event, Lock
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -189,3 +192,103 @@ def test_api_filter_validation_and_calendar_cutoff(store):
         assert client.get("/api/v1/stocks/INVALID/news").status_code == 404
         for query in ["days=0", "days=91", "page=0", "category=invalid"]:
             assert client.get("/api/v1/stocks/VCB/news?" + query).status_code == 422
+
+
+def test_parallel_batch_is_bounded_shares_rss_and_isolates_errors(
+    store, monkeypatch, tmp_path, capsys
+):
+    from stock_platform.modules.news import batch
+
+    monkeypatch.setattr(batch, "Session", store)
+    monkeypatch.setattr(batch, "collection_lock", nullcontext)
+    with store.begin() as db:
+        for ticker in ("FPT", "HPG"):
+            db.add(
+                Symbol(
+                    dataset_id="test",
+                    ticker=ticker,
+                    name=ticker,
+                    exchange="HOSE",
+                    sector="Other",
+                    industry="",
+                    icb4="",
+                )
+            )
+    snapshot = (("source", (), None),)
+    calls = []
+    monkeypatch.setattr(batch, "fetch_rss", lambda: calls.append("rss") or snapshot)
+    lock, entered = Lock(), Event()
+    counts = {"active": 0, "max": 0}
+
+    def sync(ticker, days, dry_run, *, rss_snapshot):
+        assert rss_snapshot is snapshot
+        with lock:
+            counts["active"] += 1
+            counts["max"] = max(counts["max"], counts["active"])
+            if counts["active"] == 2:
+                entered.set()
+        try:
+            assert entered.wait(3), "Two workers did not overlap"
+            if ticker == "FPT":
+                raise ValueError("sensitive-exception-content")
+            return {
+                "ticker": ticker,
+                "matched": 1,
+                "coverage": "partial",
+                "errors": [],
+                "added": 1,
+                "updated": 0,
+            }
+        finally:
+            with lock:
+                counts["active"] -= 1
+
+    monkeypatch.setattr(batch, "sync_news", sync)
+    output = tmp_path / "benchmark.json"
+    assert batch.run_batch(all_stocks=True, workers=2, benchmark_file=output) is False
+    import json
+
+    evidence = json.loads(output.read_text("utf8"))
+    assert counts["max"] == 2 and calls == ["rss"]
+    assert evidence["summary"]["total"] == 3
+    assert evidence["summary"]["failed"] == 1
+    assert {r["ticker"] for r in evidence["results"]} == {"VCB", "FPT", "HPG"}
+    assert (
+        "sensitive-exception-content"
+        not in output.read_text("utf8") + capsys.readouterr().out
+    )
+
+
+def test_sector_diverse_sample_is_reproducible_and_bounded():
+    from stock_platform.modules.news.batch import select_tickers
+
+    symbols = [
+        SimpleNamespace(ticker=f"T{i:03}", sector=f"S{i % 10}") for i in range(200)
+    ]
+    first = select_tickers(symbols, all_stocks=True, limit=100)
+    assert first == select_tickers(symbols, all_stocks=True, limit=100)
+    assert len(first) == len(set(first)) == 100
+    assert len({symbols[int(t[1:])].sector for t in first}) == 10
+    assert select_tickers(symbols, tickers=[" t001 ", "T002", "T001"]) == [
+        "T001",
+        "T002",
+    ]
+
+
+def test_rss_company_matching_ignores_image_attributes_and_urls():
+    from email.utils import format_datetime
+
+    from defusedxml import ElementTree
+    from stock_platform.modules.news.ingest import parse_article
+
+    now = datetime.now(UTC)
+    xml = f"""<item><title>Market news</title><link>https://example.com/article</link>
+    <pubDate>{format_datetime(now)}</pubDate><description><![CDATA[
+    <a href="https://example.com/FIT"><img src="https://images.example/a.jpg?fit=crop"/></a><br/>Other company news
+    ]]></description></item>"""
+    assert parse_article(ElementTree.fromstring(xml), "FIT", now) is None
+    item = ElementTree.fromstring(
+        xml.replace("Other company news", "FIT announces results")
+    )
+    result = parse_article(item, "FIT", now)
+    assert result and result["summary"] == "FIT announces results"

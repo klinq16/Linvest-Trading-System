@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
 import httpx
+from bs4 import BeautifulSoup
 from defusedxml import ElementTree
 from sqlalchemy import select
 from stock_platform.persistence.database import Session
@@ -29,7 +30,9 @@ FEEDS = {
 
 def parse_article(item, ticker: str, now: datetime, days=30):
     title = (item.findtext("title") or "").strip()
-    description = item.findtext("description") or ""
+    description = BeautifulSoup(
+        item.findtext("description") or "", "html.parser"
+    ).get_text(" ", strip=True)
     link = (item.findtext("link") or "").strip()
     if not re.search(
         r"(?<![A-Z0-9])" + re.escape(ticker) + r"(?![A-Z0-9])",
@@ -56,12 +59,34 @@ def parse_article(item, ticker: str, now: datetime, days=30):
         "source": "",
         "published_at": published.isoformat(),
         "fetched_at": now.isoformat(),
-        "summary": re.sub(r"<[^>]*>", " ", description).strip()[:350],
+        "summary": description[:350],
         "category": category(title),
     }
 
 
-def sync_news(ticker: str, days=30, dry_run=False) -> dict:
+def fetch_rss():
+    snapshot = []
+    for source, url in FEEDS.items():
+        try:
+            with httpx.Client(
+                timeout=12,
+                follow_redirects=True,
+                headers={"User-Agent": "Linvest/0.1 RSS reader"},
+            ) as client:
+                response = client.get(url)
+                response.raise_for_status()
+            if len(response.content) > 5_000_000:
+                raise ValueError("RSS too large")
+            root = ElementTree.fromstring(response.content)
+            if root.tag != "rss":
+                raise ValueError("Not RSS")
+            snapshot.append((source, tuple(root.findall(".//item")), None))
+        except (httpx.HTTPError, ElementTree.ParseError, ValueError) as exc:
+            snapshot.append((source, (), type(exc).__name__))
+    return tuple(snapshot)
+
+
+def sync_news(ticker: str, days=30, dry_run=False, *, rss_snapshot=None) -> dict:
     ticker = ticker.upper()
     if not 1 <= days <= 90:
         raise ValueError("days must be 1..90")
@@ -108,38 +133,29 @@ def sync_news(ticker: str, days=30, dry_run=False) -> dict:
         successful.append("CafeF company news")
     except (httpx.HTTPError, ValueError) as exc:
         errors.append("CafeF:" + type(exc).__name__)
-    # RSS supplements company news; it never implies complete 30-day coverage.
-    for source, url in FEEDS.items():
-        try:
-            with httpx.Client(
-                timeout=12,
-                follow_redirects=True,
-                headers={"User-Agent": "Linvest/0.1 RSS reader"},
-            ) as client:
-                response = client.get(url)
-                response.raise_for_status()
-            if len(response.content) > 5_000_000:
-                raise ValueError("RSS too large")
-            root = ElementTree.fromstring(response.content)
-            if root.tag != "rss":
-                raise ValueError("Not RSS")
-            for item in root.findall(".//item"):
-                article = parse_article(item, ticker, now, days)
-                if article and window(days, now)[0] <= datetime.fromisoformat(
-                    article["published_at"]
-                ):
-                    article["source"] = source
-                    if "cafef.vn/" in article["url"]:
-                        from .cafef import canonical
+    # The batch shares an immutable RSS snapshot; workers only read its elements.
+    for source, items, error in (
+        rss_snapshot if rss_snapshot is not None else fetch_rss()
+    ):
+        if error:
+            errors.append(source + ":" + error)
+            continue
+        for item in items:
+            article = parse_article(item, ticker, now, days)
+            if article:
+                article["source"] = source
+                if "cafef.vn/" in article["url"]:
+                    from .cafef import canonical
 
+                    try:
                         article["url"] = canonical(article["url"])
-                        article["id"] = hashlib.sha256(
-                            (ticker + article["url"]).encode()
-                        ).hexdigest()
-                    found.setdefault(article["id"], article)
-            successful.append(source + " RSS")
-        except (httpx.HTTPError, ElementTree.ParseError, ValueError) as exc:
-            errors.append(source + ":" + type(exc).__name__)
+                    except ValueError:
+                        continue
+                    article["id"] = hashlib.sha256(
+                        (ticker + article["url"]).encode()
+                    ).hexdigest()
+                found.setdefault(article["id"], article)
+        successful.append(source + " RSS")
     result = {
         "ticker": ticker,
         "matched": len(found),

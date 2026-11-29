@@ -1,0 +1,3059 @@
+{
+  "sequential": {
+    "summary": {
+      "event": "batch_finished",
+      "started_at": "2026-11-29T10:52:30.447120+00:00",
+      "finished_at": "2026-11-29T10:57:23.038343+00:00",
+      "dataset_id": "eab341f56a009d2b5a8f604fc4201e2e5c43aeda55d46d0f25b8bbe080ae89e4",
+      "days": 30,
+      "workers": 1,
+      "total": 100,
+      "dry_run": false,
+      "selection": "sector-diverse-seed-20261129",
+      "elapsed_seconds": 292.574,
+      "rss_seconds": 0.322,
+      "tickers_per_minute": 20.508,
+      "all_sources_ok": 100,
+      "partial_sources": 0,
+      "failed": 0,
+      "no_articles": 38,
+      "matched": 270,
+      "added": 0,
+      "updated": 270,
+      "median_ticker_seconds": 1.582,
+      "p95_ticker_seconds": 9.773,
+      "sum_ticker_seconds": 290.845
+    },
+    "results": [
+      {
+        "ticker": "BCG",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.777
+      },
+      {
+        "ticker": "DDH",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.414
+      },
+      {
+        "ticker": "KST",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.649
+      },
+      {
+        "ticker": "FIT",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 0.729
+      },
+      {
+        "ticker": "PEQ",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.66
+      },
+      {
+        "ticker": "HTM",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 3.491
+      },
+      {
+        "ticker": "ACL",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.659
+      },
+      {
+        "ticker": "TMW",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.643
+      },
+      {
+        "ticker": "SSB",
+        "matched": 6,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 6,
+        "elapsed_seconds": 6.118
+      },
+      {
+        "ticker": "CNG",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 8.497
+      },
+      {
+        "ticker": "VHM",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 6.213
+      },
+      {
+        "ticker": "ABC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.705
+      },
+      {
+        "ticker": "MCP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.745
+      },
+      {
+        "ticker": "ITD",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 3.422
+      },
+      {
+        "ticker": "CVN",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.969
+      },
+      {
+        "ticker": "PVC",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.418
+      },
+      {
+        "ticker": "VNS",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 4.231
+      },
+      {
+        "ticker": "HNM",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.647
+      },
+      {
+        "ticker": "IRC",
+        "matched": 6,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 6,
+        "elapsed_seconds": 5.217
+      },
+      {
+        "ticker": "MSB",
+        "matched": 14,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 14,
+        "elapsed_seconds": 11.16
+      },
+      {
+        "ticker": "QNW",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.078
+      },
+      {
+        "ticker": "PV2",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.631
+      },
+      {
+        "ticker": "PIA",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.773
+      },
+      {
+        "ticker": "X77",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.357
+      },
+      {
+        "ticker": "POT",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 1.96
+      },
+      {
+        "ticker": "DPH",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.495
+      },
+      {
+        "ticker": "BSR",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 6.225
+      },
+      {
+        "ticker": "HTT",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 1.162
+      },
+      {
+        "ticker": "SBB",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 3.364
+      },
+      {
+        "ticker": "SEP",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.729
+      },
+      {
+        "ticker": "NAB",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 11.549
+      },
+      {
+        "ticker": "PGV",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 2.239
+      },
+      {
+        "ticker": "HPX",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.886
+      },
+      {
+        "ticker": "VGI",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 3.855
+      },
+      {
+        "ticker": "HU3",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.972
+      },
+      {
+        "ticker": "TST",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.754
+      },
+      {
+        "ticker": "DTP",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 0.921
+      },
+      {
+        "ticker": "OIL",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 4.392
+      },
+      {
+        "ticker": "DHQ",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.594
+      },
+      {
+        "ticker": "FGL",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.095
+      },
+      {
+        "ticker": "DHB",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.449
+      },
+      {
+        "ticker": "OCB",
+        "matched": 11,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 11,
+        "elapsed_seconds": 10.7
+      },
+      {
+        "ticker": "PMW",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 4.251
+      },
+      {
+        "ticker": "APG",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 1.003
+      },
+      {
+        "ticker": "FOX",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 8.928
+      },
+      {
+        "ticker": "TVH",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.348
+      },
+      {
+        "ticker": "VTE",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.609
+      },
+      {
+        "ticker": "MTP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.666
+      },
+      {
+        "ticker": "PTV",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.338
+      },
+      {
+        "ticker": "ICL",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.642
+      },
+      {
+        "ticker": "BSP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.727
+      },
+      {
+        "ticker": "QBS",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.675
+      },
+      {
+        "ticker": "BAB",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 4.785
+      },
+      {
+        "ticker": "TMC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.677
+      },
+      {
+        "ticker": "MIG",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 3.806
+      },
+      {
+        "ticker": "PAI",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.437
+      },
+      {
+        "ticker": "CH5",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.154
+      },
+      {
+        "ticker": "ICT",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.458
+      },
+      {
+        "ticker": "CDP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.659
+      },
+      {
+        "ticker": "PVB",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.924
+      },
+      {
+        "ticker": "TOP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.611
+      },
+      {
+        "ticker": "VDN",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.635
+      },
+      {
+        "ticker": "CBI",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 4.463
+      },
+      {
+        "ticker": "HDB",
+        "matched": 13,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 13,
+        "elapsed_seconds": 15.804
+      },
+      {
+        "ticker": "XMP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.811
+      },
+      {
+        "ticker": "TVB",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.582
+      },
+      {
+        "ticker": "TTN",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.686
+      },
+      {
+        "ticker": "SCI",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.803
+      },
+      {
+        "ticker": "ST8",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.731
+      },
+      {
+        "ticker": "NHD",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.607
+      },
+      {
+        "ticker": "PVD",
+        "matched": 6,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 6,
+        "elapsed_seconds": 5.105
+      },
+      {
+        "ticker": "EBS",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.297
+      },
+      {
+        "ticker": "ANT",
+        "matched": 8,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 8,
+        "elapsed_seconds": 7.33
+      },
+      {
+        "ticker": "TIS",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.732
+      },
+      {
+        "ticker": "LPB",
+        "matched": 9,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 9,
+        "elapsed_seconds": 7.941
+      },
+      {
+        "ticker": "PEG",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 4.973
+      },
+      {
+        "ticker": "EVF",
+        "matched": 8,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 8,
+        "elapsed_seconds": 7.328
+      },
+      {
+        "ticker": "PTP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.728
+      },
+      {
+        "ticker": "CNN",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 4.316
+      },
+      {
+        "ticker": "CMT",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.934
+      },
+      {
+        "ticker": "IMP",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.256
+      },
+      {
+        "ticker": "PLX",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 1.962
+      },
+      {
+        "ticker": "SKG",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.777
+      },
+      {
+        "ticker": "HKB",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.765
+      },
+      {
+        "ticker": "TSC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.673
+      },
+      {
+        "ticker": "BID",
+        "matched": 16,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 16,
+        "elapsed_seconds": 14.547
+      },
+      {
+        "ticker": "KHW",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.826
+      },
+      {
+        "ticker": "KDH",
+        "matched": 14,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 14,
+        "elapsed_seconds": 9.773
+      },
+      {
+        "ticker": "MFS",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.884
+      },
+      {
+        "ticker": "TRS",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.463
+      },
+      {
+        "ticker": "ONE",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.782
+      },
+      {
+        "ticker": "MKP",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 4.249
+      },
+      {
+        "ticker": "POS",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.843
+      },
+      {
+        "ticker": "FHS",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.738
+      },
+      {
+        "ticker": "FTM",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.647
+      },
+      {
+        "ticker": "AVG",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.627
+      },
+      {
+        "ticker": "VAB",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.365
+      },
+      {
+        "ticker": "UPC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.622
+      },
+      {
+        "ticker": "TN1",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.362
+      },
+      {
+        "ticker": "HOM",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.636
+      }
+    ]
+  },
+  "parallel": {
+    "summary": {
+      "event": "batch_finished",
+      "started_at": "2026-11-29T10:57:24.305095+00:00",
+      "finished_at": "2026-11-29T10:58:40.305924+00:00",
+      "dataset_id": "eab341f56a009d2b5a8f604fc4201e2e5c43aeda55d46d0f25b8bbe080ae89e4",
+      "days": 30,
+      "workers": 4,
+      "total": 100,
+      "dry_run": false,
+      "selection": "sector-diverse-seed-20261129",
+      "elapsed_seconds": 75.993,
+      "rss_seconds": 0.346,
+      "tickers_per_minute": 78.955,
+      "all_sources_ok": 100,
+      "partial_sources": 0,
+      "failed": 0,
+      "no_articles": 38,
+      "matched": 270,
+      "added": 0,
+      "updated": 270,
+      "median_ticker_seconds": 1.442,
+      "p95_ticker_seconds": 8.547,
+      "sum_ticker_seconds": 282.585
+    },
+    "results": [
+      {
+        "ticker": "BCG",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.735
+      },
+      {
+        "ticker": "KST",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.79
+      },
+      {
+        "ticker": "FIT",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 0.881
+      },
+      {
+        "ticker": "PEQ",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.655
+      },
+      {
+        "ticker": "DDH",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.471
+      },
+      {
+        "ticker": "ACL",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.707
+      },
+      {
+        "ticker": "TMW",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.638
+      },
+      {
+        "ticker": "HTM",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 3.631
+      },
+      {
+        "ticker": "ABC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.693
+      },
+      {
+        "ticker": "MCP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.788
+      },
+      {
+        "ticker": "SSB",
+        "matched": 6,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 6,
+        "elapsed_seconds": 5.125
+      },
+      {
+        "ticker": "VHM",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 6.394
+      },
+      {
+        "ticker": "ITD",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 3.271
+      },
+      {
+        "ticker": "CVN",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 3.002
+      },
+      {
+        "ticker": "CNG",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 8.547
+      },
+      {
+        "ticker": "HNM",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.703
+      },
+      {
+        "ticker": "PVC",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.186
+      },
+      {
+        "ticker": "QNW",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.256
+      },
+      {
+        "ticker": "VNS",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 4.131
+      },
+      {
+        "ticker": "PV2",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.799
+      },
+      {
+        "ticker": "PIA",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.859
+      },
+      {
+        "ticker": "POT",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.739
+      },
+      {
+        "ticker": "IRC",
+        "matched": 6,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 6,
+        "elapsed_seconds": 5.092
+      },
+      {
+        "ticker": "X77",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.586
+      },
+      {
+        "ticker": "HTT",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.683
+      },
+      {
+        "ticker": "DPH",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.366
+      },
+      {
+        "ticker": "SBB",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.162
+      },
+      {
+        "ticker": "SEP",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.786
+      },
+      {
+        "ticker": "PGV",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.211
+      },
+      {
+        "ticker": "MSB",
+        "matched": 14,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 14,
+        "elapsed_seconds": 10.749
+      },
+      {
+        "ticker": "BSR",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 5.85
+      },
+      {
+        "ticker": "HU3",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.712
+      },
+      {
+        "ticker": "TST",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.682
+      },
+      {
+        "ticker": "HPX",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.36
+      },
+      {
+        "ticker": "DTP",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.158
+      },
+      {
+        "ticker": "DHQ",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.676
+      },
+      {
+        "ticker": "VGI",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 3.668
+      },
+      {
+        "ticker": "DHB",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.444
+      },
+      {
+        "ticker": "FGL",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.102
+      },
+      {
+        "ticker": "NAB",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 8.376
+      },
+      {
+        "ticker": "APG",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 1.165
+      },
+      {
+        "ticker": "OIL",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 5.159
+      },
+      {
+        "ticker": "TVH",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.398
+      },
+      {
+        "ticker": "VTE",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.68
+      },
+      {
+        "ticker": "PMW",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 3.919
+      },
+      {
+        "ticker": "MTP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.632
+      },
+      {
+        "ticker": "ICL",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.593
+      },
+      {
+        "ticker": "PTV",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.383
+      },
+      {
+        "ticker": "BSP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.789
+      },
+      {
+        "ticker": "QBS",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.672
+      },
+      {
+        "ticker": "TMC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.683
+      },
+      {
+        "ticker": "FOX",
+        "matched": 10,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 10,
+        "elapsed_seconds": 7.395
+      },
+      {
+        "ticker": "BAB",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 4.443
+      },
+      {
+        "ticker": "OCB",
+        "matched": 11,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 11,
+        "elapsed_seconds": 10.798
+      },
+      {
+        "ticker": "PAI",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.215
+      },
+      {
+        "ticker": "MIG",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 4.299
+      },
+      {
+        "ticker": "CDP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.714
+      },
+      {
+        "ticker": "PVB",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.767
+      },
+      {
+        "ticker": "ICT",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.497
+      },
+      {
+        "ticker": "TOP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.716
+      },
+      {
+        "ticker": "CH5",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.388
+      },
+      {
+        "ticker": "VDN",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.685
+      },
+      {
+        "ticker": "XMP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.66
+      },
+      {
+        "ticker": "CBI",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.439
+      },
+      {
+        "ticker": "TVB",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.426
+      },
+      {
+        "ticker": "ST8",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.759
+      },
+      {
+        "ticker": "SCI",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.421
+      },
+      {
+        "ticker": "TTN",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.064
+      },
+      {
+        "ticker": "NHD",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.666
+      },
+      {
+        "ticker": "EBS",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.288
+      },
+      {
+        "ticker": "TIS",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.171
+      },
+      {
+        "ticker": "PVD",
+        "matched": 6,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 6,
+        "elapsed_seconds": 5.338
+      },
+      {
+        "ticker": "ANT",
+        "matched": 8,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 8,
+        "elapsed_seconds": 8.196
+      },
+      {
+        "ticker": "PEG",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 5.0
+      },
+      {
+        "ticker": "HDB",
+        "matched": 13,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 13,
+        "elapsed_seconds": 13.137
+      },
+      {
+        "ticker": "PTP",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.644
+      },
+      {
+        "ticker": "CMT",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 1.103
+      },
+      {
+        "ticker": "LPB",
+        "matched": 9,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 9,
+        "elapsed_seconds": 8.475
+      },
+      {
+        "ticker": "IMP",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.023
+      },
+      {
+        "ticker": "SKG",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.678
+      },
+      {
+        "ticker": "CNN",
+        "matched": 4,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 4,
+        "elapsed_seconds": 3.656
+      },
+      {
+        "ticker": "HKB",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.697
+      },
+      {
+        "ticker": "TSC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.722
+      },
+      {
+        "ticker": "PLX",
+        "matched": 2,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 2,
+        "elapsed_seconds": 2.24
+      },
+      {
+        "ticker": "EVF",
+        "matched": 8,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 8,
+        "elapsed_seconds": 6.869
+      },
+      {
+        "ticker": "KHW",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.787
+      },
+      {
+        "ticker": "TRS",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.426
+      },
+      {
+        "ticker": "MFS",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.91
+      },
+      {
+        "ticker": "ONE",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.845
+      },
+      {
+        "ticker": "MKP",
+        "matched": 5,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 5,
+        "elapsed_seconds": 4.463
+      },
+      {
+        "ticker": "POS",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 3.026
+      },
+      {
+        "ticker": "FTM",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.674
+      },
+      {
+        "ticker": "AVG",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 2.917
+      },
+      {
+        "ticker": "FHS",
+        "matched": 3,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 3,
+        "elapsed_seconds": 3.933
+      },
+      {
+        "ticker": "UPC",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.674
+      },
+      {
+        "ticker": "VAB",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.479
+      },
+      {
+        "ticker": "KDH",
+        "matched": 14,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 14,
+        "elapsed_seconds": 12.844
+      },
+      {
+        "ticker": "TN1",
+        "matched": 1,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 1,
+        "elapsed_seconds": 1.375
+      },
+      {
+        "ticker": "HOM",
+        "matched": 0,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 0,
+        "elapsed_seconds": 0.787
+      },
+      {
+        "ticker": "BID",
+        "matched": 16,
+        "checked_sources": [
+          "CafeF company news",
+          "CafeF RSS",
+          "VnExpress RSS"
+        ],
+        "errors": [],
+        "skipped": 0,
+        "coverage": "partial",
+        "added": 0,
+        "updated": 16,
+        "elapsed_seconds": 17.119
+      }
+    ]
+  },
+  "speedup": 3.850012501151422
+}

@@ -1,5 +1,20 @@
 # Tiến độ triển khai
 
+## Thu toàn danh mục — 29/11/2026
+
+Đã hoàn tất 1.563/1.563 mã, không lỗi nguồn. Neon có 3.472 bản ghi tin trong
+cửa sổ 30 ngày cho 987 mã; 576 mã chưa có bài phù hợp. Phiên đầu dừng sau
+1.184 mã, đã thu tiếp 379 mã còn lại và kiểm tra độ phủ trong PostgreSQL.
+Chi tiết tại [kết quả toàn danh mục](news-all-stocks-20261129.md).
+
+## Thu tin song song — 29/11/2026
+
+Đã thêm 4 worker mặc định (giới hạn 1–8), RSS dùng chung và tùy chọn lấy 100
+mã đa ngành. Đo thật cùng 100 mã: 1 worker 292,574 giây; 4 worker 75,993 giây,
+nhanh hơn 3,85 lần. Hai lượt cùng 270 bản ghi, không lỗi nguồn; 26 test backend
+đạt. Đã sửa nhận nhầm ticker trong thuộc tính HTML của RSS và bật lại lịch thu.
+Xem [phương pháp và bằng chứng](news-parallel-benchmark.md).
+
 ## Sự kiện 30 ngày — 29/11/2026
 
 Đã thêm thu CafeF theo mã, phân loại/gộp tin, lọc/tìm kiếm, trạng thái đồng bộ
