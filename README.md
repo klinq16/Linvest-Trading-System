@@ -9,7 +9,7 @@ Bản nền đầu tiên của sản phẩm riêng, sử dụng BCTC năm và k�
 - Dashboard kho dữ liệu thật và biểu đồ tài chính, danh mục tìm kiếm không dấu/lọc sàn/ngành/phân trang.
 - Hồ sơ cổ phiếu, ba BCTC năm, tỷ số có công thức, trung bình/trung vị peer cùng kỳ và xuất Excel `.xlsx`.
 - PostgreSQL/Neon hoặc SQLite local; migration Alembic, import có checksum và active dataset, chạy lại không trùng.
-- CLI thu RSS, lọc cửa sổ 30 ngày; hiện **partial coverage**, chưa phải công cụ tìm đủ lịch sử 30 ngày.
+- CLI thu CafeF theo mã và RSS bổ sung, lọc 30 ngày lịch; phân loại/gộp tin, tìm kiếm và lịch Windows, giữ **partial coverage**.
 - SSI v3 REST: VN-Index, độ rộng và lịch sử giá ngày, cache/retry xác thực, form cấu hình key local tại `/nguon`. Chưa phải stream WebSocket.
 - Giao diện responsive, URL tab/filter, trạng thái nguồn và bản in trình duyệt.
 - Báo cáo nghiên cứu `/report/{ticker}`: 3–6 năm BCTC, đối chiếu VN-Index/ngành, kịch bản P/E/P/B do bạn nhập, tin 30 ngày, kiểm tra và nhật ký nguồn; lưu bản chụp và tải PDF qua Chromium riêng.
@@ -17,7 +17,7 @@ Bản nền đầu tiên của sản phẩm riêng, sử dụng BCTC năm và k�
 
 ## Chưa có trong bản nền
 
-SSI WebSocket, backtest, scheduler/job queue, dữ liệu vĩ mô và nhận định AI chưa triển khai. Các tab liên quan ghi rõ trạng thái; không có giá hoặc nhận định giả. Chưa có URL triển khai web công khai. Xem [tiến độ](docs/progress.md) và [kế hoạch](IMPLEMENTATION_PLAN.md).
+SSI WebSocket, backtest, job queue, dữ liệu vĩ mô và nhận định AI chưa triển khai. Các tab liên quan ghi rõ trạng thái; không có giá hoặc nhận định giả. Chưa có URL triển khai web công khai. Xem [tiến độ](docs/progress.md) và [kế hoạch](IMPLEMENTATION_PLAN.md).
 
 Phần đối chiếu PDF mẫu và hướng dẫn dùng thử nằm trong [sample-report-review.md](docs/sample-report-review.md). Để tải PDF trực tiếp, xem [report-deployment.md](docs/report-deployment.md), chạy thêm `npm.cmd run dev:pdf` sau khi cài dependency tại `apps/pdf-renderer`.
 
@@ -58,14 +58,51 @@ Mở http://127.0.0.1:3000. API docs: http://127.0.0.1:8100/docs. Cổng 8100 tr
 
 Import diễn ra trong một transaction: dataset mới chỉ active khi thành công. Chạy lại bundle có cùng checksum kích hoạt lại dataset cũ. Gói đã nhập không cần tồn tại ở máy phục vụ API. Chưa có cơ chế resume theo checkpoint giữa chừng; lỗi sẽ rollback transaction.
 
-## Thu tin RSS (không cần LLM)
+## Thu sự kiện 30 ngày
+
+Từ `services/backend/`:
 
 ```powershell
-# services/backend/
-.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news FPT
+.venv/Scripts/python.exe -m alembic upgrade head
+.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news VCB --dry-run
+.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news VCB --days 30
+.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --all-banks
 ```
 
-Nguồn hiện tại: RSS CafeF chứng khoán và VnExpress kinh doanh. Giữ ngày bài thật, URL, mã được nhắc trong tiêu đề/mô tả. RSS chỉ chứa bài mới nhất nên UI luôn ghi phạm vi partial, kể cả khi không có bài phù hợp. Chưa chạy scraper backfill IR hoặc scheduler 30 phút; không nên diễn giải “0 bài” là không có tin.
+Nguồn chính: danh sách tin doanh nghiệp CafeF có phân trang theo mã; bổ sung RSS
+CafeF chứng khoán và VnExpress kinh doanh. Tin CafeF cần ngày công bố trên bài
+gốc và mã/tên doanh nghiệp trong nội dung. Mô tả lấy từ nguồn, tối đa 350 ký tự,
+không dùng AI. Giữ độ phủ **partial**, không cam kết tìm đủ mọi tin thị trường.
+
+`--days` nhận 1–90, mặc định hôm nay và 29 ngày trước theo giờ Việt Nam.
+`--dry-run` không ghi database; `--all-banks` chọn ngân hàng trong active dataset.
+Chạy lại upsert cùng mã/URL và giữ lịch sử. Có phân loại cổ tức, tăng vốn, cổ
+đông/nội bộ, nhân sự, kết quả kinh doanh và khác. Gộp tiêu đề gần trùng trong
+3 ngày khi các con số khớp; chưa nhận biết mọi bài cùng sự kiện.
+
+API `/api/v1/stocks/{ticker}/news` hỗ trợ `days`, `page`, `category`, `q`.
+`items` là nhóm sự kiện có `articles`, `summary`, `category`; bổ sung
+`article_count`, `last_success_at`, `sync_status`, `last_run`. `total` đếm nhóm
+phù hợp, mỗi trang 10 nhóm. Các trường cũ vẫn có. Tham số sai trả 422 theo
+FastAPI, mã không tồn tại trả 404. Báo cáo dùng cùng cửa sổ/gộp tin và chụp tối đa
+10 nhóm khi tạo; bộ lọc tab tin không sửa các bản báo cáo đã lưu.
+
+Từ `project/`, cài lịch Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install-news-task.ps1
+Get-ScheduledTask -TaskName Linvest-News
+Disable-ScheduledTask -TaskName Linvest-News
+```
+
+Task chạy 07:00, 12:00, 17:00 khi Windows đặt múi giờ Việt Nam, chạy bù khi lỡ
+lịch và không chồng lượt. Laptop cần bật, có mạng và tài khoản cài task đã đăng
+nhập. Runner dùng Python trong `services/backend/.venv`, thư mục làm việc backend.
+Log tại `data/logs/news-YYYYMMDD.log`; PostgreSQL dùng advisory lock cho batch,
+SQLite dùng khóa file. Laptop tắt thì web vẫn đọc tin đã lưu.
+Lỗi thu giữ dữ liệu và thời điểm thành công cũ. Tin chỉ cung cấp bối cảnh.
+Xem bằng chứng tại [news-review.md](docs/news-review.md).
+
 
 ## Kiểm tra
 

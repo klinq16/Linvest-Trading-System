@@ -60,6 +60,8 @@ class NewsArticle(Base):
     source: Mapped[str] = mapped_column(Text)
     published_at: Mapped[str] = mapped_column(String(40), index=True)
     fetched_at: Mapped[str] = mapped_column(String(40))
+    summary: Mapped[str] = mapped_column(Text, default="")
+    category: Mapped[str] = mapped_column(String(20), default="other")
 
 
 class NewsCoverage(Base):
@@ -68,3 +70,17 @@ class NewsCoverage(Base):
     state: Mapped[str] = mapped_column(String(20))
     checked_at: Mapped[str] = mapped_column(String(40))
     note: Mapped[str] = mapped_column(Text)
+    last_success_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+
+
+class NewsSyncRun(Base):
+    __tablename__ = "news_sync_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(20), index=True)
+    started_at: Mapped[str] = mapped_column(String(40))
+    finished_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    status: Mapped[str] = mapped_column(String(20))
+    added: Mapped[int] = mapped_column(Integer, default=0)
+    updated: Mapped[int] = mapped_column(Integer, default=0)
+    skipped: Mapped[int] = mapped_column(Integer, default=0)
+    error_type: Mapped[str | None] = mapped_column(String(80), nullable=True)

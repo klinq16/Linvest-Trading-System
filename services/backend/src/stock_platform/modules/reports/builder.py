@@ -234,18 +234,8 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
             if company_type(p) == company_type(symbol)
         ][:30]
     now = datetime.now(timezone.utc)
-    articles = list(
-        db.scalars(
-            select(NewsArticle)
-            .where(
-                NewsArticle.ticker == symbol.ticker,
-                NewsArticle.published_at >= (now - timedelta(days=30)).isoformat(),
-                NewsArticle.published_at <= now.isoformat(),
-            )
-            .order_by(NewsArticle.published_at.desc())
-            .limit(10)
-        )
-    )
+    from stock_platform.modules.news.service import news_payload
+    news_data = news_payload(db, symbol.ticker, now=now)
     coverage = db.get(NewsCoverage, symbol.ticker)
     sources.append(
         {
@@ -376,15 +366,7 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         "peers": peer,
         "peer_rows": peers,
         "valuation": valuation,
-        "news": [
-            {
-                "title": a.title,
-                "url": a.url,
-                "source": a.source,
-                "published_at": a.published_at,
-            }
-            for a in articles
-        ],
+        "news": news_data['items'],
         "news_coverage": coverage.state if coverage else "pending",
         "mapping": mapping,
         "checks": checks,

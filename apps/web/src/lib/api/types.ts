@@ -76,7 +76,25 @@ export type PeerStats = {
   note: string;
 };
 export type NewsResponse = {
-  items: { title: string; url: string; source: string; published_at: string }[];
+  items: {
+    title: string;
+    url: string;
+    source: string;
+    published_at: string;
+    summary?: string;
+    category?: string;
+    articles?: {
+      title: string;
+      url: string;
+      source: string;
+      published_at: string;
+    }[];
+  }[];
+  from?: string;
+  as_of?: string;
+  article_count?: number;
+  last_success_at?: string | null;
+  sync_status?: string;
   total: number;
   page: number;
   coverage: string;

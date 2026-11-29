@@ -294,47 +294,16 @@ def peers(
 @app.get("/api/v1/stocks/{ticker}/news")
 def news(
     ticker: str,
-    days: int = Query(30, ge=1, le=30),
+    days: int = Query(30, ge=1, le=90),
     page: int = Query(1, ge=1),
+    category: str = Query('', pattern='^(dividend|capital|insider|management|earnings|other)?$'),
+    q: str = Query('', max_length=200),
     db: DbSession = Depends(get_session),
     ds=Depends(dataset),
 ):
+    from stock_platform.modules.news.service import news_payload
     symbol = ticker_or_404(ticker, db, ds)
-    now = datetime.now(timezone.utc)
-    cutoff = (now - timedelta(days=days)).isoformat()
-    where = [
-        NewsArticle.ticker == symbol.ticker,
-        NewsArticle.published_at >= cutoff,
-        NewsArticle.published_at <= now.isoformat(),
-    ]
-    rows = db.scalars(
-        select(NewsArticle)
-        .where(*where)
-        .order_by(NewsArticle.published_at.desc())
-        .offset((page - 1) * 10)
-        .limit(10)
-    )
-    coverage = db.get(NewsCoverage, symbol.ticker)
-    return {
-        "items": [
-            {
-                "title": r.title,
-                "url": r.url,
-                "source": r.source,
-                "published_at": r.published_at,
-            }
-            for r in rows
-        ],
-        "total": db.scalar(select(func.count()).select_from(NewsArticle).where(*where)),
-        "page": page,
-        "from": cutoff,
-        "as_of": now.isoformat(),
-        "coverage": coverage.state if coverage else "pending",
-        "last_updated": coverage.checked_at if coverage else None,
-        "note": coverage.note
-        if coverage
-        else "Chưa thu thập tin cho mã này. Không có kết luận rằng mã không có tin trong 30 ngày.",
-    }
+    return news_payload(db, symbol.ticker, days, page, category, q.strip())
 
 
 @app.get("/api/v1/stocks/{ticker}/export.xlsx")

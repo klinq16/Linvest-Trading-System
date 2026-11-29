@@ -212,7 +212,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
           {tab === "financials" && <Financials ticker={ticker} />}{" "}
           {tab === "ratios" && <Ratios ticker={ticker} />}{" "}
           {tab === "peers" && <Peers ticker={ticker} own={last} />}{" "}
-          {tab === "news" && <News ticker={ticker} />}{" "}
+          {tab === "news" && <News key={ticker} ticker={ticker} />}{" "}
           {tab === "technical" && (
             <>
               <SSIChart symbol={ticker} />

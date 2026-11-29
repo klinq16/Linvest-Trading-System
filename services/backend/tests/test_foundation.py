@@ -151,7 +151,8 @@ def test_news_window_missing_date_and_ticker_boundary():
             f"<item><title>{title}</title><link>https://example.com/a</link><pubDate>{d}</pubDate></item>"
         )
 
-    assert parse_article(article("FPT kết quả kinh doanh", 30), "FPT", now)
+    assert parse_article(article("FPT kết quả kinh doanh", 29), "FPT", now)
+    assert parse_article(article("FPT kết quả kinh doanh", 30), "FPT", now) is None
     assert parse_article(article("FPT kết quả", 31), "FPT", now) is None
     assert parse_article(article("FPT kết quả", -1), "FPT", now) is None
     assert parse_article(article("AFPTX kết quả", 1), "FPT", now) is None

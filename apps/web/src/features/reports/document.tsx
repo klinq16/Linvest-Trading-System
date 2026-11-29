@@ -367,7 +367,7 @@ export default function ReportDocument({ data: d }: { data: Report }) {
       <Section n="06" title="Tin tức 30 ngày">
         <p className="report-caption">
           Trạng thái thu thập: {d.news_coverage} · Tin được lưu trước lúc tạo
-          báo cáo, tối đa 10 bài. RSS chưa bảo đảm phủ đủ 30 ngày.
+          báo cáo, tối đa 10 nhóm sự kiện. Nguồn tin có độ phủ một phần.
         </p>
         {d.news.length ? (
           <ol className="report-news">
@@ -383,6 +383,27 @@ export default function ReportDocument({ data: d }: { data: Report }) {
                 >
                   {a.title}
                 </a>
+                {a.summary && a.summary !== a.title && <p>{a.summary}</p>}
+                {(a.articles?.length || 0) > 1 && (
+                  <ul>
+                    {a.articles!.map((article) => (
+                      <li key={article.url}>
+                        <a
+                          href={
+                            /^https?:\/\//.test(article.url)
+                              ? article.url
+                              : undefined
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {article.title}
+                        </a>{" "}
+                        · {article.source} · {date(article.published_at)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ol>

@@ -2,15 +2,24 @@
 
 import hashlib
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
 import httpx
 from defusedxml import ElementTree
 from sqlalchemy import select
-
 from stock_platform.persistence.database import Session
-from stock_platform.persistence.models import Dataset, NewsArticle, NewsCoverage, Symbol
+from stock_platform.persistence.models import (
+    Dataset,
+    NewsArticle,
+    NewsCoverage,
+    NewsSyncRun,
+    Symbol,
+)
+
+from .cafef import collect
+from .cafef import session as company_session
+from .common import category, window
 
 FEEDS = {
     "CafeF": "https://cafef.vn/thi-truong-chung-khoan.rss",
@@ -18,14 +27,14 @@ FEEDS = {
 }
 
 
-def parse_article(item, ticker: str, now: datetime):
+def parse_article(item, ticker: str, now: datetime, days=30):
     title = (item.findtext("title") or "").strip()
     description = item.findtext("description") or ""
     link = (item.findtext("link") or "").strip()
     if not re.search(
         r"(?<![A-Z0-9])" + re.escape(ticker) + r"(?![A-Z0-9])",
         title + " " + description,
-        flags=re.I,
+        flags=re.IGNORECASE,
     ):
         return None
     if not link.startswith("https://"):
@@ -34,10 +43,10 @@ def parse_article(item, ticker: str, now: datetime):
         published = parsedate_to_datetime(item.findtext("pubDate") or "")
         if published.tzinfo is None:
             return None
-        published = published.astimezone(timezone.utc)
+        published = published.astimezone(UTC)
     except (ValueError, TypeError):
         return None
-    if not now - timedelta(days=30) <= published <= now:
+    if not window(days, now)[0] <= published <= now:
         return None
     return {
         "id": hashlib.sha256((ticker + link).encode()).hexdigest(),
@@ -47,19 +56,59 @@ def parse_article(item, ticker: str, now: datetime):
         "source": "",
         "published_at": published.isoformat(),
         "fetched_at": now.isoformat(),
+        "summary": re.sub(r"<[^>]*>", " ", description).strip()[:350],
+        "category": category(title),
     }
 
 
-def sync_news(ticker: str) -> dict:
+def sync_news(ticker: str, days=30, dry_run=False) -> dict:
     ticker = ticker.upper()
-    now = datetime.now(timezone.utc)
-    found, successful = {}, []
+    if not 1 <= days <= 90:
+        raise ValueError("days must be 1..90")
+    now = datetime.now(UTC)
+    found, successful, errors, skipped = {}, [], [], 0
     with Session() as db:
         ds = db.scalar(select(Dataset).where(Dataset.active.is_(True)))
-        if not ds or not db.scalar(
-            select(Symbol.id).where(Symbol.dataset_id == ds.id, Symbol.ticker == ticker)
-        ):
+        symbol = (
+            db.scalar(
+                select(Symbol).where(
+                    Symbol.dataset_id == ds.id, Symbol.ticker == ticker
+                )
+            )
+            if ds
+            else None
+        )
+        if not symbol:
             raise ValueError("Ticker not found in active dataset")
+        name = symbol.name
+    run_id = None
+    if not dry_run:
+        with Session.begin() as db:
+            run = NewsSyncRun(
+                ticker=ticker, started_at=now.isoformat(), status="running"
+            )
+            db.add(run)
+            db.flush()
+            run_id = run.id
+    try:
+        with company_session() as client:
+            articles, skipped = collect(ticker, days, client, name)
+        for article in articles:
+            article["ticker"] = article.pop("symbol")
+            article["published_at"] = (
+                datetime.fromisoformat(article["published_at"])
+                .astimezone(UTC)
+                .isoformat()
+            )
+            article["fetched_at"] = now.isoformat()
+            article["id"] = hashlib.sha256(
+                (ticker + article["url"]).encode()
+            ).hexdigest()
+            found[article["id"]] = article
+        successful.append("CafeF company news")
+    except (httpx.HTTPError, ValueError) as exc:
+        errors.append("CafeF:" + type(exc).__name__)
+    # RSS supplements company news; it never implies complete 30-day coverage.
     for source, url in FEEDS.items():
         try:
             with httpx.Client(
@@ -70,40 +119,68 @@ def sync_news(ticker: str) -> dict:
                 response = client.get(url)
                 response.raise_for_status()
             if len(response.content) > 5_000_000:
-                continue
+                raise ValueError("RSS too large")
             root = ElementTree.fromstring(response.content)
+            if root.tag != "rss":
+                raise ValueError("Not RSS")
             for item in root.findall(".//item"):
-                article = parse_article(item, ticker, now)
-                if article:
+                article = parse_article(item, ticker, now, days)
+                if article and window(days, now)[0] <= datetime.fromisoformat(
+                    article["published_at"]
+                ):
                     article["source"] = source
-                    found[article["id"]] = article
-            successful.append(source)
-        except (httpx.HTTPError, ElementTree.ParseError, ValueError):
-            continue
-    with Session.begin() as db:
-        for article in found.values():
-            if not db.get(NewsArticle, article["id"]):
-                db.add(NewsArticle(**article))
-        coverage = db.get(NewsCoverage, ticker)
-        note = (
-            (
-                "Đã kiểm tra RSS mới nhất: "
-                + ", ".join(successful)
-                + ". RSS không bảo đảm tìm đủ lịch sử 30 ngày; chỉ gán mã khi xuất hiện rõ trong tiêu đề/mô tả."
-            )
-            if successful
-            else "Không truy cập được RSS trong đợt này. Chưa thể kết luận không có tin."
-        )
-        if not coverage:
-            coverage = NewsCoverage(
-                ticker=ticker, state="partial", checked_at=now.isoformat(), note=note
-            )
-            db.add(coverage)
-        coverage.state = "partial" if successful else "failed"
-        coverage.checked_at, coverage.note = now.isoformat(), note
-    return {
+                    if "cafef.vn/" in article["url"]:
+                        from .cafef import canonical
+
+                        article["url"] = canonical(article["url"])
+                        article["id"] = hashlib.sha256(
+                            (ticker + article["url"]).encode()
+                        ).hexdigest()
+                    found.setdefault(article["id"], article)
+            successful.append(source + " RSS")
+        except (httpx.HTTPError, ElementTree.ParseError, ValueError) as exc:
+            errors.append(source + ":" + type(exc).__name__)
+    result = {
         "ticker": ticker,
         "matched": len(found),
         "checked_sources": successful,
+        "errors": errors,
+        "skipped": skipped,
         "coverage": "partial" if successful else "failed",
     }
+    if dry_run:
+        return {**result, "articles": list(found.values())}
+    with Session.begin() as db:
+        added = updated = 0
+        for article in found.values():
+            existing = db.get(NewsArticle, article["id"])
+            if existing:
+                for key, value in article.items():
+                    setattr(existing, key, value)
+                updated += 1
+            else:
+                db.add(NewsArticle(**article))
+                added += 1
+        coverage = db.get(NewsCoverage, ticker)
+        if not coverage:
+            coverage = NewsCoverage(
+                ticker=ticker, state="pending", checked_at=now.isoformat(), note=""
+            )
+            db.add(coverage)
+        coverage.state = result["coverage"]
+        coverage.checked_at = datetime.now(UTC).isoformat()
+        if successful:
+            coverage.last_success_at = coverage.checked_at
+        coverage.note = (
+            "Nguồn đã kiểm tra: " + ", ".join(successful) + ". "
+            if successful
+            else "Không truy cập được nguồn tin. "
+        ) + "Độ phủ một phần; không bảo đảm mọi tin trong 30 ngày."
+        if errors:
+            coverage.note += " Nguồn lỗi: " + ", ".join(errors) + "."
+        run = db.get(NewsSyncRun, run_id)
+        run.finished_at = coverage.checked_at
+        run.status = ("partial" if errors else "ok") if successful else "error"
+        run.added, run.updated, run.skipped = added, updated, skipped
+        run.error_type = ", ".join(errors)[:80] or None
+    return {**result, "added": added, "updated": updated}

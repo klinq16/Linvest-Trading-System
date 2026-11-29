@@ -1,5 +1,12 @@
 # Tiến độ triển khai
 
+## Sự kiện 30 ngày — 29/11/2026
+
+Đã thêm thu CafeF theo mã, phân loại/gộp tin, lọc/tìm kiếm, trạng thái đồng bộ
+và lịch Windows Task Scheduler trong đúng `project/`. Production có 243 bản
+ghi tin cho 28 mã ngân hàng; VCB có 7. Build và 23 test backend đạt; đã kiểm
+tra API thật, Playwright và xuất PDF. Xem [bằng chứng](news-review.md).
+
 ## Bản nền 0.1
 
 Đã viết nền web/backend, gói xuất dữ liệu độc lập, schema/migration, import versioned, API tra cứu BCTC/ratios/peers, Excel và RSS partial. Next.js đã build production; các test backend chạy trên database test riêng.

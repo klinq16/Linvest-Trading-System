@@ -11,20 +11,25 @@ def main():
     imp.add_argument("--dry-run", action="store_true")
     commands.add_parser("init-db")
     news = commands.add_parser("sync-news")
-    news.add_argument("ticker")
+    targets = news.add_mutually_exclusive_group(required=True)
+    targets.add_argument("ticker", nargs="?")
+    targets.add_argument("--all-banks", action="store_true")
+    news.add_argument("--days", type=int, default=30, choices=range(1, 91), metavar="1..90")
+    news.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if args.command == "init-db":
-        from stock_platform.persistence.database import Base, engine
         from stock_platform.persistence import models  # noqa: F401
+        from stock_platform.persistence.database import Base, engine
 
         if engine.dialect.name != "sqlite":
             parser.error("Use alembic upgrade head for PostgreSQL")
         Base.metadata.create_all(engine)
         print("Local SQLite schema initialized")
     elif args.command == "sync-news":
-        from stock_platform.modules.news.ingest import sync_news
 
-        print(json.dumps(sync_news(args.ticker)))
+        from stock_platform.modules.news.batch import run_batch
+        result = run_batch(args.ticker, args.all_banks, args.days, args.dry_run)
+        raise SystemExit(0 if result else 1)
     else:
         from .import_data import import_bundle
 
