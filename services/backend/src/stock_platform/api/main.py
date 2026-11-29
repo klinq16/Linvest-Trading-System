@@ -130,6 +130,43 @@ def symbols(
         and (not exchange or s.exchange == exchange)
         and (not sector or s.sector == sector)
     ]
+    if query:
+        popular = [
+            "VCB",
+            "VIC",
+            "VHM",
+            "VNM",
+            "VPB",
+            "VIB",
+            "VRE",
+            "FPT",
+            "HPG",
+            "MBB",
+            "BID",
+            "CTG",
+            "TCB",
+            "ACB",
+            "SSI",
+        ]
+
+        def relevance(s):
+            ticker = fold(s.ticker)
+            rank = (
+                0
+                if ticker == query
+                else 1
+                if ticker.startswith(query)
+                else 2
+                if fold(s.name).startswith(query)
+                else 3
+            )
+            return (
+                rank,
+                popular.index(s.ticker) if s.ticker in popular else len(popular),
+                s.ticker,
+            )
+
+        matches.sort(key=relevance)
     start = (page - 1) * page_size
     return {
         "items": [symbol_dict(s) for s in matches[start : start + page_size]],
@@ -137,6 +174,17 @@ def symbols(
         "page": page,
         "page_size": page_size,
     }
+
+
+@app.get("/api/v1/market/heatmap")
+def market_heatmap(
+    period: str = Query("1m", pattern="^(1d|1m|3m)$"),
+    db: DbSession = Depends(get_session),
+    ds=Depends(dataset),
+):
+    from stock_platform.modules.market import heatmap
+
+    return heatmap(db, ds.id, period)
 
 
 @app.get("/api/v1/data/status")
@@ -296,12 +344,15 @@ def news(
     ticker: str,
     days: int = Query(30, ge=1, le=90),
     page: int = Query(1, ge=1),
-    category: str = Query('', pattern='^(dividend|capital|insider|management|earnings|other)?$'),
-    q: str = Query('', max_length=200),
+    category: str = Query(
+        "", pattern="^(dividend|capital|insider|management|earnings|other)?$"
+    ),
+    q: str = Query("", max_length=200),
     db: DbSession = Depends(get_session),
     ds=Depends(dataset),
 ):
     from stock_platform.modules.news.service import news_payload
+
     symbol = ticker_or_404(ticker, db, ds)
     return news_payload(db, symbol.ticker, days, page, category, q.strip())
 

@@ -10,6 +10,7 @@ def main():
     imp.add_argument("path", type=Path)
     imp.add_argument("--dry-run", action="store_true")
     commands.add_parser("init-db")
+    commands.add_parser("sync-market")
     news = commands.add_parser("sync-news")
     targets = news.add_mutually_exclusive_group(required=True)
     targets.add_argument("ticker", nargs="?")
@@ -28,7 +29,11 @@ def main():
     )
     news.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.command == "init-db":
+    if args.command == "sync-market":
+        from stock_platform.modules.market import sync_market
+
+        print(json.dumps(sync_market()))
+    elif args.command == "init-db":
         from stock_platform.persistence import models  # noqa: F401
         from stock_platform.persistence.database import Base, engine
 

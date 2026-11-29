@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
   BookOpen,
@@ -9,47 +9,10 @@ import {
   Database,
   Layers3,
   LayoutDashboard,
-  Search,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
+import StockSearch from "@/features/stocks/search";
 import { BRAND } from "@/lib/brand";
-
-function StockSearch({ id }: { id: string }) {
-  const router = useRouter();
-  const [query, setQuery] = useState("");
-  return (
-    <form
-      className="stock-search"
-      role="search"
-      aria-label="Tra cứu cổ phiếu"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (query.trim())
-          router.push(`/thi-truong?q=${encodeURIComponent(query.trim())}`);
-      }}
-    >
-      <label className="sr-only" htmlFor={id}>
-        Tìm cổ phiếu
-      </label>
-      <div className="stock-search-control">
-        <Search size={18} aria-hidden="true" />
-        <input
-          id={id}
-          name="q"
-          type="search"
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="Tìm mã hoặc tên doanh nghiệp…"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <button type="submit" aria-label="Tìm cổ phiếu">
-          <Search size={17} aria-hidden="true" />
-        </button>
-      </div>
-    </form>
-  );
-}
 
 const links = [
   { href: "/", name: "Tổng quan", icon: LayoutDashboard },

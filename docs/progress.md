@@ -1,5 +1,12 @@
 # Tiến độ triển khai
 
+## Giao diện thị trường — 29/11/2026
+
+Đã thêm gợi ý tìm mã, heatmap ngành → mã và ba ô chỉ số VN/HNX/UPCoM chọn
+biểu đồ lớn. Dữ liệu SSI thật; snapshot heatmap có 912 mã đủ điều kiện cùng
+phiên. Migration thử trên nhánh Neon riêng, 31 test backend đạt; đã kiểm tra
+Playwright và mobile. [Chi tiết](market-dashboard-review.md).
+
 ## Thu toàn danh mục — 29/11/2026
 
 Đã hoàn tất 1.563/1.563 mã, không lỗi nguồn. Neon có 3.472 bản ghi tin trong

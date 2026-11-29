@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import StockSearch from "./search";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useApi } from "@/lib/api/client";
 import type { MarketOverview, SymbolsResponse } from "@/lib/api/types";
@@ -40,30 +41,14 @@ export default function Explorer() {
       </div>
       <Panel>
         <div className="filter-row">
-          <form
-            className="filter-search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              update("q", draft);
-            }}
-          >
-            <label htmlFor="stock-search" className="sr-only">
-              Mã hoặc tên doanh nghiệp
-            </label>
-            <Search size={18} />
-            <input
-              id="stock-search"
-              name="q"
-              type="search"
-              autoComplete="off"
-              placeholder="Ví dụ: FPT, thép…"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-            <button className="button" type="submit">
-              Tìm kiếm
-            </button>
-          </form>
+          <StockSearch
+            id="stock-search"
+            value={draft}
+            onQueryChange={setDraft}
+            onSearch={(value) => update("q", value)}
+            variant="filter"
+          />
+
           <label className="select-label">
             Sàn
             <select

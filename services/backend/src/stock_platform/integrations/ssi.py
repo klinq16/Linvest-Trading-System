@@ -10,6 +10,8 @@ import httpx
 
 from stock_platform.core.settings import settings
 
+INDICES = {"VNINDEX": "VN-Index", "HNXINDEX": "HNX-Index", "UPCOMINDEX": "UPCoM-Index"}
+
 
 class SSIError(Exception):
     def __init__(self, message: str, status: int = 502):
@@ -129,16 +131,20 @@ class SSIClient:
                     return {**previous[1], "stale": True, "note": error.message}
                 raise
 
-    def index(self):
+    def index(self, symbol="VNINDEX"):
+        symbol = symbol.upper()
+        if symbol not in INDICES:
+            raise SSIError("Unsupported market index", 422)
+
         def load():
-            data = self.request("data/indexSummary", {"index": "VNINDEX"})
+            data = self.request("data/indexSummary", {"index": symbol})
             if not isinstance(data, list) or not data:
                 raise SSIError("SSI chưa có dữ liệu VN-Index trong phản hồi.")
             row = max(data, key=lambda r: r.get("tradingDate", ""))
             if numeric(row.get("indexValue")) is None:
                 raise SSIError("Giá trị VN-Index từ SSI chưa hợp lệ.")
             return {
-                "symbol": "VNINDEX",
+                "symbol": symbol,
                 "price": numeric(row.get("indexValue")),
                 "change": numeric(row.get("indexChange")),
                 "change_percent": numeric(row.get("indexChangePercentage")),
@@ -150,7 +156,7 @@ class SSIClient:
                 "unchanged": numeric(row.get("totalNoChangeStock")),
             }
 
-        return self.cached("index", load)
+        return self.cached("index" if symbol == "VNINDEX" else ("index", symbol), load)
 
     def security(self, symbol):
         def load():
@@ -173,30 +179,41 @@ class SSIClient:
         def load():
             today = datetime.now(ZoneInfo("Asia/Saigon"))
             params = {
-                "index" if symbol == "VNINDEX" else "symbol": symbol,
+                "index" if symbol in INDICES else "symbol": symbol,
                 "from": (today - timedelta(days=days)).strftime("%Y/%m/%d"),
                 "to": today.strftime("%Y/%m/%d"),
                 "pageIndex": 1,
                 "pageSize": 100,
             }
             rows = []
-            for page in range(1, 12):
-                params["pageIndex"] = page
-                payload = self.request("data/securitiesSummary", params)
-                if isinstance(payload, list) and not payload:
-                    break
-                if not isinstance(payload, dict) or not isinstance(
-                    payload.get("data"), list
-                ):
-                    raise SSIError("Lịch sử giá SSI chưa đúng cấu trúc.")
-                batch = payload["data"]
-                rows.extend(batch)
-                if page >= int(payload.get("pagesCount") or 1):
-                    break
-            else:
-                raise SSIError(
-                    "Lịch sử SSI vượt giới hạn phân trang; chọn khoảng ngắn hơn."
+            # SSI long-range pages can overlap or omit sessions. Small date windows
+            # fit within one normal page; keep pagination for unusual responses.
+            start = today - timedelta(days=days)
+            while start <= today:
+                end = min(today, start + timedelta(days=89))
+                params["from"], params["to"] = (
+                    start.strftime("%Y/%m/%d"),
+                    end.strftime("%Y/%m/%d"),
                 )
+                for page in range(1, 12):
+                    params["pageIndex"] = page
+                    payload = self.request("data/securitiesSummary", params)
+                    if isinstance(payload, dict) and str(payload.get("code")) == "204":
+                        break
+                    if isinstance(payload, list) and not payload:
+                        break
+                    if not isinstance(payload, dict) or not isinstance(
+                        payload.get("data"), list
+                    ):
+                        raise SSIError("Lịch sử giá SSI chưa đúng cấu trúc.")
+                    rows.extend(payload["data"])
+                    if page >= int(payload.get("pagesCount") or 1):
+                        break
+                else:
+                    raise SSIError(
+                        "Lịch sử SSI vượt giới hạn phân trang; chọn khoảng ngắn hơn."
+                    )
+                start = end + timedelta(days=1)
             bars = {}
             for row in rows:
                 close = numeric(row.get("close"))
@@ -217,7 +234,9 @@ class SSIClient:
                 "symbol": symbol,
                 "bars": ordered,
                 "as_of": ordered[-1]["time"] if ordered else None,
-                "basis": "Giá ngày từ SSI securitiesSummary; chưa xác minh basis điều chỉnh cổ tức/chia tách.",
+                "basis": "Chỉ số thị trường theo SSI securitiesSummary."
+                if symbol in INDICES
+                else "Giá ngày từ SSI securitiesSummary; chưa xác minh basis điều chỉnh cổ tức/chia tách.",
             }
 
         return self.cached((symbol, days), load, ttl=60)

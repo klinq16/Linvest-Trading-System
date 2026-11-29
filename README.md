@@ -6,6 +6,12 @@ Bản nền đầu tiên của sản phẩm riêng, sử dụng BCTC năm và k�
 
 ## Đã có
 
+- Tab Chỉ số tài chính có tìm nhanh theo tên, mã, nhóm và công thức, hỗ trợ không dấu; hiện số kết quả và nút xóa bộ lọc.
+
+- Ô tìm mã có gợi ý theo mã/tên (không dấu), ưu tiên mã khớp và mã bắt đầu bằng từ đang gõ; chọn bằng chuột hoặc phím ↑/↓, Enter, Escape.
+- Trang chủ có ba biểu đồ nhỏ VN-Index, HNX-Index, UPCoM-Index; chọn ô để đổi biểu đồ lớn, lọc 1 tuần/1/3/6 tháng/1 năm theo ngày lịch từ phiên cuối.
+- Bản đồ nhiệt ngành → cổ phiếu: diện tích theo vốn hóa niêm yết ước tính, màu theo hiệu suất giá 1 phiên/30/90 ngày; tooltip, bảng xếp hạng và điều hướng tới hồ sơ mã. Ghi rõ độ phủ và cơ sở giá.
+
 - Dashboard kho dữ liệu thật và biểu đồ tài chính, danh mục tìm kiếm không dấu/lọc sàn/ngành/phân trang.
 - Hồ sơ cổ phiếu, ba BCTC năm, tỷ số có công thức, trung bình/trung vị peer cùng kỳ và xuất Excel `.xlsx`.
 - PostgreSQL/Neon hoặc SQLite local; migration Alembic, import có checksum và active dataset, chạy lại không trùng.
@@ -130,6 +136,31 @@ npm.cmd run typecheck
 Test sử dụng database in-memory riêng, không ghi production. Các test có kiểm tra import rollback, checksum, idempotency, zero/null, đọc API và workbook thật, ranh giới thời gian tin tức và trùng mã/năm giữa sàn. Bridge loại toàn bộ mã/năm mơ hồ thay vì chọn tùy tiện một bản nguồn.
 
 ## Cấu hình SSI
+
+### Bản đồ nhiệt và ba chỉ số
+
+Migration mới: từ `services/backend/`, chạy `.venv/Scripts/python.exe -m alembic upgrade head`.
+Để cập nhật bản đồ nhiệt, chạy `.venv/Scripts/python.exe -u -m stock_platform.runtime.cli sync-market`.
+Bộ thu lấy danh mục active dataset, `listedShare` từ SSI securitiesByBoard và khoảng 100 ngày giá;
+4 worker sở hữu client riêng, web chỉ đọc snapshot đã lưu trong bảng `market_snapshots`.
+Không gọi từng mã khi người dùng mở trang chủ. Chỉ vẽ các mã có giá cùng phiên và listedShare dương;
+ô xám giữ nghĩa thiếu đầu vào, không đổi thành hiệu suất 0%.
+
+Vốn hóa niêm yết **ước tính** = giá đóng cửa × số cổ phiếu niêm yết hiện tại;
+không mặc định đồng nhất với vốn hóa theo cổ phiếu đang lưu hành/free float.
+Hiệu suất giá chưa xác minh điều chỉnh quyền; màu ngành là trung vị các mã đủ cùng kỳ,
+không phải lợi suất danh mục theo trọng số vốn hóa. Nguồn/kỳ/số mã luôn hiển thị trên bản đồ.
+
+API mới: `/api/v1/market/heatmap?period=1d|1m|3m`, `/api/v1/indices/{symbol}/summary`
+và `/api/v1/indices/{symbol}/prices?days=365`, với VNINDEX/HNXINDEX/UPCOMINDEX.
+Đường dẫn VNINDEX cũ vẫn hoạt động. Lịch sử được chia cửa sổ tối đa 90 ngày để giảm
+chồng lặp/thiếu phiên khi nguồn phân trang khoảng dài; không nội suy nến thiếu.
+
+Cài lịch từ `project/`: `powershell -ExecutionPolicy Bypass -File scripts/install-market-task.ps1`.
+Task `Linvest-Market` chạy 16:30 giờ Việt Nam, dùng venv backend; log ở `data/logs/market-YYYYMMDD.log`.
+Laptop cần bật, có mạng và tài khoản cài task đăng nhập; web vẫn đọc snapshot khi máy thu tắt.
+Lần kiểm chứng hiện có 912/1.563 mã đủ dữ liệu vẽ bản đồ, phiên 27/11/2026.
+Xem [kiểm chứng giao diện thị trường](docs/market-dashboard-review.md).
 
 Trên máy local mở `http://127.0.0.1:3000/nguon`, nhập **SSI API key** và **SSI API secret**, bấm **Lưu và kiểm tra SSI**. Chỉ lưu sau khi SSI xác thực và trả VN-Index hợp lệ; không trả key/token về browser. Có nút kiểm tra lại key hiện tại mà không cần nhập lại.
 

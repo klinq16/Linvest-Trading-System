@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from stock_platform.core.settings import BACKEND_ROOT, settings
-from stock_platform.integrations.ssi import SSIClient, SSIError, ssi
+from stock_platform.integrations.ssi import INDICES, SSIClient, SSIError, ssi
 
 router = APIRouter(prefix="/api/v1", tags=["SSI Market Data"])
 config_lock = threading.Lock()
@@ -94,10 +94,22 @@ def market():
         raise HTTPException(error.status, error.message) from None
 
 
-@router.get("/indices/VNINDEX/prices")
-def index_prices(days: int = Query(120, ge=7, le=730)):
+@router.get("/indices/{symbol}/summary")
+def index_summary(symbol: str):
+    if symbol not in INDICES:
+        raise HTTPException(404, "Unsupported index")
     try:
-        return ssi.prices("VNINDEX", days)
+        return ssi.index() if symbol == "VNINDEX" else ssi.index(symbol)
+    except SSIError as error:
+        raise HTTPException(error.status, error.message) from None
+
+
+@router.get("/indices/{symbol}/prices")
+def index_prices(symbol: str, days: int = Query(120, ge=7, le=730)):
+    if symbol not in INDICES:
+        raise HTTPException(404, "Unsupported index")
+    try:
+        return ssi.prices(symbol, days)
     except SSIError as error:
         raise HTTPException(error.status, error.message) from None
 

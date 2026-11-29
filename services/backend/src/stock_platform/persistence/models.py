@@ -64,6 +64,13 @@ class NewsArticle(Base):
     category: Mapped[str] = mapped_column(String(20), default="other")
 
 
+class MarketSnapshot(Base):
+    __tablename__ = "market_snapshots"
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    fetched_at: Mapped[str] = mapped_column(String(40))
+
+
 class NewsCoverage(Base):
     __tablename__ = "news_coverage"
     ticker: Mapped[str] = mapped_column(String(20), primary_key=True)
