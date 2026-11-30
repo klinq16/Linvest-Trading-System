@@ -2,201 +2,185 @@
 
 **KNOWLEDGE & LOGIC INVEST**
 
-Bản nền đầu tiên của sản phẩm riêng, sử dụng BCTC năm và kết quả tỷ số xuất từ arminer. Web không cần Studio cũ, LLM hoặc key SSI để xem dữ liệu tài chính.
+Linvest là nền tảng nghiên cứu cổ phiếu Việt Nam, giúp bạn theo dõi thị trường, đọc báo cáo tài chính, so sánh doanh nghiệp và tạo báo cáo phân tích trong cùng một giao diện.
 
-## Đã có
+Từ tổng quan VN-Index đến số liệu của từng doanh nghiệp, Linvest hiển thị nguồn và kỳ dữ liệu để bạn có thể đối chiếu trước khi đưa ra quyết định.
 
-- So sánh hiệu suất VN/HNX/UPCoM trên trang chủ, chuẩn hóa về 100 tại cùng phiên đầu; chọn kỳ, tooltip, bật/tắt đường và bảng số liệu. Chỉ dùng giao các phiên có đủ dữ liệu, không nội suy.
+> Phiên bản hiện tại chạy trên máy cá nhân hoặc hạ tầng bạn tự triển khai. Chưa có website công khai để sử dụng trực tiếp. Repository cung cấp mã nguồn; dữ liệu tài chính và thông tin truy cập nguồn dữ liệu cần được chuẩn bị riêng.
 
-- Tab Chỉ số tài chính có tìm nhanh theo tên, mã, nhóm và công thức, hỗ trợ không dấu; hiện số kết quả và nút xóa bộ lọc.
+## Bạn có thể làm gì với Linvest?
 
-- Ô tìm mã có gợi ý theo mã/tên (không dấu), ưu tiên mã khớp và mã bắt đầu bằng từ đang gõ; chọn bằng chuột hoặc phím ↑/↓, Enter, Escape.
-- Trang chủ có ba biểu đồ nhỏ VN-Index, HNX-Index, UPCoM-Index; chọn ô để đổi biểu đồ lớn, lọc 1 tuần/1/3/6 tháng/1 năm theo ngày lịch từ phiên cuối.
-- Bản đồ nhiệt ngành → cổ phiếu: diện tích theo vốn hóa niêm yết ước tính, màu theo hiệu suất giá 1 phiên/30/90 ngày; tooltip, bảng xếp hạng và điều hướng tới hồ sơ mã. Ghi rõ độ phủ và cơ sở giá.
+| Nhu cầu | Tính năng |
+| --- | --- |
+| Theo dõi thị trường | Biểu đồ VN-Index, HNX-Index, UPCoM-Index; so sánh hiệu suất theo kỳ và xem bản đồ nhiệt ngành, cổ phiếu. |
+| Tìm doanh nghiệp | Tìm theo mã hoặc tên có hỗ trợ không dấu; lọc theo sàn và ngành. |
+| Phân tích tài chính | Xem bảng cân đối kế toán, kết quả kinh doanh, lưu chuyển tiền tệ và tỷ số tài chính theo năm; tra cứu công thức và so sánh doanh nghiệp cùng ngành. |
+| Đọc diễn biến giá | Biểu đồ nến, khối lượng, đường EMA/SMA và các chỉ báo RSI, MACD, ATR, Bollinger. |
+| Theo dõi tin doanh nghiệp | Đọc, tìm kiếm và lọc tin theo nhóm sự kiện; mở bài gốc để kiểm tra thông tin. |
+| Tổng hợp nghiên cứu | Tạo báo cáo theo mã cổ phiếu, xem kịch bản định giá P/E, P/B do bạn nhập, lưu bản chụp và xuất Excel hoặc PDF. |
 
-- Dashboard kho dữ liệu thật và biểu đồ tài chính, danh mục tìm kiếm không dấu/lọc sàn/ngành/phân trang.
-- Hồ sơ cổ phiếu, ba BCTC năm, tỷ số có công thức, trung bình/trung vị peer cùng kỳ và xuất Excel `.xlsx`.
-- PostgreSQL/Neon hoặc SQLite local; migration Alembic, import có checksum và active dataset, chạy lại không trùng.
-- CLI thu CafeF theo mã và RSS bổ sung, lọc 30 ngày lịch; phân loại/gộp tin, tìm kiếm và lịch Windows, giữ **partial coverage**.
-- SSI v3 REST: VN-Index, độ rộng và lịch sử giá ngày, cache/retry xác thực, form cấu hình key local tại `/nguon`. Chưa phải stream WebSocket.
-- Giao diện responsive, URL tab/filter, trạng thái nguồn và bản in trình duyệt.
-- Báo cáo nghiên cứu `/report/{ticker}`: 3–6 năm BCTC, đối chiếu VN-Index/ngành, kịch bản P/E/P/B do bạn nhập, tin 30 ngày, kiểm tra và nhật ký nguồn; lưu bản chụp và tải PDF qua Chromium riêng.
-- Chỉ báo kỹ thuật ngày: SMA20/50/200, RSI14, MACD, ATR14, Bollinger và khối lượng tương đối.
+## Cách sử dụng
 
-## Chưa có trong bản nền
+Sau khi cài đặt và nhập dữ liệu:
 
-SSI WebSocket, backtest, job queue, dữ liệu vĩ mô và nhận định AI chưa triển khai. Các tab liên quan ghi rõ trạng thái; không có giá hoặc nhận định giả. Chưa có URL triển khai web công khai. Xem [tiến độ](docs/progress.md) và [kế hoạch](IMPLEMENTATION_PLAN.md).
+1. Mở **Trang chủ** để xem chỉ số thị trường, so sánh hiệu suất và bản đồ nhiệt.
+2. Nhập mã hoặc tên doanh nghiệp vào ô tìm kiếm, chẳng hạn `FPT` hoặc `VCB`.
+3. Trong hồ sơ cổ phiếu, chuyển giữa báo cáo tài chính, chỉ số, kỹ thuật và tin tức để nghiên cứu doanh nghiệp.
+4. Mở trang báo cáo `/report/FPT`, chọn giai đoạn phân tích và nhập các giả định định giá của bạn.
+5. Xuất Excel để xử lý số liệu hoặc tải PDF để lưu và chia sẻ báo cáo. Tải PDF cần chạy thêm dịch vụ kết xuất bên dưới.
 
-Phần đối chiếu PDF mẫu và hướng dẫn dùng thử nằm trong [sample-report-review.md](docs/sample-report-review.md). Để tải PDF trực tiếp, xem [report-deployment.md](docs/report-deployment.md), chạy thêm `npm.cmd run dev:pdf` sau khi cài dependency tại `apps/pdf-renderer`.
+Số liệu hiển thị phụ thuộc vào bộ dữ liệu đã nhập và lần đồng bộ gần nhất. Kiểm tra nguồn, kỳ báo cáo và thời điểm cập nhật ngay trên giao diện.
 
-## Chạy trên Windows (không cần Docker)
+## Cài đặt trên Windows
 
-Yêu cầu Node ≥22, Python ≥3.11; Docker target dùng Python 3.12. Luôn chạy lệnh từ đúng thư mục bên dưới. PowerShell có thể dùng `npm.cmd` nếu policy chặn `npm.ps1`.
+### Yêu cầu
+
+- Git, Node.js từ phiên bản 22 và Python từ phiên bản 3.11.
+- Bộ dữ liệu tài chính tương thích để tra cứu doanh nghiệp.
+- Thông tin truy cập SSI API nếu muốn sử dụng dữ liệu giá và chỉ số từ SSI.
+- Chrome hoặc Chromium nếu muốn xuất PDF.
+
+Các lệnh dưới đây dùng PowerShell. SQLite được dùng cho cài đặt cá nhân; bạn cũng có thể cấu hình PostgreSQL khi triển khai trên máy chủ.
+
+### 1. Tải mã nguồn và cài thư viện
 
 ```powershell
-# Từ project/
+git clone https://github.com/klinq16/Linvest-Trading-System.git
+cd Linvest-Trading-System
+
 npm.cmd ci
 npm.cmd --prefix apps/web ci
-# Nếu chưa có apps/web/.env.local:
 Copy-Item apps/web/.env.example apps/web/.env.local
+Copy-Item services/backend/.env.example services/backend/.env
+
 python -m venv services/backend/.venv
-services/backend/.venv/Scripts/python.exe -m pip install uv
-services/backend/.venv/Scripts/uv.exe sync --project services/backend --extra dev --frozen
+services/backend/.venv/Scripts/python.exe -m pip install -e "./services/backend[dev]"
 ```
 
-Backend đọc `project/.env.local` (do Neon pull) rồi `services/backend/.env`; biến môi trường process có ưu tiên cao nhất. Không có URL thì mặc định SQLite tại `project/data/platform.sqlite3`. Nếu muốn local dù đã link Neon, đặt `DATABASE_URL=sqlite:///local.db` trong `services/backend/.env` và để `DIRECT_DATABASE_URL=sqlite:///local.db` để migration cũng vào local. Không commit file này.
+Với cài đặt mới, các file mẫu đã cấu hình web ở cổng `3000`, API ở cổng `8100` và database SQLite cục bộ. Nếu đã có file cấu hình riêng, hãy giữ lại cấu hình đó khi cập nhật phiên bản.
+
+### 2. Khởi tạo database
 
 ```powershell
-# Từ services/backend/
+cd services/backend
 .venv/Scripts/python.exe -m alembic upgrade head
+cd ../..
+```
 
-# Từ project/: chuẩn bị bundle độc lập, không import runtime arminer
+### 3. Chuẩn bị và nhập dữ liệu tài chính
+
+Dữ liệu tài chính không đi kèm repository. Bạn cần một bundle tương thích gồm `manifest.json`, `symbols.json`, `catalog.json` và `annuals.jsonl.gz`; đặt các file trong `data/incoming/arminer/`.
+
+Nếu sử dụng [vn-annual-report-miner](https://github.com/Tumiqa/vn-annual-report-miner), chuẩn bị mã nguồn và dữ liệu đã thu thập của dự án đó trong thư mục `../vn-annual-report-miner`, sau đó tạo bundle bằng:
+
+```powershell
+# Chạy từ thư mục gốc Linvest-Trading-System
 services/backend/.venv/Scripts/python.exe tools/arminer-export/export_bundle.py --source ../vn-annual-report-miner --output data/incoming/arminer --start-year 2020
+```
 
-# Từ services/backend/
+Công cụ cần danh mục `danh_sach_doanh_nghiep_niem_yet.csv` và các file Parquet trong `src/arminer/data/bctc_data/` của nguồn. Chỉ clone mã nguồn sẽ chưa đủ nếu thiếu các file dữ liệu này.
+
+Khi đã có bundle, kiểm tra rồi nhập vào database:
+
+```powershell
+cd services/backend
 .venv/Scripts/python.exe -m stock_platform.runtime.cli import ../../data/incoming/arminer --dry-run
 .venv/Scripts/python.exe -m stock_platform.runtime.cli import ../../data/incoming/arminer
-.venv/Scripts/python.exe -m uvicorn stock_platform.api.main:app --host 127.0.0.1 --port 8100
+cd ../..
+```
 
-# Terminal khác, từ project/
+### 4. Khởi chạy ứng dụng
+
+Terminal thứ nhất, từ thư mục gốc repository:
+
+```powershell
+cd services/backend
+.venv/Scripts/python.exe -m uvicorn stock_platform.api.main:app --host 127.0.0.1 --port 8100
+```
+
+Terminal thứ hai, từ thư mục gốc repository:
+
+```powershell
 npm.cmd run dev:web
 ```
 
-Mở http://127.0.0.1:3000. API docs: http://127.0.0.1:8100/docs. Cổng 8100 tránh xung đột với Studio cũ đang dùng 8000; cấu hình Docker local vẫn dùng cổng 8000 riêng. Bundle mặc định lấy từ 2020; đổi `--start-year 2004` khi muốn nhập toàn bộ các năm có sẵn. File nguồn có giá trị 0 được giữ, chỉ tiêu xung đột bị loại và thống kê trong manifest. ROA/ROE theo công thức gốc của arminer, không mặc định dùng mẫu số bình quân.
+- Ứng dụng: <http://127.0.0.1:3000>
+- Tài liệu API: <http://127.0.0.1:8100/docs>
 
-Import diễn ra trong một transaction: dataset mới chỉ active khi thành công. Chạy lại bundle có cùng checksum kích hoạt lại dataset cũ. Gói đã nhập không cần tồn tại ở máy phục vụ API. Chưa có cơ chế resume theo checkpoint giữa chừng; lỗi sẽ rollback transaction.
+## Kết nối giá thị trường và tin tức
 
-## Thu sự kiện 30 ngày
+### Dữ liệu SSI
 
-Từ `services/backend/`:
+Khi chạy trên máy cá nhân, mở <http://127.0.0.1:3000/nguon>, nhập **SSI API key** và **SSI API secret**, sau đó chọn **Lưu và kiểm tra SSI**.
+
+Thông tin truy cập được lưu trong `services/backend/.env`, thuộc danh sách Git bỏ qua. Dữ liệu tài chính đã nhập có thể được tra cứu độc lập với kết nối SSI.
+
+Để cập nhật snapshot thị trường, chạy từ `services/backend/`:
 
 ```powershell
-.venv/Scripts/python.exe -m alembic upgrade head
-.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news VCB --dry-run
+.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-market
+```
+
+### Tin doanh nghiệp
+
+Chạy từ `services/backend/` để thu tin của một mã hoặc nhóm mã:
+
+```powershell
 .venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news VCB --days 30
-.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --all-banks
-.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --all-stocks --limit 100 --workers 4 --benchmark-file ../../data/news-benchmark-100-parallel.json
+.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --tickers VCB,FPT,HPG --days 30
 ```
 
-Nguồn chính: danh sách tin doanh nghiệp CafeF có phân trang theo mã; bổ sung RSS
-CafeF chứng khoán và VnExpress kinh doanh. Tin CafeF cần ngày công bố trên bài
-gốc và mã/tên doanh nghiệp trong nội dung. Mô tả lấy từ nguồn, tối đa 350 ký tự,
-không dùng AI. Giữ độ phủ **partial**, không cam kết tìm đủ mọi tin thị trường.
+Nguồn tin gồm CafeF và RSS bổ sung từ CafeF, VnExpress. Độ phủ phụ thuộc vào nguồn; ứng dụng không bảo đảm thu thập mọi tin tức liên quan.
 
-`--days` nhận 1–90, mặc định hôm nay và 29 ngày trước theo giờ Việt Nam.
-`--dry-run` không ghi database; `--all-banks` chọn ngân hàng trong active dataset.
-`--tickers VCB,FPT,HPG` chạy một danh sách mã cụ thể (loại trùng, chuẩn hóa viết
-hoa); có thể dùng để chạy tiếp các mã còn lại sau khi đối chiếu log của lượt bị ngắt.
-`--all-stocks` chọn toàn bộ mã của active dataset. Khi kết hợp `--limit`, danh
-sách được lấy luân phiên theo ngành với seed cố định để tránh chỉ lấy các mã
-đầu bảng chữ cái. Bỏ `--limit` để chạy hết danh mục. Giới hạn này không phải
-checkpoint: chạy lại cùng dataset sẽ chọn cùng nhóm, chưa tự chuyển nhóm sau.
-`--workers` nhận 1–8, mặc định 4 mã đồng thời; mỗi mã dùng HTTP client và
-database session riêng. RSS được tải một lần cho mỗi nguồn trong cả đợt,
-lỗi một mã không dừng các mã còn lại. `--workers 1` dùng để đo đối chứng tuần tự.
-`--benchmark-file` lưu thời gian thực, tốc độ, số bài, lỗi nguồn và kết quả
-từng mã; thời gian bao gồm đọc database, khóa batch, RSS và ghi kết quả vào Neon.
-Phương pháp và số đo thực tế: [benchmark 100 mã](docs/news-parallel-benchmark.md).
-Chạy lại upsert cùng mã/URL và giữ lịch sử. Có phân loại cổ tức, tăng vốn, cổ
-đông/nội bộ, nhân sự, kết quả kinh doanh và khác. Gộp tiêu đề gần trùng trong
-3 ngày khi các con số khớp; chưa nhận biết mọi bài cùng sự kiện.
+Có thể cài lịch đồng bộ trên Windows bằng các script trong `scripts/`. Xem [hướng dẫn thu tin](docs/news-review.md) và [tài liệu thị trường](docs/market-dashboard-review.md).
 
-API `/api/v1/stocks/{ticker}/news` hỗ trợ `days`, `page`, `category`, `q`.
-`items` là nhóm sự kiện có `articles`, `summary`, `category`; bổ sung
-`article_count`, `last_success_at`, `sync_status`, `last_run`. `total` đếm nhóm
-phù hợp, mỗi trang 10 nhóm. Các trường cũ vẫn có. Tham số sai trả 422 theo
-FastAPI, mã không tồn tại trả 404. Báo cáo dùng cùng cửa sổ/gộp tin và chụp tối đa
-10 nhóm khi tạo; bộ lọc tab tin không sửa các bản báo cáo đã lưu.
+## Xuất báo cáo PDF
 
-Từ `project/`, cài lịch Windows:
+Cài Chrome hoặc Chromium, sau đó mở một terminal khác tại thư mục gốc repository:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/install-news-task.ps1
-Get-ScheduledTask -TaskName Linvest-News
-Disable-ScheduledTask -TaskName Linvest-News
+npm.cmd --prefix apps/pdf-renderer ci
+npm.cmd run dev:pdf
 ```
 
-Task chạy 07:00, 12:00, 17:00 khi Windows đặt múi giờ Việt Nam, chạy bù khi lỡ
-lịch và không chồng lượt. Laptop cần bật, có mạng và tài khoản cài task đã đăng
-nhập. Runner dùng Python trong `services/backend/.venv`, thư mục làm việc backend.
-Log tại `data/logs/news-YYYYMMDD.log`; PostgreSQL dùng advisory lock cho batch,
-SQLite dùng khóa file. Laptop tắt thì web vẫn đọc tin đã lưu.
-Lỗi thu giữ dữ liệu và thời điểm thành công cũ. Tin chỉ cung cấp bối cảnh.
-Xem bằng chứng tại [news-review.md](docs/news-review.md).
+Nếu dịch vụ không tìm thấy trình duyệt, đặt biến môi trường `CHROME_PATH` trỏ tới file thực thi Chrome/Chromium trước khi khởi chạy. Dịch vụ PDF dùng cổng `8101`; web và API cần chạy đồng thời.
 
+Xem [cấu hình PDF](docs/report-deployment.md) để thiết lập đường dẫn trình duyệt, origin và token khi triển khai.
 
-## Kiểm tra
+## Nguồn dữ liệu và phạm vi sử dụng
+
+- **Tài chính:** báo cáo năm và tỷ số từ bộ dữ liệu được nhập, có nguồn gốc và kỳ báo cáo. Cần đối chiếu công thức theo loại hình doanh nghiệp.
+- **Thị trường:** SSI REST API. Dữ liệu ngày và snapshot có thời điểm cập nhật riêng; phiên bản này chưa cung cấp luồng giá WebSocket.
+- **Bản đồ nhiệt:** diện tích dựa trên vốn hóa niêm yết ước tính; màu dựa trên biến động giá của các mã đủ dữ liệu.
+- **Định giá:** kịch bản P/E, P/B phụ thuộc vào giả định bạn nhập. Đây là công cụ hỗ trợ nghiên cứu, không phải cam kết lợi nhuận hay khuyến nghị giao dịch cá nhân.
+
+Các chức năng phụ thuộc nguồn dữ liệu sẽ hiển thị trạng thái khi thiếu đầu vào. Dữ liệu vĩ mô và nhận định AI chưa được cung cấp trong phiên bản hiện tại.
+
+## Dành cho người phát triển
+
+Linvest sử dụng **Next.js, React, TypeScript** cho giao diện và **FastAPI, Python, SQLAlchemy, Alembic** cho backend. Database hỗ trợ SQLite và PostgreSQL; dịch vụ PDF sử dụng Chromium qua Puppeteer.
+
+```text
+apps/web/             Giao diện web
+apps/pdf-renderer/    Dịch vụ xuất PDF
+services/backend/     API, xử lý dữ liệu, migration và CLI
+tools/arminer-export/ Công cụ chuyển đổi dữ liệu tài chính
+scripts/              Tác vụ đồng bộ theo lịch
+infra/                Docker và cấu hình triển khai
+docs/                 Tài liệu tính năng và vận hành
+```
+
+Kiểm tra mã nguồn từ thư mục gốc repository:
 
 ```powershell
-# project/
-npm.cmd run build
 npm.cmd run typecheck
-# services/backend/
+npm.cmd run build
+cd services/backend
 .venv/Scripts/python.exe -m pytest -q
 ```
 
-Test sử dụng database in-memory riêng, không ghi production. Các test có kiểm tra import rollback, checksum, idempotency, zero/null, đọc API và workbook thật, ranh giới thời gian tin tức và trùng mã/năm giữa sàn. Bridge loại toàn bộ mã/năm mơ hồ thay vì chọn tùy tiện một bản nguồn.
+Để tự triển khai, xem [hướng dẫn triển khai](docs/deployment.md) và [cấu hình PDF](docs/report-deployment.md). Trên môi trường công khai, cấu hình `APP_ENV=production`, HTTPS, CORS và thông tin truy cập nguồn dữ liệu ở phía máy chủ.
 
-## Cấu hình SSI
+## Góp ý và báo lỗi
 
-### Bản đồ nhiệt và ba chỉ số
-
-Migration mới: từ `services/backend/`, chạy `.venv/Scripts/python.exe -m alembic upgrade head`.
-Để cập nhật bản đồ nhiệt, chạy `.venv/Scripts/python.exe -u -m stock_platform.runtime.cli sync-market`.
-Bộ thu lấy danh mục active dataset, `listedShare` từ SSI securitiesByBoard và khoảng 100 ngày giá;
-4 worker sở hữu client riêng, web chỉ đọc snapshot đã lưu trong bảng `market_snapshots`.
-Không gọi từng mã khi người dùng mở trang chủ. Chỉ vẽ các mã có giá cùng phiên và listedShare dương;
-ô xám giữ nghĩa thiếu đầu vào, không đổi thành hiệu suất 0%.
-
-Vốn hóa niêm yết **ước tính** = giá đóng cửa × số cổ phiếu niêm yết hiện tại;
-không mặc định đồng nhất với vốn hóa theo cổ phiếu đang lưu hành/free float.
-Hiệu suất giá chưa xác minh điều chỉnh quyền; màu ngành là trung vị các mã đủ cùng kỳ,
-không phải lợi suất danh mục theo trọng số vốn hóa. Nguồn/kỳ/số mã luôn hiển thị trên bản đồ.
-
-API mới: `/api/v1/market/heatmap?period=1d|1m|3m`, `/api/v1/indices/{symbol}/summary`
-và `/api/v1/indices/{symbol}/prices?days=365`, với VNINDEX/HNXINDEX/UPCOMINDEX.
-Đường dẫn VNINDEX cũ vẫn hoạt động. Lịch sử được chia cửa sổ tối đa 90 ngày để giảm
-chồng lặp/thiếu phiên khi nguồn phân trang khoảng dài; không nội suy nến thiếu.
-
-Cài lịch từ `project/`: `powershell -ExecutionPolicy Bypass -File scripts/install-market-task.ps1`.
-Task `Linvest-Market` chạy 16:30 giờ Việt Nam, dùng venv backend; log ở `data/logs/market-YYYYMMDD.log`.
-Laptop cần bật, có mạng và tài khoản cài task đăng nhập; web vẫn đọc snapshot khi máy thu tắt.
-Lần kiểm chứng hiện có 912/1.563 mã đủ dữ liệu vẽ bản đồ, phiên 27/11/2026.
-Xem [kiểm chứng giao diện thị trường](docs/market-dashboard-review.md).
-
-Trên máy local mở `http://127.0.0.1:3000/nguon`, nhập **SSI API key** và **SSI API secret**, bấm **Lưu và kiểm tra SSI**. Chỉ lưu sau khi SSI xác thực và trả VN-Index hợp lệ; không trả key/token về browser. Có nút kiểm tra lại key hiện tại mà không cần nhập lại.
-
-Key lưu trong `services/backend/.env` được Git bỏ qua, không điền vào `.env.example`. Có thể sửa hai biến `SSI_API_KEY`/`SSI_API_SECRET` trong file đó rồi restart backend. Không sao chép dòng DATABASE_URL mặc định SQLite từ file mẫu vào cấu hình Neon đang chạy.
-
-Form lưu key chỉ chấp nhận backend development, địa chỉ loopback và Origin local được cho phép. Production đặt `APP_ENV=production`, cấu hình key qua secret môi trường, không cho khách thay key chung. Các container nhận hai biến qua env Compose.
-
-VN-Index làm mới qua REST mỗi 30 giây khi tab hiển thị; lịch sử ngày mỗi 60 giây, backend cache tương ứng. Phiên cuối khác thời điểm lấy dữ liệu. Chưa có tick-by-tick WebSocket; giá ngày SSI chưa được chứng minh basis điều chỉnh để dùng làm total-return backtest.
-
-## Neon
-
-Project đã liên kết theo yêu cầu của chủ sản phẩm. `neon init` tạo `neon.ts`, `.neon` và `.env.local`; không in connection string trong log hoặc đưa vào frontend.
-
-```powershell
-neon.cmd checkout dev-foundation
-# migration + import + kiểm tra ở branch phát triển trước
-neon.cmd checkout production
-neon.cmd deploy
-# từ services/backend/: migration, import gói đã xác minh
-```
-
-Branch dev tạo theo policy hiện tại có TTL 7 ngày. Production là branch dài hạn. Backend dùng psycopg qua pooled URL; migration ưu tiên `DATABASE_URL_UNPOOLED` hoặc `DIRECT_DATABASE_URL`. Đừng sửa connection string bằng tay khi đổi branch; Neon pull env vào `.env.local`. Process đang chạy cần restart sau khi đổi branch để đọc cấu hình mới.
-
-## Deploy
-
-Tab Kỹ thuật có [biểu đồ nến tương tác](docs/technical-candlestick.md), khối lượng và bộ chọn EMA/SMA (mặc định EMA29, EMA50). Có thể thêm chu kỳ 2–250 phiên; chỉ báo dạng bảng vẫn mở được bên dưới biểu đồ.
-
-Xem [deployment.md](docs/deployment.md). Có Dockerfile và Compose cho những thành phần **đã triển khai**, không thêm worker giả cho phần chưa làm. Máy hiện tại chưa có Docker nên image chưa được build/run tại đây; build Next.js và chạy backend đã được kiểm tra riêng. Không gọi Docker configuration là deployment đã xác minh.
-
-## Tổ chức
-
-- `apps/web`: UI theo feature, route mỏng, định dạng dùng chung.
-- `services/backend`: API, nghiệp vụ, persistence, migration và CLI.
-- `tools/arminer-export`: bridge chuẩn bị dữ liệu; không thuộc runtime production.
-- `infra`: cấu hình chạy local/production; `docs`: thiết kế, deploy và tiến độ.
-
-Nguồn: [arminer](https://github.com/Tumiqa/vn-annual-report-miner), [SSI docs](https://developers.ssi.com.vn/docs/api-reference). Các chỉ số nhập cần kiểm tra khả năng áp dụng theo loại doanh nghiệp trước khi đưa ra quyết định đầu tư.
+Bạn có thể [tạo issue](https://github.com/klinq16/Linvest-Trading-System/issues) để báo lỗi hoặc đề xuất tính năng. Khi báo lỗi, hãy gửi các bước tái hiện, thông báo lỗi và môi trường đang sử dụng; loại bỏ mật khẩu, API key và chuỗi kết nối database khỏi nội dung đính kèm.
