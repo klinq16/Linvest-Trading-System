@@ -15,3 +15,10 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .neon
+
+# Local planning and progress documents
+/IMPLEMENTATION_PLAN.md
+/INVEST_SYSTEM_FEATURES_AND_TECH_STACK.md
+/PRODUCT_SPEC.md
+/docs/design.md
+/docs/progress.md
