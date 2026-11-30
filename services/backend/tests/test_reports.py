@@ -26,6 +26,23 @@ from stock_platform.persistence.database import Base, get_session
 from stock_platform.persistence.models import Annual, Catalog, Dataset, Symbol
 
 
+def test_technical_endpoint_includes_original_ohlc_and_source(monkeypatch):
+    from stock_platform.api import reports
+
+    bars = [{"time": "2026-11-27", "open": 100, "high": 110,
+             "low": 90, "close": 105, "volume": 1000}]
+    monkeypatch.setattr(reports.ssi, "prices", lambda ticker, days: {
+        "bars": bars, "source": "SSI", "basis": "unverified", "stale": True,
+    })
+    result = TestClient(app).get("/api/v1/stocks/VCB/technical")
+    assert result.status_code == 200
+    data = result.json()
+    assert data["bars"] == bars
+    assert data["count"] == 1
+    assert data["source"] == "SSI"
+    assert data["stale"] is True
+
+
 def test_wilder_rsi_boundaries_and_warmup():
     assert rsi(list(range(1, 30))) == 100
     assert rsi(list(range(30, 1, -1))) == 0

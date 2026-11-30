@@ -14,6 +14,7 @@ import { date, number } from "@/lib/format";
 import { Badge, Panel, SectionTitle, State } from "@/components/ui/common";
 import { useSSIIndex } from "@/features/market/ssi-chart";
 import MarketIndices from "./indices";
+import MarketComparison from "./comparison";
 import SectorHeatmap from "./heatmap";
 
 export default function Dashboard() {
@@ -96,6 +97,7 @@ export default function Dashboard() {
         ))}
       </div>
       <MarketIndices />
+      <MarketComparison />
       <SectorHeatmap />
       <Panel>
         <SectionTitle

@@ -1,5 +1,16 @@
 # Gợi ý mã, bản đồ nhiệt và ba chỉ số — 29/11/2026
 
+## Bổ sung 30/11/2026: so sánh hiệu suất
+
+Trang chủ có biểu đồ ba đường VN/HNX/UPCoM, gốc 100 tại cùng phiên đầu kỳ.
+Dùng SSI thật, chọn 30/90/180/365 ngày từ phiên chung cuối; chỉ lấy giao các
+phiên hợp lệ. Tooltip có giá trị chuẩn hóa và phần trăm từ đầu kỳ, chú giải
+bật/tắt đường (giữ tối thiểu một đường), bảng số liệu tương đương.
+Đã kiểm tra hàm chuẩn hóa bằng Node: cùng baseline 100, công thức tỷ lệ,
+loại ngày thiếu ở một chuỗi, lọc ngày lịch, chuỗi rỗng và giá 0. Playwright
+trên dữ liệu thật xác nhận kỳ 3 tháng có 61 phiên chung, kỳ 1 tháng có 22;
+cả ba bắt đầu 100, ẩn HNX còn hai đường. Production build/TypeScript đạt.
+
 Triển khai trong `project/`, dùng dữ liệu SSI thật và Neon hiện có.
 
 ## Chức năng

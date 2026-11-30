@@ -215,7 +215,6 @@ export default function StockDetail({ ticker }: { ticker: string }) {
           {tab === "news" && <News key={ticker} ticker={ticker} />}{" "}
           {tab === "technical" && (
             <>
-              <SSIChart symbol={ticker} />
               <TechnicalPanel ticker={ticker} />
             </>
           )}

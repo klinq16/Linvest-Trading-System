@@ -32,3 +32,129 @@
     font-size: 13px;
   }
 }
+.candle-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.candle-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.candle-ranges button,
+.candle-selector summary,
+.candle-options button {
+  border: 1px solid #dce5f2;
+  background: #f7f9fd;
+  color: #334b6b;
+  padding: 8px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.candle-ranges button[aria-pressed="true"] {
+  background: #3158ef;
+  border-color: #3158ef;
+  color: white;
+}
+.candle-selector {
+  position: relative;
+}
+.candle-selector summary {
+  color: #3158ef;
+}
+.candle-options {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  width: 270px;
+  max-width: calc(100vw - 65px);
+  max-height: 440px;
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid #dce5f2;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 12px 35px #213c6a24;
+  z-index: 10;
+  display: grid;
+  gap: 10px;
+}
+.candle-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.candle-options input[type="checkbox"] {
+  accent-color: #3158ef;
+  width: 16px;
+  height: 16px;
+}
+.candle-options form {
+  display: grid;
+  gap: 9px;
+  padding-top: 12px;
+  border-top: 1px solid #e6ecf5;
+}
+.candle-options input[type="number"],
+.candle-options select {
+  width: 85px;
+  padding: 6px;
+  margin-left: auto;
+  border: 1px solid #dce5f2;
+  border-radius: 5px;
+}
+.candle-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 30px;
+  margin-top: 14px;
+}
+.candle-legend button {
+  background: transparent;
+  border: 0;
+  padding: 3px 0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.candle-readout {
+  min-height: 42px;
+  font-size: 12px;
+  color: #526986;
+  font-variant-numeric: tabular-nums;
+}
+.candle-chart {
+  width: 100%;
+  height: 480px;
+  min-width: 0;
+}
+.technical-details {
+  margin-top: 20px;
+  border-top: 1px solid #e6ecf5;
+  padding-top: 16px;
+}
+.technical-details > summary {
+  cursor: pointer;
+  color: #3158ef;
+}
+@media (max-width: 700px) {
+  .candle-toolbar {
+    align-items: flex-start;
+  }
+  .candle-selector summary {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 9px;
+  }
+  .candle-ranges button {
+    padding: 7px;
+    font-size: 11px;
+  }
+}

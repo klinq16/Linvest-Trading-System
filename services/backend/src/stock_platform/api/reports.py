@@ -105,6 +105,7 @@ def technical(ticker: str):
         raise HTTPException(503, error.message) from None
     return {
         **analyze_bars(payload["bars"]),
+        "bars": payload["bars"],
         "source": payload["source"],
         "basis": payload["basis"],
         "stale": payload["stale"],

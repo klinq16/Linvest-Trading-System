@@ -3,6 +3,8 @@ import { useApi } from "@/lib/api/client";
 import { date, number } from "@/lib/format";
 import { Panel, State } from "@/components/ui/common";
 import type { Technical } from "@/features/reports/types";
+import Candlestick from "./candlestick";
+import type { DailyBar } from "./chart-data";
 import "./panel.css";
 
 const labels: Record<string, string> = {
@@ -44,12 +46,31 @@ export function TechnicalMetrics({ data }: { data: Technical }) {
   );
 }
 export default function TechnicalPanel({ ticker }: { ticker: string }) {
-  const result = useApi<Technical>(`/api/v1/stocks/${ticker}/technical`);
+  const result = useApi<Technical & { bars: DailyBar[] }>(
+    `/api/v1/stocks/${ticker}/technical`,
+  );
   return (
     <Panel>
       <h2>Chỉ báo theo nến ngày</h2>
       <State error={result.error} loading={result.loading} />
-      {result.data && <TechnicalMetrics data={result.data} />}
+      {result.data && (
+        <>
+          <p className="footnote">
+            {result.data.count} phiên · Đến {date(result.data.as_of)} · Nến ngày
+            SSI{result.data.stale ? " · Cache cũ, nguồn đang lỗi" : ""}
+          </p>
+          <Candlestick
+            key={ticker}
+            bars={result.data.bars ?? []}
+            ticker={ticker}
+          />
+          <p className="footnote">{result.data.basis}</p>
+          <details className="technical-details">
+            <summary>Xem chỉ báo và nhận xét</summary>
+            <TechnicalMetrics data={result.data} />
+          </details>
+        </>
+      )}
     </Panel>
   );
 }

@@ -6,6 +6,8 @@ Bản nền đầu tiên của sản phẩm riêng, sử dụng BCTC năm và k�
 
 ## Đã có
 
+- So sánh hiệu suất VN/HNX/UPCoM trên trang chủ, chuẩn hóa về 100 tại cùng phiên đầu; chọn kỳ, tooltip, bật/tắt đường và bảng số liệu. Chỉ dùng giao các phiên có đủ dữ liệu, không nội suy.
+
 - Tab Chỉ số tài chính có tìm nhanh theo tên, mã, nhóm và công thức, hỗ trợ không dấu; hiện số kết quả và nút xóa bộ lọc.
 
 - Ô tìm mã có gợi ý theo mã/tên (không dấu), ưu tiên mã khớp và mã bắt đầu bằng từ đang gõ; chọn bằng chuột hoặc phím ↑/↓, Enter, Escape.
@@ -185,6 +187,8 @@ neon.cmd deploy
 Branch dev tạo theo policy hiện tại có TTL 7 ngày. Production là branch dài hạn. Backend dùng psycopg qua pooled URL; migration ưu tiên `DATABASE_URL_UNPOOLED` hoặc `DIRECT_DATABASE_URL`. Đừng sửa connection string bằng tay khi đổi branch; Neon pull env vào `.env.local`. Process đang chạy cần restart sau khi đổi branch để đọc cấu hình mới.
 
 ## Deploy
+
+Tab Kỹ thuật có [biểu đồ nến tương tác](docs/technical-candlestick.md), khối lượng và bộ chọn EMA/SMA (mặc định EMA29, EMA50). Có thể thêm chu kỳ 2–250 phiên; chỉ báo dạng bảng vẫn mở được bên dưới biểu đồ.
 
 Xem [deployment.md](docs/deployment.md). Có Dockerfile và Compose cho những thành phần **đã triển khai**, không thêm worker giả cho phần chưa làm. Máy hiện tại chưa có Docker nên image chưa được build/run tại đây; build Next.js và chạy backend đã được kiểm tra riêng. Không gọi Docker configuration là deployment đã xác minh.
 
