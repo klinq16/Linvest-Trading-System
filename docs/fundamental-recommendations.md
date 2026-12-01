@@ -64,7 +64,8 @@ Trên web local, mở tab **Nhận định AI → Kết nối AI** để chọn 
 LLM_ENABLED=0
 LLM_PROVIDER=openai
 OPENAI_API_KEY=
-OPENAI_MODEL=
+OPENAI_MODEL=gpt-6-luna
+OPENAI_REASONING_EFFORT=none
 GEMINI_API_KEY=
 GEMINI_MODEL=
 LLM_MAX_OUTPUT_TOKENS=800
@@ -72,6 +73,10 @@ LLM_TIMEOUT_SECONDS=20
 ```
 
 Điền key/model đang sử dụng của provider đã chọn, đặt `LLM_ENABLED=1`, rồi chạy job cho bản phân tích mới. Bật AI cho toàn dataset có thể phát sinh một lượt gọi cho mỗi bản mới; `--ticker`/`--limit` dùng để chạy phạm vi nhỏ trước. Không tự chuyển provider, không tự retry trong lượt cập nhật.
+
+Cấu hình OpenAI tiết kiệm mặc định: `gpt-6-luna`, `OPENAI_REASONING_EFFORT=none`, tối đa 800 token đầu ra và timeout 20 giây. Model hỗ trợ Responses API; mức suy luận `none` tránh dành ngân sách đầu ra cho reasoning ở tác vụ biên tập ngắn. Giá Standard tham khảo ngày 01/12/2026: $0.10/1 triệu token đầu vào, $0.50/1 triệu token đầu ra ([tài liệu model](https://developers.openai.com/api/docs/models/gpt-6-luna)). Nếu chọn model khác không hỗ trợ tham số reasoning, để `OPENAI_REASONING_EFFORT=` để bỏ tham số này. Request đặt `store=false` và giữ toàn bộ kiểm tra nội dung/fallback hiện có.
+
+Điền `OPENAI_API_KEY` trong `services/backend/.env` để chạy local. Bản Vercel dùng biến môi trường riêng của project API: nhập key ở Environment Variables, sau đó redeploy; file `.env` local không tự đồng bộ lên Vercel. SDK OpenAI nằm trong dependency cơ bản để cả Docker/Vercel có thể gọi API sau khi cấu hình key. Mặc định ứng dụng mới vẫn tắt AI; cấu hình sử dụng riêng cần `LLM_ENABLED=1`. Lưu cấu hình không tự sinh lại các nhận định đã có.
 
 Bộ tính lưu kết quả xác định trước, sau đó AI chỉ biên tập bản tóm tắt bằng chứng tiếng Việt. AI không tự tra cứu, tính giá mục tiêu hay quyết định điểm/xếp hạng. Đầu ra thiếu, bị cắt, đổi số/dấu/đơn vị/nhãn, timeout hoặc provider lỗi sẽ dùng nhận xét quy tắc của đúng bản đó. Kiểm tra số và một số mâu thuẫn không chứng minh được toàn bộ ngữ nghĩa; người đọc vẫn có bảng dữ kiện gốc để đối chiếu.
 

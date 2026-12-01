@@ -11,12 +11,13 @@ dependencies = [
   "sqlalchemy>=2.0,<3", "psycopg[binary]>=3.2,<4", "alembic>=1.14,<2",
   "httpx>=0.28,<1", "openpyxl>=3.1,<4", "pandas>=2.2,<3", "numpy>=1.26,<3",
   "pyarrow>=18,<24", "defusedxml>=0.7,<1", "beautifulsoup4>=4.12,<5",
+  "openai>=2,<3",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
 ml = ["scikit-learn>=1.6,<2", "catboost>=1.2.8,<2", "joblib>=1.4,<2"]
-recommendations = ["openai>=2,<3", "google-genai>=1,<2"]
+recommendations = ["google-genai>=1,<2"]
 
 [tool.setuptools.package-data]
 "stock_platform.modules.fundamental" = ["*.json"]

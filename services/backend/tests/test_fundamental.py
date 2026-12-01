@@ -15,6 +15,7 @@ from pydantic import SecretStr
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
 from stock_platform.api.main import app
 from stock_platform.core.settings import settings
 from stock_platform.modules.fundamental import annual_cache, jobs, narrative, service
@@ -391,9 +392,17 @@ def test_narrative_rejects_changed_numbers_units_ratings(source, output):
 
 
 @pytest.mark.parametrize(
-    "provider,module_name", [("openai", "openai"), ("gemini", "google.genai")]
+    "provider,module_name,effort",
+    [
+        ("openai", "openai", "none"),
+        ("openai", "openai", ""),
+        ("gemini", "google.genai", "none"),
+    ],
 )
-def test_provider_adapters_no_real_api_calls(provider, module_name, monkeypatch):
+def test_provider_adapters_no_real_api_calls(
+    provider, module_name, effort, monkeypatch
+):
+    monkeypatch.setattr(settings, "openai_reasoning_effort", effort)
     captured = {}
 
     class Client:
@@ -430,6 +439,12 @@ def test_provider_adapters_no_real_api_calls(provider, module_name, monkeypatch)
     assert captured["call"]["model"] == "configured-model"
     if provider == "openai":
         assert captured["init"]["max_retries"] == 0
+        assert captured["call"]["max_output_tokens"] == settings.llm_max_output_tokens
+        assert captured["call"]["store"] is False
+        if effort:
+            assert captured["call"]["reasoning"] == {"effort": effort}
+        else:
+            assert "reasoning" not in captured["call"]
 
 
 def test_new_migration_roundtrip(tmp_path, monkeypatch):

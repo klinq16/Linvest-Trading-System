@@ -92,11 +92,16 @@ def generate(provider, model, key, original):
             api_key=key, timeout=settings.llm_timeout_seconds, max_retries=0
         )
         with client:
+            options = {}
+            if settings.openai_reasoning_effort:
+                options["reasoning"] = {"effort": settings.openai_reasoning_effort}
             response = client.responses.create(
                 model=model,
                 instructions=INSTRUCTIONS,
                 input=payload,
                 max_output_tokens=settings.llm_max_output_tokens,
+                store=False,
+                **options,
             )
         return response.output_text if response.status == "completed" else None
     from google import genai

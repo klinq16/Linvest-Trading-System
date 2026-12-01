@@ -1,7 +1,8 @@
 from pathlib import Path
+from typing import Literal
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import AliasChoices, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[3]
 PROJECT_ROOT = BACKEND_ROOT.parent.parent
@@ -16,7 +17,10 @@ class Settings(BaseSettings):
     llm_provider: str = "openai"
     openai_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
-    openai_model: str = ""
+    openai_model: str = "gpt-6-luna"
+    openai_reasoning_effort: Literal[
+        "", "none", "low", "medium", "high", "xhigh", "max"
+    ] = "none"
     gemini_model: str = ""
     llm_max_output_tokens: int = Field(800, ge=128, le=2000)
     llm_timeout_seconds: float = Field(20, ge=1, le=60)
