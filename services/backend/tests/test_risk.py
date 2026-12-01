@@ -71,3 +71,10 @@ def test_market_context_trend_and_breadth():
         {"advances": 300, "declines": 100, "unchanged": 50, "as_of": "2026-11-27"},
     )
     assert ctx["above_ema50"] is True and ctx["breadth"] == 0.75
+
+
+def test_observations_use_vietnamese_number_and_date_format():
+    from stock_platform.modules.technicals.risk import vn_date, vn_number
+
+    assert vn_number(1234.56) == "1.234,6" and vn_number(0.64, 2) == "0,64"
+    assert vn_date("2026-01-29") == "29/01/2026"

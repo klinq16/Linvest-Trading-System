@@ -25,6 +25,18 @@ METHOD = (
 )
 
 
+def vn_number(value, digits=1):
+    """1234.5 -> '1.234,5' (Vietnamese separators)."""
+    text = f"{value:,.{digits}f}"
+    return text.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def vn_date(iso):
+    """'2026-01-29' -> '29/01/2026'; other values are returned unchanged."""
+    parts = str(iso or "").split("-")
+    return "/".join(reversed(parts)) if len(parts) == 3 else str(iso)
+
+
 def _closes(bars):
     ordered = sorted(bars, key=lambda b: b["time"])
     return [
@@ -124,19 +136,19 @@ def risk_metrics(bars, benchmark_bars=(), flags=()):
     one = windows.get("1y", {})
     if one.get("volatility") is not None:
         ref = one.get("benchmark_volatility")
-        ratio = f", gấp {one['volatility'] / ref:.1f} lần VN-Index" if ref else ""
+        ratio = f", gấp {vn_number(one['volatility'] / ref)} lần VN-Index" if ref else ""
         observations.append(
-            f"Giá dao động khoảng {one['volatility']:.0%}/năm{ratio}."
+            f"Giá dao động khoảng {vn_number(one['volatility'] * 100, 0)}%/năm{ratio}."
         )
     if one.get("max_drawdown"):
         dd = one["max_drawdown"]
         observations.append(
-            f"Trong {one['sessions']} phiên gần nhất, giá từng giảm {abs(dd['value']):.0%} "
-            f"từ đỉnh {dd['peak']} xuống đáy {dd['trough']}."
+            f"Trong {one['sessions']} phiên gần nhất, giá từng giảm {vn_number(abs(dd['value']) * 100, 0)}% "
+            f"từ đỉnh {vn_date(dd['peak'])} xuống đáy {vn_date(dd['trough'])}."
         )
     if value is not None:
         observations.append(
-            f"Giá trị khớp trung bình 20 phiên khoảng {value / 1e9:,.1f} tỷ đồng/phiên"
+            f"Giá trị khớp trung bình 20 phiên khoảng {vn_number(value / 1e9)} tỷ đồng/phiên"
             + (
                 "; dưới mức 5 tỷ mà quy tắc backtest dùng làm ngưỡng thanh khoản."
                 if value < RULE_LIQUIDITY
@@ -145,7 +157,7 @@ def risk_metrics(bars, benchmark_bars=(), flags=()):
         )
     if b is not None:
         observations.append(
-            f"Beta {b:.2f}: khi VN-Index biến động 1%, giá mã này thường biến động khoảng {abs(b):.2f}%"
+            f"Beta {vn_number(b, 2)}: khi VN-Index biến động 1%, giá mã này thường biến động khoảng {vn_number(abs(b), 2)}%"
             + (" cùng chiều." if b >= 0 else " ngược chiều.")
         )
     if flags:

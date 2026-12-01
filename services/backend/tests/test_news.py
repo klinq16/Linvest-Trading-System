@@ -333,3 +333,13 @@ def test_sentiment_needs_enough_scored_headlines():
     assert one.n_scored == 1
     neutral = analyze_news([{"title": "Thông báo họp", "published_at": now}] * 4)
     assert neutral.n_scored == 0
+
+
+def test_category_matches_whole_words_only():
+    from stock_platform.modules.news.common import category
+
+    # "khỏi top" folds to "khoi top", which must not count as "khởi tố".
+    title = "Công ty đánh bật PV GAS khỏi top 10 lớn nhất thị trường"
+    assert category(title) == "other"
+    assert category("Khởi tố nguyên lãnh đạo công ty") == "legal"
+    assert category("Lãi quý 3 tăng mạnh") == "earnings"

@@ -127,7 +127,11 @@ def category(title):
             ("hop dong", "trung thau", "du an", "khanh thanh", "ky ket", "mo rong"),
         ),
     ]:
-        if any(word in text for word in words):
+        # Whole words only: "khỏi top" must not match "khởi tố" once accents drop.
+        if any(
+            re.search(r"(?<!\w)" + re.escape(word.strip()) + r"(?!\w)", text)
+            for word in words
+        ):
             return key
     return "other"
 

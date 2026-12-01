@@ -168,6 +168,26 @@ def apply_default_multiples(options: ReportOptions, defaults: dict):
     return options.model_copy(update=filled), sorted(filled), warnings
 
 
+def default_warnings(defaulted, defaults, rec_valuation) -> list[str]:
+    """Caveats a beginner needs when scenarios use the saved valuation's multiples."""
+    if not defaulted:
+        return []
+    warnings = []
+    if rec_valuation.get("confidence") == "THẤP":
+        reason = rec_valuation.get("confidence_reason")
+        warnings.append(
+            "Bản đánh giá cơ bản xếp độ tin cậy định giá THẤP"
+            + (f" ({reason})" if reason else "")
+            + ". Các kịch bản dưới đây chỉ để tham khảo, không nên dùng làm giá hợp lý."
+        )
+    if any("lịch sử" in str(x.get("source", "")) for x in defaults.values()):
+        warnings.append(
+            "Bội số lấy từ lịch sử của chính doanh nghiệp (giá tháng 12 × số cổ phiếu hiện tại), "
+            "không phải nhóm cùng ngành; nếu doanh nghiệp đã phát hành thêm cổ phiếu, bội số quá khứ có thể bị phóng đại."
+        )
+    return warnings
+
+
 def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
     rows = annuals(db, symbol.ticker, dataset)[-options.years :]
     catalog = db.get(Catalog, dataset.id).data
@@ -276,6 +296,9 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         defaults=defaults,
         defaulted=defaulted,
         warnings=valuation_warnings,
+    )
+    valuation["warnings"] += default_warnings(
+        defaulted, defaults, recommendation.get("valuation") or {}
     )
     if defaulted:
         valuation["note"] = (

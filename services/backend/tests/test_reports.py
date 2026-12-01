@@ -273,3 +273,16 @@ def test_default_multiples_come_from_saved_fundamental_valuation():
     effective, filled, warnings = apply_default_multiples(manual, d)
     assert effective.pe_base == 2 and "pe_base" not in filled
     assert len(warnings) == 1 and "ngoài khoảng hợp lý" in warnings[0]
+
+
+def test_low_confidence_or_history_defaults_are_flagged():
+    from stock_platform.modules.reports.builder import default_warnings
+
+    history = {"pe": {"bear": 16, "base": 18, "bull": 19, "source": "lịch sử 5 năm của chính doanh nghiệp"}}
+    sector = {"pe": {"bear": 8, "base": 10, "bull": 12, "source": "trung vị nhóm cùng ngành"}}
+    low = {"confidence": "THẤP", "confidence_reason": "upside ngoài dải"}
+    warnings = default_warnings(["pe_base"], history, low)
+    assert len(warnings) == 2 and "THẤP" in warnings[0] and "upside ngoài dải" in warnings[0]
+    assert default_warnings(["pe_base"], sector, {"confidence": "CAO"}) == []
+    # User-entered multiples are not attributed to the saved valuation.
+    assert default_warnings([], history, low) == []
