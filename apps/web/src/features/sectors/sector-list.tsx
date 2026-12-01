@@ -16,6 +16,8 @@ type Heatmap = {
     value: number;
     count: number;
     performance: number | null;
+    weighted_performance?: number | null;
+    contribution?: number | null;
     comparable: number;
   }[];
 };
@@ -95,6 +97,21 @@ export default function SectorList() {
                   </b>{" "}
                   · {number(m.comparable)} mã đủ dữ liệu · vốn hóa{" "}
                   {number(m.value / 1e12, 1)} nghìn tỷ
+                  {m.weighted_performance != null && (
+                    <>
+                      <br />
+                      Theo vốn hóa:{" "}
+                      <b className={m.weighted_performance >= 0 ? "positive" : "negative"}>
+                        {m.weighted_performance >= 0 ? "+" : ""}
+                        {percent(m.weighted_performance / 100)}
+                      </b>{" "}
+                      · đóng góp{" "}
+                      {m.contribution != null
+                        ? `${m.contribution >= 0 ? "+" : ""}${number(m.contribution, 2)} điểm %`
+                        : "—"}{" "}
+                      vào thay đổi vốn hóa toàn thị trường
+                    </>
+                  )}
                 </p>
               ) : (
                 <p className="footnote">Chưa có hiệu suất cho kỳ này.</p>

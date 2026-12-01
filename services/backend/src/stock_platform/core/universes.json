@@ -1,0 +1,15 @@
+{
+  "VN30": {
+    "label": "VN30",
+    "effective_from": "2026-08-03",
+    "review": "HOSE kỳ xem xét tháng 7/2026",
+    "tickers": [
+      "ACB", "BID", "BSR", "BVH", "CTG", "FPT", "GAS", "GVR", "HDB", "HPG",
+      "MBB", "MCH", "MSN", "MWG", "POW", "SAB", "SSB", "SSI", "STB", "TCB",
+      "TCX", "VCB", "VHM", "VIB", "VIC", "VJC", "VNM", "VPB", "VPL", "VRE"
+    ],
+    "source": "Thay đổi kỳ 7/2026 theo báo chí trích HOSE (15–17/07/2026): thêm MCH, TCX; loại TPB, PLX; hiệu lực 03/08/2026. Danh sách nền là rổ kỳ trước đăng tại aas.com.vn.",
+    "verified": false,
+    "note": "Danh sách suy ra, chưa đối chiếu trực tiếp thông báo HOSE. Cập nhật file này sau mỗi kỳ xem xét (tháng 1 và tháng 7)."
+  }
+}

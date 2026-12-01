@@ -18,7 +18,12 @@ from stock_platform.modules.reports.snapshot import (
     save_report,
 )
 from stock_platform.modules.technicals.indicators import analyze_bars
-from stock_platform.modules.technicals.risk import market_context, stock_risk
+from stock_platform.modules.technicals.risk import (
+    STORED_SOURCE,
+    market_context,
+    stock_risk,
+    stored_bars,
+)
 from stock_platform.persistence.database import get_session
 
 router = APIRouter(prefix="/api/v1")
@@ -118,13 +123,27 @@ def risk(ticker: str, db: Db):
     if not re.fullmatch(r"[A-Za-z0-9]{2,12}", ticker):
         raise HTTPException(422, "Mã cổ phiếu không hợp lệ.")
     ticker = ticker.upper()
+    notes, summary = [], None
+
+    def load(code):
+        # Prefer bars already stored by the research sync; fall back to live SSI.
+        stored = stored_bars(db, code)
+        if stored:
+            return {
+                "bars": stored,
+                "source": STORED_SOURCE,
+                "basis": "Giá ngày SSI đã lưu; chưa xác minh basis điều chỉnh cổ tức/chia tách.",
+                "stale": False,
+            }
+        return ssi.prices(code, 1100)
+
     try:
-        payload = ssi.prices(ticker, 1100)
+        payload = load(ticker)
     except SSIError as error:
         raise HTTPException(503, error.message) from None
-    benchmark, summary, notes = {"bars": []}, None, []
+    benchmark = {"bars": []}
     try:
-        benchmark = ssi.prices("VNINDEX", 1100)
+        benchmark = load("VNINDEX")
     except SSIError as error:
         notes.append("VN-Index: " + error.message)
     try:

@@ -33,10 +33,11 @@ def news_payload(db, ticker, days=30, page=1, kind="", query="", now=None):
         for r in rows
     ]
     groups = group_news(items)
+    kinds = {k for k in kind.split(",") if k}
     matched = [
         g
         for g in groups
-        if (not kind or g["category"] == kind)
+        if (not kinds or g["category"] in kinds)
         and (
             not query
             or any(

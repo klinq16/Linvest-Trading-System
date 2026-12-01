@@ -90,7 +90,10 @@ def fold(value: str) -> str:
 
 
 def symbol_dict(s: Symbol):
+    from stock_platform.core.universe import universe_tickers
+
     return {
+        "vn30": s.ticker in universe_tickers("VN30"),
         "ticker": s.ticker,
         "name": s.name,
         "exchange": s.exchange,
@@ -98,6 +101,19 @@ def symbol_dict(s: Symbol):
         "industry": s.industry,
         "icb4": s.icb4,
         "website": s.website,
+    }
+
+
+@app.get("/api/v1/universes")
+def list_universes():
+    """Named baskets with their review, effective date and provenance."""
+    from stock_platform.core.universe import universes
+
+    return {
+        "items": [
+            {"key": key, **{k: v for k, v in data.items()}, "count": len(data["tickers"])}
+            for key, data in universes().items()
+        ]
     }
 
 
@@ -123,6 +139,7 @@ def symbols(
     q: str = "",
     exchange: str = "",
     sector: str = "",
+    universe: str = Query("", pattern="^(VN30)?$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=100),
     db: DbSession = Depends(get_session),
@@ -134,6 +151,11 @@ def symbols(
         )
     )
     query = fold(q.strip())
+    if universe:
+        from stock_platform.core.universe import universe_tickers
+
+        members = set(universe_tickers(universe))
+        rows = [s for s in rows if s.ticker in members]
     matches = [
         s
         for s in rows
@@ -368,6 +390,17 @@ def peers(
     return peer_stats(db, symbol, ds, year or rows[-1].year)
 
 
+@app.get("/api/v1/stocks/{ticker}/peer-table")
+def peer_table_view(ticker: str, db: DbSession = Depends(get_session), ds=Depends(dataset)):
+    from stock_platform.modules.financials.service import peer_table
+    from stock_platform.persistence.models import MarketSnapshot
+
+    symbol = ticker_or_404(ticker, db, ds)
+    snap = db.get(MarketSnapshot, "heatmap")
+    rows = snap.payload.get("rows", []) if snap and snap.payload.get("dataset_id") == ds.id else []
+    return peer_table(db, symbol, ds, rows)
+
+
 @app.get("/api/v1/stocks/{ticker}/news")
 def news(
     ticker: str,
@@ -375,7 +408,8 @@ def news(
     page: int = Query(1, ge=1),
     category: str = Query(
         "",
-        pattern="^(legal|dividend|capital|insider|management|earnings|business|other)?$",
+        # One category or a comma-separated list (event timeline).
+        pattern="^((legal|dividend|capital|insider|management|earnings|business|other)(,(legal|dividend|capital|insider|management|earnings|business|other))*)?$",
     ),
     q: str = Query("", max_length=200),
     db: DbSession = Depends(get_session),

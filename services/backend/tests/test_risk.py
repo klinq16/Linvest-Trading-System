@@ -78,3 +78,48 @@ def test_observations_use_vietnamese_number_and_date_format():
 
     assert vn_number(1234.56) == "1.234,6" and vn_number(0.64, 2) == "0,64"
     assert vn_date("2026-01-29") == "29/01/2026"
+
+
+def test_stored_bars_require_one_year_and_fresh_data():
+    from datetime import date, timedelta
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+    from sqlalchemy.pool import StaticPool
+
+    from stock_platform.modules.technicals.risk import stored_bars
+    from stock_platform.persistence.database import Base
+    from stock_platform.persistence.models import DailyPrice
+
+    engine = create_engine("sqlite://", poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    today = date.today()
+    with Session(engine) as db:
+        for i in range(300):
+            day = (today - timedelta(days=i)).isoformat()
+            db.add(DailyPrice(ticker="AAA", time=day, open=1, high=1, low=1, close=1,
+                              volume=1, source="t", basis="t", fetched_at="t"))
+            db.add(DailyPrice(ticker="OLD", time=(today - timedelta(days=i + 30)).isoformat(),
+                              open=1, high=1, low=1, close=1, volume=1, source="t",
+                              basis="t", fetched_at="t"))
+        for i in range(100):
+            db.add(DailyPrice(ticker="SHORT", time=(today - timedelta(days=i)).isoformat(),
+                              open=1, high=1, low=1, close=1, volume=1, source="t",
+                              basis="t", fetched_at="t"))
+        db.commit()
+        bars = stored_bars(db, "AAA")
+        assert len(bars) == 300 and bars[0]["time"] < bars[-1]["time"]
+        assert stored_bars(db, "OLD") is None  # last bar 30 days old
+        assert stored_bars(db, "SHORT") is None  # under one year
+        assert stored_bars(db, "NONE") is None
+
+
+def test_period_returns_stock_vs_index():
+    from stock_platform.modules.technicals.risk import period_returns
+
+    closes = [(str(i), 100.0 + i) for i in range(300)]
+    bench = [(str(i), 1000.0) for i in range(100)]
+    r = period_returns(closes, bench)
+    assert r["1T"]["stock"] == pytest.approx(399 / 378 - 1)  # 21 sessions back
+    assert r["1T"]["benchmark"] == 0
+    assert r["1N"]["benchmark"] is None  # index history shorter than 250

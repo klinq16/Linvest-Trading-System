@@ -117,7 +117,8 @@ export default function Shell({ children }: { children: ReactNode }) {
             <strong>{DISCLAIMER}</strong>
             <span className="footer-sources">
               Nguồn: SSI FastConnect (giá, chỉ số) · BCTC năm từ bộ dữ liệu
-              nhập · Tin CafeF, VnExpress. Không thực hiện giao dịch.
+              nhập · Tin CafeF, VnExpress. Không thực hiện giao dịch.{" "}
+              <Link href="/cach-tinh">Cách tính &amp; giới hạn dữ liệu →</Link>
             </span>
           </span>
         </footer>

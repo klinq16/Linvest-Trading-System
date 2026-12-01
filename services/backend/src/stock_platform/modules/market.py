@@ -132,29 +132,45 @@ def heatmap(db, dataset_id, period="1m"):
     data = snap.payload
     groups = {}
     represented = 0
+    stale_count = 0
     for row in data["rows"]:
-        if (
-            row.get("as_of") != data["as_of"]
-            or not row.get("market_cap")
-            or row["market_cap"] <= 0
-        ):
+        if not row.get("market_cap") or row["market_cap"] <= 0:
             continue
+        # Stocks whose last trade is older than the common session stay on the
+        # map (size from their last close) but without a comparable return.
+        stale = row.get("as_of") != data["as_of"]
+        stale_count += stale
         item = {
             **row,
             "value": row["market_cap"],
-            "performance": row.get("returns", {}).get(period),
+            "stale_price": stale,
+            "performance": None if stale else row.get("returns", {}).get(period),
         }
         groups.setdefault(row["sector"], []).append(item)
         represented += 1
+    def start_cap(r):
+        # Cap at the start of the period with current shares: cap / (1 + return).
+        return r["value"] / (1 + r["performance"] / 100)
+
+    comparable = [
+        r for items in groups.values() for r in items
+        if r["performance"] is not None and r["performance"] > -100
+    ]
+    market_start = sum(start_cap(r) for r in comparable)
     sectors = []
     for name, items in groups.items():
         values = [r["performance"] for r in items if r["performance"] is not None]
+        same = [r for r in items if r["performance"] is not None and r["performance"] > -100]
+        start = sum(start_cap(r) for r in same)
+        change = sum(r["value"] for r in same) - start
         sectors.append(
             {
                 "name": name,
                 "value": sum(r["value"] for r in items),
                 "count": len(items),
                 "performance": median(values) if values else None,
+                "weighted_performance": change / start * 100 if start else None,
+                "contribution": change / market_start * 100 if market_start else None,
                 "comparable": len(values),
                 "children": sorted(items, key=lambda r: r["value"], reverse=True),
             }
@@ -170,5 +186,6 @@ def heatmap(db, dataset_id, period="1m"):
         "source": data["source"],
         "basis": data["basis"],
         "error_count": len(data["errors"]),
-        "note": "Chỉ gồm mã có giá cùng phiên và số cổ phiếu niêm yết. Màu ngành là trung vị hiệu suất giá các mã đủ kỳ; ô xám là thiếu kỳ so sánh.",
+        "stale_count": stale_count,
+        "note": "Gồm mã có giá và số cổ phiếu niêm yết; mã có phiên cuối cũ hơn phiên chung vẫn hiện (ô xám, không tính hiệu suất). Màu ngành là trung vị hiệu suất giá các mã cùng phiên.",
     }

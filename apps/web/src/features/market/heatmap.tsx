@@ -14,6 +14,7 @@ type Tile = {
   comparable?: number;
   as_of?: string;
   price?: number;
+  stale_price?: boolean;
   children?: Tile[];
 };
 type MapData = {
@@ -296,7 +297,12 @@ export default function SectorHeatmap() {
                   <span>
                     {tip.item.name && tip.item.ticker ? tip.item.name : ""}
                   </span>
-                  <span>Hiệu suất: {performance(tip.item.performance)}</span>
+                  <span>
+                    Hiệu suất:{" "}
+                    {tip.item.stale_price
+                      ? `chưa so được (phiên cuối ${date(tip.item.as_of)})`
+                      : performance(tip.item.performance)}
+                  </span>
                   <span>Vốn hóa niêm yết: {cap(tip.item.value)}</span>
                   <span>
                     {tip.item.count != null

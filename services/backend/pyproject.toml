@@ -21,6 +21,7 @@ recommendations = ["google-genai>=1,<2"]
 
 [tool.setuptools.package-data]
 "stock_platform.modules.fundamental" = ["*.json"]
+"stock_platform.core" = ["*.json"]
 
 [project.scripts]
 linvest = "stock_platform.runtime.cli:main"

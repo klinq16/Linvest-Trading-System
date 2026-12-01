@@ -31,6 +31,8 @@ def main():
         sub.add_argument('--ticker')
         sub.add_argument('--limit', type=int)
         sub.add_argument('--full', action='store_true')
+        sub.add_argument('--universe', help='Named universe from core/universes.json, e.g. VN30')
+        sub.add_argument('--with-peers', action='store_true', help='Also collect prices of the largest same-industry peers')
     ml = commands.add_parser("ml", help="Offline research model pipeline")
     ml_commands = ml.add_subparsers(dest="ml_command", required=True)
     ml_sync = ml_commands.add_parser("sync")
@@ -47,6 +49,7 @@ def main():
     targets.add_argument("--all-banks", action="store_true")
     targets.add_argument("--all-stocks", action="store_true")
     targets.add_argument("--tickers", help="Comma separated ticker list")
+    targets.add_argument("--universe", help="Named universe, e.g. VN30")
     news.add_argument(
         "--limit", type=int, help="Maximum number of tickers in the batch"
     )
@@ -106,6 +109,7 @@ def main():
         Base.metadata.create_all(engine)
         print("Local SQLite schema initialized")
     elif args.command == "sync-news":
+        from stock_platform.core.universe import universe_tickers
         from stock_platform.modules.news.batch import run_batch
 
         result = run_batch(
@@ -114,7 +118,11 @@ def main():
             args.days,
             args.dry_run,
             all_stocks=args.all_stocks,
-            tickers=args.tickers.split(",") if args.tickers else None,
+            tickers=args.tickers.split(",")
+            if args.tickers
+            else universe_tickers(args.universe)
+            if args.universe
+            else None,
             limit=args.limit,
             workers=args.workers,
             benchmark_file=args.benchmark_file,

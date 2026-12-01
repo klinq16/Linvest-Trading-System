@@ -23,6 +23,7 @@ export type Risk = {
   windows?: Record<string, Window>;
   liquidity?: { value: number | null; level: Level; rule_threshold: number };
   beta?: number | null;
+  returns?: Record<string, { stock: number | null; benchmark: number | null }>;
   adjustment_flags?: { session: string; move: number }[];
   observations?: string[];
   method: string;
@@ -163,6 +164,36 @@ export function RiskBody({ risk }: { risk: Risk }) {
         {risk.stale ? " Đang dùng cache cũ do lỗi nguồn." : ""}
       </p>
     </>
+  );
+}
+
+// Stock vs VN-Index price change over 1, 3, 6 months and 1 year (sessions).
+export function PerformanceChips({ ticker }: { ticker: string }) {
+  const r = useApi<Risk>(`/api/v1/stocks/${ticker}/risk`);
+  const returns = r.data?.returns;
+  if (!returns) return null;
+  const sign = (v: number | null) =>
+    v == null ? "—" : `${v >= 0 ? "+" : ""}${percent(v)}`;
+  return (
+    <div className="perf-chips" aria-label="Hiệu suất giá so với VN-Index">
+      {Object.entries(returns).map(([key, v]) => (
+        <div key={key} className="perf-chip">
+          <span>{key}</span>
+          <strong
+            className={
+              v.stock == null ? "" : v.stock >= 0 ? "positive" : "negative"
+            }
+          >
+            {sign(v.stock)}
+          </strong>
+          <small>VN-Index {sign(v.benchmark)}</small>
+        </div>
+      ))}
+      <p className="footnote">
+        Thay đổi giá đóng cửa theo số phiên (1T = 21, 3T = 63, 6T = 126, 1N =
+        250), chưa tính cổ tức · dữ liệu đến {r.data?.as_of ?? "—"}.
+      </p>
+    </div>
   );
 }
 

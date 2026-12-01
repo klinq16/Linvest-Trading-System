@@ -1802,3 +1802,180 @@ tbody tr:hover th {
     display: none;
   }
 }
+
+/* ---- Universe chips, VN30 tag, list actions ---- */
+.universe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.universe-chips button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.universe-chips button.selected {
+  background: #edf2ff;
+  border-color: #c9d6ff;
+  color: var(--blue);
+}
+.universe-chips button:focus-visible {
+  outline: 2px solid #8aabff;
+  outline-offset: 2px;
+}
+.universe-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.vn30-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fff5e5;
+  color: #976b22;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.table-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.table-actions > span:last-child {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---- Performance chips (stock vs VN-Index) ---- */
+.perf-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.perf-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.perf-chip span,
+.perf-chip small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.perf-chip strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.perf-chips .footnote {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .perf-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.row-own > * {
+  background: #f5f8ff;
+  font-weight: 600;
+}
+.row-median > * {
+  border-top: 2px solid var(--border);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ---- Corporate event timeline ---- */
+.event-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid var(--border);
+}
+.event-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px 150px 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.event-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 2px solid var(--surface);
+}
+.event-timeline li.event-legal::before {
+  background: var(--negative);
+}
+.event-timeline li.event-insider::before {
+  background: #c79239;
+}
+.event-timeline time {
+  color: var(--muted);
+}
+.event-kind {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.event-timeline small {
+  grid-column: 3;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .event-timeline li {
+    grid-template-columns: 1fr;
+  }
+  .event-timeline small {
+    grid-column: 1;
+  }
+}
+
+/* ---- Numbered question headings on the stock page ---- */
+.question-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.question-heading > span {
+  color: var(--blue);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.question-heading h2 {
+  font-size: 19px;
+}
+.question-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}

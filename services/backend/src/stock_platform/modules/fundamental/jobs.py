@@ -288,7 +288,7 @@ def store_quarters(db, ds, symbol, rows, mapping, raw_hash):
     return len(rows)
 
 
-def sync(ticker=None, full=False, limit=None):
+def sync(ticker=None, full=False, limit=None, tickers=None):
     errors, results = [], []
     with Session() as db:
         ds = active_dataset(db)
@@ -297,8 +297,10 @@ def sync(ticker=None, full=False, limit=None):
         query = select(Symbol).where(Symbol.dataset_id == ds.id).order_by(Symbol.ticker)
         if ticker:
             query = query.where(Symbol.ticker == ticker.upper())
+        if tickers:
+            query = query.where(Symbol.ticker.in_([t.upper() for t in tickers]))
         symbols = list(db.scalars(query.limit(limit) if limit else query))
-        if ticker and not symbols:
+        if (ticker or tickers) and not symbols:
             raise ValueError("Unknown ticker")
         collect_macro(db)
         # Share counts are fetched once per board, not once for every security.
@@ -406,15 +408,19 @@ def sync(ticker=None, full=False, limit=None):
     }
 
 
-def build(ticker=None, limit=None):
+def build(ticker=None, limit=None, tickers=None):
     results, errors = [], []
     with Session() as db:
         ctx = load_context(db)
         version = formula_version()
+        wanted = {t.upper() for t in tickers} if tickers else None
         symbols = [
-            s for s in ctx["symbols"] if not ticker or s.ticker == ticker.upper()
+            s
+            for s in ctx["symbols"]
+            if (not ticker or s.ticker == ticker.upper())
+            and (wanted is None or s.ticker in wanted)
         ]
-        if ticker and not symbols:
+        if (ticker or tickers) and not symbols:
             raise ValueError("Unknown ticker")
         for symbol in symbols[:limit] if limit else symbols:
             try:
@@ -512,6 +518,36 @@ def narrate_existing(ticker):
         return {**result, "status": completed["status"], "source": completed["source"]}
 
 
+def universe_targets(args):
+    """(members to analyse, tickers to collect) for --universe; (None, None) otherwise.
+
+    Collection adds the largest same-industry peers so the valuation can use
+    sector multiples instead of falling back to the company's own history.
+    """
+    name = getattr(args, "universe", None)
+    if not name:
+        return None, None
+    from stock_platform.core.universe import universe_tickers, with_peers
+
+    members = universe_tickers(name)
+    if not getattr(args, "with_peers", False):
+        return members, members
+    with Session() as db:
+        ds = active_dataset(db)
+        if ds is None:
+            raise ValueError("No active dataset")
+        symbols = list(db.scalars(select(Symbol).where(Symbol.dataset_id == ds.id)))
+        snap = db.get(MarketSnapshot, "heatmap")
+        caps = {
+            r["ticker"]: r["market_cap"]
+            for r in (snap.payload.get("rows", []) if snap else [])
+            if r.get("market_cap")
+        }
+    if not caps:
+        raise ValueError("Run sync-market first: peers are chosen by market cap")
+    return members, with_peers(symbols, members, caps)
+
+
 def execute(args):
     # Detailed commentary uses its own atomic database claim, never SSI/ML collectors.
     if (
@@ -555,12 +591,13 @@ def execute(args):
                 else "partial",
                 "result": result,
             }
+        members, collect = universe_targets(args)
         if args.recommendations_command == "sync":
-            return sync(args.ticker, args.full, args.limit)
+            return sync(args.ticker, args.full, args.limit, collect)
         if args.recommendations_command == "build":
-            return build(args.ticker, args.limit)
-        collected = sync(args.ticker, args.full, args.limit)
-        built = build(args.ticker, args.limit)
+            return build(args.ticker, args.limit, members)
+        collected = sync(args.ticker, args.full, args.limit, collect)
+        built = build(args.ticker, args.limit, members)
         return {
             "sync": collected,
             "build": built,

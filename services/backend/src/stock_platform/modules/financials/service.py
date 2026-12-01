@@ -172,3 +172,94 @@ def peer_stats(db: Session, symbol: Symbol, dataset: Dataset, year: int) -> dict
         "metrics": metrics,
         "note": "Loại mã đang xem; thống kê chỉ hiện khi có ít nhất 5 giá trị cùng kỳ. Công thức theo arminer.",
     }
+
+
+EQUITY = [
+    "bs_von_chu_so_huu_6cda78ae",
+    "bs_von_chu_so_huu_4d280b22",
+    "bs_von_chu_so_huu",
+]
+
+
+def peer_table(db: Session, symbol: Symbol, dataset: Dataset, market_rows, limit=12) -> dict:
+    """Same-type, same-ICB peers with valuation multiples, largest first.
+
+    Market cap comes from the market snapshot (SSI close × current listed
+    shares); profit and equity from each company's FY ``year`` statements, so
+    P/E and P/B mix a recent price with annual figures, as stated in ``note``.
+    """
+    own_rows = annuals(db, symbol.ticker, dataset)
+    if not own_rows:
+        return {"year": None, "rows": [], "note": "Mã này chưa có BCTC."}
+    year = own_rows[-1].year
+    caps = {r["ticker"]: r for r in market_rows if r.get("market_cap")}
+    kind = company_type(symbol)
+    level, members = "icb4", []
+    for attr in ("icb4", "industry", "sector"):
+        value = getattr(symbol, attr)
+        if not value or value == "Chưa phân loại":
+            continue
+        members = [
+            s
+            for s in db.scalars(
+                select(Symbol).where(
+                    Symbol.dataset_id == dataset.id, getattr(Symbol, attr) == value
+                )
+            )
+            if company_type(s) == kind
+        ]
+        level = attr
+        if sum(1 for s in members if s.ticker in caps) >= 6:
+            break
+    members.sort(key=lambda s: (s.ticker != symbol.ticker, -(caps.get(s.ticker, {}).get("market_cap") or 0)))
+    chosen = [s for s in members if s.ticker == symbol.ticker or s.ticker in caps][: limit + 1]
+    statements = {
+        a.ticker: a
+        for a in db.scalars(
+            select(Annual).where(
+                Annual.dataset_id == dataset.id,
+                Annual.year == year,
+                Annual.ticker.in_([s.ticker for s in chosen]),
+            )
+        )
+    }
+    rows = []
+    for s in chosen:
+        a = statements.get(s.ticker)
+        snap = caps.get(s.ticker, {})
+        cap = snap.get("market_cap")
+        profit = first(a.values, PROFIT) if a else None
+        equity = first(a.values, EQUITY) if a else None
+        rows.append(
+            {
+                "ticker": s.ticker,
+                "name": s.name,
+                "own": s.ticker == symbol.ticker,
+                "market_cap": cap,
+                "price_as_of": snap.get("as_of"),
+                "pe": cap / profit if cap and profit and profit > 0 else None,
+                "pb": cap / equity if cap and equity and equity > 0 else None,
+                "roe": a.ratios.get("roe") if a else None,
+                "roa": a.ratios.get("roa") if a else None,
+            }
+        )
+
+    def median(key):
+        values = sorted(r[key] for r in rows if not r["own"] and isinstance(r[key], (int, float)))
+        if len(values) < 3:
+            return None
+        mid = len(values) // 2
+        return values[mid] if len(values) % 2 else (values[mid - 1] + values[mid]) / 2
+
+    return {
+        "year": year,
+        "level": level,
+        "name": getattr(symbol, level),
+        "rows": rows,
+        "medians": {k: median(k) for k in ("pe", "pb", "roe", "roa")},
+        "note": (
+            f"Nhóm cùng loại doanh nghiệp theo {level.upper()}, xếp theo vốn hóa. "
+            f"P/E, P/B = vốn hóa (giá SSI × số CP niêm yết hiện tại) / LNST, vốn chủ sở hữu FY{year}; "
+            "giá và BCTC khác thời điểm. Trung vị cần ít nhất 3 doanh nghiệp, không gồm mã đang xem."
+        ),
+    }

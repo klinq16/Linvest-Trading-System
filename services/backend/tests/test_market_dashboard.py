@@ -106,10 +106,20 @@ def test_heatmap_same_session_weight_and_median(market_store):
         )
     with market_store() as db:
         data = heatmap(db, "market-test")
-        assert data["represented"] == 3
-        assert data["sectors"][0]["value"] == 350
+        # OLD (last trade before the common session) stays on the map by size
+        # but has no comparable return, so the sector median is unchanged.
+        assert data["represented"] == 4 and data["stale_count"] == 1
+        assert data["sectors"][0]["value"] == 1350
         assert data["sectors"][0]["performance"] == -5
         assert data["sectors"][0]["comparable"] == 2
+        # Cap-weighted: VCB start 100/1.1, VNM start 200/0.8 -> -40.9 on 340.9.
+        bank = data["sectors"][0]
+        assert round(bank["weighted_performance"], 2) == round(
+            (300 - (100 / 1.1 + 200 / 0.8)) / (100 / 1.1 + 200 / 0.8) * 100, 2
+        )
+        assert round(bank["contribution"], 6) == round(bank["weighted_performance"], 6)
+        old = next(c for c in data["sectors"][0]["children"] if c["ticker"] == "OLD")
+        assert old["stale_price"] is True and old["performance"] is None
         assert heatmap(db, "different-dataset")["state"] == "pending"
 
 

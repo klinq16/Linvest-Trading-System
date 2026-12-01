@@ -70,6 +70,22 @@ def max_drawdown(closes, sessions):
     return {"value": worst, "peak": from_at, "trough": worst_at}
 
 
+PERIODS = {"1T": 21, "3T": 63, "6T": 126, "1N": 250}
+
+
+def period_returns(closes, bench):
+    """Price change over the last N sessions for the stock and VN-Index.
+
+    Uses each series' own sessions; None when the history is shorter than N.
+    """
+    out = {}
+    for key, n in PERIODS.items():
+        own = closes[-1][1] / closes[-n - 1][1] - 1 if len(closes) > n else None
+        ref = bench[-1][1] / bench[-n - 1][1] - 1 if len(bench) > n else None
+        out[key] = {"stock": own, "benchmark": ref}
+    return out
+
+
 def liquidity(bars, sessions=20):
     recent = sorted(bars, key=lambda b: b["time"])[-sessions:]
     values = [
@@ -176,6 +192,7 @@ def risk_metrics(bars, benchmark_bars=(), flags=()):
             "rule_threshold": RULE_LIQUIDITY,
         },
         "beta": b,
+        "returns": period_returns(closes, bench),
         "adjustment_flags": [{"session": d, "move": m} for d, m in flags][:10],
         "observations": observations,
         "method": METHOD,
@@ -201,6 +218,47 @@ def market_context(index_bars, summary=None):
             as_of=summary.get("as_of"),
         )
     return context
+
+
+STORED_SOURCE = "SSI FastConnect · nến ngày đã lưu"
+
+
+def stored_bars(db, ticker, sessions=800, max_age_days=5):
+    """Recent daily bars already collected by the research job, or None.
+
+    The research sync keeps ~6 years of SSI bars per ticker; reading them avoids
+    ~25 SSI calls per page view. Returns None when the store is missing, too
+    short for a 1-year window, or older than ``max_age_days`` calendar days.
+    """
+    from datetime import date
+
+    from sqlalchemy import select
+
+    from stock_platform.persistence.models import DailyPrice
+
+    rows = db.execute(
+        select(
+            DailyPrice.time,
+            DailyPrice.open,
+            DailyPrice.high,
+            DailyPrice.low,
+            DailyPrice.close,
+            DailyPrice.volume,
+        )
+        .where(DailyPrice.ticker == ticker)
+        .order_by(DailyPrice.time.desc())
+        .limit(sessions)
+    ).all()
+    if len(rows) < WINDOWS["1y"] + 1:
+        return None
+    latest = date.fromisoformat(rows[0].time)
+    if (date.today() - latest).days > max_age_days:
+        return None
+    return [
+        {"time": r.time, "open": r.open, "high": r.high, "low": r.low,
+         "close": r.close, "volume": r.volume}
+        for r in reversed(rows)
+    ]
 
 
 def stock_risk(bars, benchmark_bars, exchange=None):

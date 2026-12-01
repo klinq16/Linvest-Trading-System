@@ -21,7 +21,9 @@ import TechnicalPanel from "@/features/technicals/panel";
 import RecommendationPanel from "@/features/recommendations/panel";
 import FundamentalRecommendations from "@/features/recommendations/fundamental";
 import AIConnection from "@/features/recommendations/ai-connection";
-import RiskCard from "@/features/risk/risk-card";
+import RiskCard, { PerformanceChips } from "@/features/risk/risk-card";
+import EventTimeline from "@/features/news/event-timeline";
+import ValuationSnapshot from "@/features/recommendations/valuation-snapshot";
 
 const tabs = [
   { id: "overview", name: "Tổng quan" },
@@ -33,6 +35,18 @@ const tabs = [
   { id: "recommendation", name: "Đánh giá" },
   { id: "ai", name: "Nhận định AI" },
 ];
+
+function QuestionHeading({ n, title, sub }: { n: string; title: string; sub: string }) {
+  return (
+    <div className="question-heading">
+      <span>{n}</span>
+      <div>
+        <h2>{title}</h2>
+        <p>{sub}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function StockDetail({ ticker }: { ticker: string }) {
   const query = useSearchParams();
@@ -66,6 +80,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                 <div className="inline-badges">
                   <Badge>{d.profile.exchange}</Badge>
                   <Badge tone="blue">{d.profile.sector}</Badge>
+                  {d.profile.vn30 && <span className="vn30-tag">VN30</span>}
                 </div>
                 <h1>{d.profile.name}</h1>
                 <p>
@@ -88,11 +103,12 @@ export default function StockDetail({ ticker }: { ticker: string }) {
               </Link>
             </div>
           </div>
+          <PerformanceChips ticker={ticker} />
           <div className="notice">
             <ShieldCheck size={18} />
             <span>
-              Nguồn: arminer · Nhập {date(d.imported_at)}. Số liệu năm, không
-              phải báo giá realtime.
+              BCTC năm từ bộ dữ liệu nhập ngày {date(d.imported_at)}; giá và rủi
+              ro từ SSI theo phiên ghi bên cạnh, không phải báo giá trực tiếp.
             </span>
           </div>
           <nav className="tabs no-print" aria-label="Nội dung hồ sơ">
@@ -109,7 +125,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
           </nav>
           {tab === "overview" && (
             <>
-              <SSIChart symbol={ticker} />
+              <QuestionHeading n="01" title="Doanh nghiệp làm ăn thế nào?" sub="Doanh thu, lợi nhuận, ROE, ROA nhiều năm; so với ngành ở tab So sánh ngành" />
               <div className="stat-grid">
                 {[
                   {
@@ -140,7 +156,6 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                   </Panel>
                 ))}
               </div>
-              <RiskCard ticker={ticker} />
               <div className="dashboard-grid">
                 <Panel>
                   <SectionTitle
@@ -212,6 +227,12 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                   </div>
                 </Panel>
               </div>
+              <QuestionHeading n="02" title="Giá hiện tại đắt hay rẻ?" sub="Giá hợp lý ước tính theo ba kịch bản, từ bản đánh giá cơ bản đã lưu" />
+              <ValuationSnapshot ticker={ticker} />
+              <SSIChart symbol={ticker} />
+              <QuestionHeading n="03" title="Mua vào có rủi ro gì?" sub="Biến động, sụt giảm, thanh khoản từ giá SSI và các sự kiện doanh nghiệp gần đây" />
+              <RiskCard ticker={ticker} />
+              <EventTimeline ticker={ticker} />
             </>
           )}
           {tab === "financials" && <Financials ticker={ticker} />}{" "}

@@ -1,4 +1,5 @@
 export type SymbolInfo = {
+  vn30?: boolean;
   ticker: string;
   name: string;
   exchange: string;

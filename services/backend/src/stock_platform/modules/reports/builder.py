@@ -22,7 +22,7 @@ from stock_platform.modules.fundamental.commentary import (
     existing as existing_commentary,
 )
 from stock_platform.modules.fundamental.results import latest_analysis
-from stock_platform.modules.technicals.risk import stock_risk
+from stock_platform.modules.technicals.risk import stock_risk, stored_bars
 from stock_platform.modules.technicals.indicators import (
     analyze_bars,
     normalize_comparison,
@@ -268,7 +268,12 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         }
     )
     comparisons = normalize_comparison(prices["bars"], benchmark["bars"])
-    risk = stock_risk(prices["bars"], benchmark["bars"], symbol.exchange)
+    # Same 3-year window as the stock page when stored bars exist; else 400 days.
+    risk = stock_risk(
+        stored_bars(db, symbol.ticker) or prices["bars"],
+        stored_bars(db, "VNINDEX") or benchmark["bars"],
+        symbol.exchange,
+    )
     summary = financial_summary(rows)
     growth = (
         cagr(
