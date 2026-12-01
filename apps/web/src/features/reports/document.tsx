@@ -4,7 +4,7 @@ import type { FinancialTable } from "@/lib/api/types";
 import { TechnicalMetrics } from "@/features/technicals/panel";
 import ComparisonChart from "./comparison-chart";
 import ReportRecommendation from "./recommendation";
-import { CandleChart, FinancialTrend } from "./print-charts";
+import { CandleChart, FinancialTrend, IndicatorChart } from "./print-charts";
 import type { Report } from "./types";
 import { BRAND } from "@/lib/brand";
 import ResearchDocument from "@/features/recommendations/research-document";
@@ -401,15 +401,20 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           liệu sẽ không được tính.
         </p>
       </Section>
-      <Section n="07" title="Phân tích kỹ thuật · nến ngày và khối lượng">
+      <Section n="07" title="Phân tích kỹ thuật · nến ngày, RSI và MACD">
         <CandleChart
+          history={d.price_history}
+          days={d.options.chart_days ?? 90}
+        />
+        <IndicatorChart
           history={d.price_history}
           days={d.options.chart_days ?? 90}
         />
         <TechnicalMetrics data={d.technical} />
         <p className="report-caption">
-          Chưa xác minh giá đã điều chỉnh; các chỉ báo có thể chịu ảnh hưởng của
-          cổ tức và chia tách.
+          Giá lịch sử SSI có dấu hiệu đã điều chỉnh theo quyền nhưng chưa được
+          SSI xác nhận chính thức. Chỉ báo mô tả diễn biến giá, không phải lệnh
+          mua/bán.
         </p>
       </Section>
       <Section n="08" title="Tin tức 30 ngày">

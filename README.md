@@ -15,7 +15,8 @@ Từ tổng quan VN-Index đến số liệu của từng doanh nghiệp, Linves
 | Theo dõi thị trường | Biểu đồ VN-Index, HNX-Index, UPCoM-Index; so sánh hiệu suất theo kỳ và xem bản đồ nhiệt ngành, cổ phiếu. |
 | Tìm doanh nghiệp | Tìm theo mã hoặc tên có hỗ trợ không dấu; lọc theo sàn và ngành. |
 | Phân tích tài chính | Xem bảng cân đối kế toán, kết quả kinh doanh, lưu chuyển tiền tệ và tỷ số tài chính theo năm; tra cứu công thức và so sánh doanh nghiệp cùng ngành. |
-| Đọc diễn biến giá | Biểu đồ nến, khối lượng, đường EMA/SMA và các chỉ báo RSI, MACD, ATR, Bollinger. |
+| Đọc diễn biến giá | Biểu đồ nến, khối lượng, đường EMA/SMA; khung RSI14 và MACD bên dưới, dải Bollinger tùy chọn, kèm câu giải nghĩa cho người mới. |
+| Rổ VN30 | Trang `/vn30` so 30 mã trong một bảng: nhãn đánh giá, giá hợp lý, rủi ro, hiệu suất 1 tháng so với VN-Index; tải CSV. |
 | Đánh giá rủi ro | Độ biến động, sụt giảm lớn nhất, thanh khoản và beta tính từ giá SSI, đặt cạnh VN-Index và độ rộng thị trường; cảnh báo phiên vượt biên độ (nghi giá chưa điều chỉnh quyền). |
 | Theo dõi tin doanh nghiệp | Đọc, tìm kiếm và lọc tin theo nhóm sự kiện (gồm pháp lý/cảnh báo, hợp đồng/dự án); mở bài gốc để kiểm tra thông tin. |
 | Hướng dẫn người mới | Trang **Bắt đầu** với ba câu hỏi, cách đọc một mã và từ điển thuật ngữ; giải thích nhanh khi di chuột vào chữ gạch chấm. |
@@ -132,13 +133,25 @@ Thông tin truy cập được lưu trong `services/backend/.env`, thuộc danh 
 .venv/Scripts/python.exe -m stock_platform.runtime.cli sync-market
 ```
 
+### Đánh giá cơ bản cho rổ VN30
+
+Danh sách VN30 nằm trong `services/backend/src/stock_platform/core/universes.json` kèm kỳ xem xét, ngày hiệu lực và nguồn. Cập nhật file này sau mỗi kỳ HOSE xem xét (tháng 1 và tháng 7).
+
+Chạy từ `services/backend/` sau khi đã có `sync-market`. Tùy chọn `--with-peers` đồng bộ thêm giá các doanh nghiệp lớn cùng ngành để định giá so được với trung vị ngành:
+
+```powershell
+.venv/Scripts/python.exe -m stock_platform.runtime.cli recommendations sync --universe VN30 --with-peers
+.venv/Scripts/python.exe -m stock_platform.runtime.cli recommendations build --universe VN30
+```
+
 ### Tin doanh nghiệp
 
-Chạy từ `services/backend/` để thu tin của một mã hoặc nhóm mã:
+Chạy từ `services/backend/` để thu tin của một mã, nhóm mã hoặc cả rổ VN30:
 
 ```powershell
 .venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news VCB --days 30
 .venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --tickers VCB,FPT,HPG --days 30
+.venv/Scripts/python.exe -m stock_platform.runtime.cli sync-news --universe VN30 --days 30
 ```
 
 Nguồn tin gồm CafeF và RSS bổ sung từ CafeF, VnExpress. Độ phủ phụ thuộc vào nguồn; ứng dụng không bảo đảm thu thập mọi tin tức liên quan.

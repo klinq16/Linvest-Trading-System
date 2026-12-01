@@ -86,6 +86,48 @@ export default function Page() {
       </Panel>
 
       <Panel>
+        <SectionTitle
+          title="Chỉ báo trên biểu đồ"
+          sub="Mô tả diễn biến giá, không phải lệnh mua/bán"
+        />
+        <dl className="glossary-list">
+          <div>
+            <dt>EMA, SMA</dt>
+            <dd>
+              Trung bình giá đóng cửa N phiên. EMA khởi tạo bằng SMA của N phiên
+              đầu, sau đó trọng số 2/(N+1) cho phiên mới.
+            </dd>
+          </div>
+          <div>
+            <dt>RSI14</dt>
+            <dd>
+              100 − 100/(1 + trung bình tăng / trung bình giảm), làm mượt kiểu
+              Wilder 14 phiên. Quy ước: trên 70 &ldquo;quá mua&rdquo;, dưới 30
+              &ldquo;quá bán&rdquo;.
+            </dd>
+          </div>
+          <div>
+            <dt>MACD (12, 26, 9)</dt>
+            <dd>
+              MACD = EMA12 − EMA26; đường tín hiệu = EMA9 của MACD; histogram =
+              MACD − tín hiệu.
+            </dd>
+          </div>
+          <div>
+            <dt>Dải Bollinger (20, ±2)</dt>
+            <dd>
+              Trung bình 20 phiên ± 2 độ lệch chuẩn tổng thể của 20 giá đóng cửa
+              gần nhất.
+            </dd>
+          </div>
+        </dl>
+        <p className="footnote">
+          Biểu đồ và phần tính phía máy chủ dùng cùng công thức, kiểm tra khớp
+          nhau trên cùng chuỗi giá.
+        </p>
+      </Panel>
+
+      <Panel>
         <SectionTitle title="2. Định giá và nhãn đánh giá" />
         <p className="page-purpose">
           Giá hợp lý theo loại doanh nghiệp: P/E và P/B tương đối (tứ phân vị

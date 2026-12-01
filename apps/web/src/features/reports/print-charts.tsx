@@ -1,4 +1,10 @@
-import { movingAverage, validCandle } from "@/features/technicals/chart-data";
+import {
+  macd,
+  movingAverage,
+  readIndicators,
+  rsi,
+  validCandle,
+} from "@/features/technicals/chart-data";
 import { billion, date, number } from "@/lib/format";
 import { paddedDomain, visibleBars } from "./chart-data";
 import type { Report } from "./types";
@@ -233,6 +239,98 @@ export function FinancialTrend({ rows }: { rows: Report["summary"] }) {
           LNST theo ánh xạ
         </span>
       </figcaption>
+    </figure>
+  );
+}
+
+// Printable RSI14 and MACD(12,26,9) panes, computed on the full history and
+// clipped to the same window as the candle chart (same formulas as the web).
+export function IndicatorChart({
+  history,
+  days,
+}: {
+  history: Report["price_history"];
+  days: number;
+}) {
+  if (!history?.bars.length) return null;
+  const all = history.bars;
+  const shown = visibleBars(all, days);
+  if (shown.length < 2) return null;
+  const start = shown[0].time,
+    end = shown.at(-1)!.time;
+  const inWindow = (p: { time: string }) => p.time >= start && p.time <= end;
+  const r = rsi(all).filter(inWindow);
+  const m = macd(all);
+  const line = m.macd.filter(inWindow);
+  const signal = m.signal.filter(inWindow);
+  const hist = m.histogram.filter(inWindow);
+  if (!r.length && !line.length) return null;
+  const times = shown.map((b) => b.time);
+  const indices = new Map(times.map((t, i) => [t, i]));
+  const step = (RIGHT - LEFT) / Math.max(times.length, 1);
+  const x = (time: string) => LEFT + (indices.get(time)! + 0.5) * step;
+  // RSI pane: y 20–110; MACD pane: y 150–250.
+  const yr = (v: number) => 110 - (v / 100) * 90;
+  const extent = Math.max(
+    ...[...line, ...signal, ...hist].map((p) => Math.abs(p.value)),
+    1e-9,
+  );
+  const ym = (v: number) => 200 - (v / extent) * 48;
+  const path = (points: { time: string; value: number }[], y: (v: number) => number) =>
+    points
+      .map((p, i) => `${i ? "L" : "M"}${x(p.time).toFixed(2)},${y(p.value).toFixed(2)}`)
+      .join(" ");
+  const width = Math.max(0.4, Math.min(step * 0.65, 8));
+  const reading = readIndicators(rsi(all), m);
+  return (
+    <figure className="report-chart">
+      <svg
+        viewBox={`0 0 ${W} 270`}
+        role="img"
+        aria-label={`RSI14 và MACD ${date(start)} đến ${date(end)}`}
+      >
+        <text x={LEFT} y="14">RSI14</text>
+        {[30, 50, 70].map((v) => (
+          <g key={v}>
+            <line
+              x1={LEFT}
+              y1={yr(v)}
+              x2={RIGHT}
+              y2={yr(v)}
+              stroke={v === 50 ? "#e4e8e2" : v === 70 ? "#df525e66" : "#169b7066"}
+              strokeDasharray={v === 50 ? undefined : "4 3"}
+            />
+            <text x={LEFT - 8} y={yr(v) + 3} textAnchor="end">
+              {v}
+            </text>
+          </g>
+        ))}
+        <path d={path(r, yr)} fill="none" stroke="#8056dc" strokeWidth="1.6" />
+        <text x={LEFT} y="144">MACD (12, 26, 9)</text>
+        <line x1={LEFT} y1={ym(0)} x2={RIGHT} y2={ym(0)} stroke="#dbe3d8" />
+        {hist.map((p) => (
+          <rect
+            key={p.time}
+            x={x(p.time) - width / 2}
+            y={Math.min(ym(p.value), ym(0))}
+            width={width}
+            height={Math.abs(ym(p.value) - ym(0))}
+            fill={p.value >= 0 ? "#169b7088" : "#df525e88"}
+          />
+        ))}
+        <path d={path(line, ym)} fill="none" stroke="#315be8" strokeWidth="1.6" />
+        <path d={path(signal, ym)} fill="none" stroke="#e29316" strokeWidth="1.2" />
+      </svg>
+      <figcaption>
+        <span className="report-legend" style={{ color: "#8056dc" }}>RSI14</span>
+        <span className="report-legend" style={{ color: "#315be8" }}>MACD</span>
+        <span className="report-legend" style={{ color: "#e29316" }}>Tín hiệu</span>
+      </figcaption>
+      {reading.map((t) => (
+        <p className="report-caption" key={t}>
+          {t}
+        </p>
+      ))}
     </figure>
   );
 }
