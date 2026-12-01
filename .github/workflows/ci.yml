@@ -31,6 +31,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run build
   backend:
     runs-on: ubuntu-latest
@@ -43,7 +44,7 @@ jobs:
         with:
           version: '0.13.10'
           python-version: '3.12'
-      - run: uv sync --frozen --extra dev
+      - run: uv sync --frozen --extra dev --extra recommendations
       - run: uv run pytest -q
       - run: uv run ruff check src tests --select F
       - name: Test migrations on fresh local database

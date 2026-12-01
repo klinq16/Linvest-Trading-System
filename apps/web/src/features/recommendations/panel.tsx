@@ -204,7 +204,7 @@ function MLRecommendationPanel({ ticker }: { ticker: string }) {
       <Panel>
         <div className="recommend-heading">
           <div>
-            <h2>Khuyến nghị thử nghiệm</h2>
+            <h2>Tín hiệu mô hình thử nghiệm</h2>
             <p className="footnote">
               Nhóm ngân hàng · Kỳ dự đoán 20 phiên · Cập nhật sau phiên
             </p>

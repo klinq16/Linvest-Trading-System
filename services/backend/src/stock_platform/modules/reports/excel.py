@@ -5,7 +5,7 @@ from openpyxl.styles import Font, PatternFill
 
 from stock_platform.modules.financials.service import annuals, applicable_ratio
 from stock_platform.persistence.models import Catalog
-from stock_platform.core.brand import NAME, SLOGAN
+from stock_platform.core.brand import DISCLAIMER, NAME, SLOGAN
 
 
 def safe_cell(value):
@@ -25,6 +25,7 @@ def export_workbook(db, symbol, dataset) -> bytes:
     cover = wb.active
     cover.title = "Thông tin"
     for pair in [
+        ("Lưu ý pháp lý", DISCLAIMER),
         ("Mã", symbol.ticker),
         ("Doanh nghiệp", symbol.name),
         ("Ngành", symbol.sector),

@@ -208,9 +208,15 @@ export default function ReportPage({ ticker }: { ticker: string }) {
             </label>
           </div>
           <div>
+            <details className="scenario-advanced">
+              <summary>Tùy chọn nâng cao · tự nhập bội số P/E, P/B</summary>
             <fieldset>
               <legend>Bội số tùy chọn · bi quan ≤ cơ sở ≤ lạc quan</legend>
-              <p>Để trống cả hàng nếu chưa có giả định.</p>
+              <p>
+                Để trống để dùng bội số ngành từ bản đánh giá cơ bản (trung vị
+                và tứ phân vị nhóm cùng ngành). Giá trị lệch xa ngành sẽ được
+                cảnh báo trong báo cáo.
+              </p>
               {["pe", "pb"].map((kind) => (
                 <div className="scenario-fields" key={kind}>
                   <strong>{kind === "pe" ? "P/E" : "P/B"}</strong>
@@ -231,6 +237,7 @@ export default function ReportPage({ ticker }: { ticker: string }) {
                 </div>
               ))}
             </fieldset>
+            </details>
             <button className="button primary" disabled={busy} type="submit">
               {busy
                 ? "Đang tổng hợp dữ liệu…"
@@ -275,8 +282,8 @@ export default function ReportPage({ ticker }: { ticker: string }) {
               Nhiều góc nhìn.
             </h1>
             <p>
-              Khuyến nghị đầu tư · Biểu đồ nến · Tài chính · Ngành · Định giá ·
-              Tin tức · Nguồn dữ liệu
+              Ba câu hỏi · Đánh giá cơ bản · Rủi ro · Tài chính · Ngành · Định
+              giá · Tin tức · Nguồn dữ liệu
             </p>
             <p>Chọn “Tạo báo cáo” để xem dữ liệu thực của {ticker}.</p>
           </div>

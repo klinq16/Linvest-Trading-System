@@ -16,11 +16,13 @@ Từ tổng quan VN-Index đến số liệu của từng doanh nghiệp, Linves
 | Tìm doanh nghiệp | Tìm theo mã hoặc tên có hỗ trợ không dấu; lọc theo sàn và ngành. |
 | Phân tích tài chính | Xem bảng cân đối kế toán, kết quả kinh doanh, lưu chuyển tiền tệ và tỷ số tài chính theo năm; tra cứu công thức và so sánh doanh nghiệp cùng ngành. |
 | Đọc diễn biến giá | Biểu đồ nến, khối lượng, đường EMA/SMA và các chỉ báo RSI, MACD, ATR, Bollinger. |
-| Theo dõi tin doanh nghiệp | Đọc, tìm kiếm và lọc tin theo nhóm sự kiện; mở bài gốc để kiểm tra thông tin. |
-| Tổng hợp nghiên cứu | Tạo báo cáo theo mã cổ phiếu, xem kịch bản định giá P/E, P/B do bạn nhập, lưu bản chụp và xuất Excel hoặc PDF. |
-| Khuyến nghị cơ bản | Xem sáu mức xếp hạng, điểm thành phần, phương pháp định giá, ba kịch bản, thử giả định và lịch sử theo mã. |
+| Đánh giá rủi ro | Độ biến động, sụt giảm lớn nhất, thanh khoản và beta tính từ giá SSI, đặt cạnh VN-Index và độ rộng thị trường; cảnh báo phiên vượt biên độ (nghi giá chưa điều chỉnh quyền). |
+| Theo dõi tin doanh nghiệp | Đọc, tìm kiếm và lọc tin theo nhóm sự kiện (gồm pháp lý/cảnh báo, hợp đồng/dự án); mở bài gốc để kiểm tra thông tin. |
+| Hướng dẫn người mới | Trang **Bắt đầu** với ba câu hỏi, cách đọc một mã và từ điển thuật ngữ; giải thích nhanh khi di chuột vào chữ gạch chấm. |
+| Tổng hợp nghiên cứu | Báo cáo theo mã mở đầu bằng ba câu hỏi (làm ăn / giá / rủi ro); kịch bản P/E, P/B mặc định theo bội số ngành, có thể tự nhập ở tùy chọn nâng cao; lưu bản chụp, xuất Excel hoặc PDF. |
+| Đánh giá cơ bản | Nhãn tóm tắt vị trí giá so với giá hợp lý ước tính (từ “Định giá thấp rõ rệt” đến “Định giá cao”, hoặc “Chưa đủ cơ sở kết luận”), điểm thành phần, phương pháp định giá, ba kịch bản và lịch sử theo mã. Không phải khuyến nghị mua/bán. |
 | Nhận định tiếng Việt | AI OpenAI/Gemini tùy chọn diễn giải bằng chứng đã tính; khi không khả dụng, dùng nhận xét bằng quy tắc. |
-| Backtest quy tắc toàn ngành | Xem kết quả từng mã, tổng hợp ngành và toàn danh mục; so sánh mua–giữ/VN-Index, công bố độ phủ và chi phí, không cần model ML. |
+| Backtest quy tắc toàn ngành | Trả lời câu hỏi “quy tắc kỹ thuật phổ biến có thắng thị trường không?”: kết luận sinh từ số liệu, so với mua-và-giữ cùng rổ (VN-Index là bối cảnh), đường vốn theo từng mã, công bố độ phủ và chi phí. |
 
 Thiết lập dữ liệu, migration, tác vụ cập nhật và AI: [Khuyến nghị cơ bản](docs/fundamental-recommendations.md). AI mặc định tắt; dữ liệu quý chưa có thì phân tích dùng BCTC năm FY và ghi rõ kỳ.
 
@@ -37,6 +39,8 @@ Sau khi cài đặt và nhập dữ liệu:
 5. Xuất Excel để xử lý số liệu hoặc tải PDF để lưu và chia sẻ báo cáo. Tải PDF cần chạy thêm dịch vụ kết xuất bên dưới.
 
 Số liệu hiển thị phụ thuộc vào bộ dữ liệu đã nhập và lần đồng bộ gần nhất. Kiểm tra nguồn, kỳ báo cáo và thời điểm cập nhật ngay trên giao diện.
+
+> **Công cụ phân tích học thuật, không phải khuyến nghị đầu tư.** Nhãn đánh giá là bản tóm tắt có giải thích, không phải lời khuyên mua/bán.
 
 ## Cài đặt trên Windows
 

@@ -21,6 +21,7 @@ import TechnicalPanel from "@/features/technicals/panel";
 import RecommendationPanel from "@/features/recommendations/panel";
 import FundamentalRecommendations from "@/features/recommendations/fundamental";
 import AIConnection from "@/features/recommendations/ai-connection";
+import RiskCard from "@/features/risk/risk-card";
 
 const tabs = [
   { id: "overview", name: "Tổng quan" },
@@ -29,7 +30,7 @@ const tabs = [
   { id: "peers", name: "So sánh ngành" },
   { id: "news", name: "Tin tức 30 ngày" },
   { id: "technical", name: "Kỹ thuật" },
-  { id: "recommendation", name: "Khuyến nghị" },
+  { id: "recommendation", name: "Đánh giá" },
   { id: "ai", name: "Nhận định AI" },
 ];
 
@@ -139,6 +140,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                   </Panel>
                 ))}
               </div>
+              <RiskCard ticker={ticker} />
               <div className="dashboard-grid">
                 <Panel>
                   <SectionTitle

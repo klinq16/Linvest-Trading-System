@@ -268,3 +268,39 @@ def test_collector_reuses_valid_cache_but_never_corrupt_data(tmp_path, monkeypat
     assert market_data.collect_one("FPT")["cached"] and len(calls) == 1
     (tmp_path / "FPT.parquet").write_bytes(b"corrupt")
     assert market_data.collect_one("FPT")["status"] == "ok" and len(calls) == 2
+
+
+def test_band_violation_flags_unadjusted_split_but_not_normal_moves():
+    import pandas as pd
+    from stock_platform.modules.recommendations.market_data import suspected_adjustments
+
+    days = pd.bdate_range("2026-01-01", periods=40)
+    close = [100.0] * 40
+    close[10] = 106.5  # +6.5% on HOSE: normal ceiling move
+    close[11:] = [106.5 / 1.5] * 29  # 1:1.5 bonus issue left unadjusted (-33%)
+    prices = pd.DataFrame({"time": days, "close": close})
+    hits = suspected_adjustments(prices, "HOSE", days)
+    assert [d for d, _ in hits] == [str(days[11].date())]
+    # The same -33% is not flagged on a session after a long suspension.
+    gap = prices.drop(index=range(5, 11))
+    assert suspected_adjustments(gap, "HOSE", days, max_gap=5) == []
+    # UPCoM band is wider: a 14% move is a normal trade there, not on HOSE.
+    close2 = [100.0] * 5 + [114.0] * 5
+    p2 = pd.DataFrame({"time": days[:10], "close": close2})
+    assert suspected_adjustments(p2, "UPCOM", days) == []
+    assert len(suspected_adjustments(p2, "HOSE", days)) == 1
+
+
+def test_compact_equity_is_base_100_and_keeps_last_session():
+    from stock_platform.modules.recommendations.market import compact_equity
+
+    days = [f"2026-01-{d:02d}" for d in range(1, 13)]
+    results = {
+        "rule_v1": {"equity": [{"time": t, "value": 1e8 + i * 1e6} for i, t in enumerate(days)]},
+        "hold": {"equity": [{"time": t, "value": 2e8} for t in days]},
+    }
+    points = compact_equity(results, step=5)
+    assert [p["time"] for p in points] == [days[0], days[5], days[10], days[11]]
+    assert points[0] == {"time": days[0], "rule_v1": 100.0, "hold": 100.0}
+    assert points[-1]["rule_v1"] == 111.0
+    assert compact_equity({}) == []

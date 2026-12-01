@@ -59,7 +59,19 @@ class SSIClient:
             self.cache.clear()
             self.last_success, self.last_error = None, None
 
+    # Waits (seconds) before each retry after HTTP 429; empty disables retrying.
+    rate_limit_delays = (1.0, 2.0, 4.0)
+
     def request(self, route, params=None, retry_auth=True):
+        for delay in (*self.rate_limit_delays, None):
+            try:
+                return self._request_once(route, params, retry_auth)
+            except SSIError as error:
+                if error.status != 429 or delay is None:
+                    raise
+                time.sleep(delay)
+
+    def _request_once(self, route, params=None, retry_auth=True):
         if not self.configured:
             raise SSIError("Chưa cấu hình API key SSI trên server.", 503)
         try:
@@ -91,7 +103,7 @@ class SSIClient:
                 )
                 if response.status_code == 401 and retry_auth:
                     self.token = None
-                    return self.request(route, params, False)
+                    return self._request_once(route, params, False)
                 if response.status_code == 429:
                     raise SSIError("SSI đang giới hạn lượt gọi. Chờ rồi thử lại.", 429)
                 if response.status_code in (401, 403):

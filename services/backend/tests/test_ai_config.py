@@ -133,6 +133,7 @@ def test_verify_only_reads_model_metadata(provider, monkeypatch):
 
         monkeypatch.setattr(openai, "OpenAI", factory)
     else:
+        pytest.importorskip("google.genai")
         from google import genai
 
         monkeypatch.setattr(genai, "Client", factory)

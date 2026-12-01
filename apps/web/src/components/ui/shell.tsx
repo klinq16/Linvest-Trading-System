@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
   BookOpen,
+  Compass,
   ChartNoAxesCombined,
   CircleHelp,
   Database,
@@ -14,8 +15,10 @@ import {
 import { type ReactNode } from "react";
 import StockSearch from "@/features/stocks/search";
 import { BRAND } from "@/lib/brand";
+import { DISCLAIMER } from "@/lib/rating";
 
 const links = [
+  { href: "/bat-dau", name: "Bắt đầu", icon: Compass },
   { href: "/", name: "Tổng quan", icon: LayoutDashboard },
   { href: "/thi-truong", name: "Khám phá cổ phiếu", icon: ChartNoAxesCombined },
   { href: "/nganh", name: "Phân tích ngành", icon: Layers3 },
@@ -78,8 +81,8 @@ export default function Shell({ children }: { children: ReactNode }) {
             Trước khi quyết định.
           </h3>
           <p>BCTC, chỉ số và bối cảnh ngành trong cùng một góc nhìn.</p>
-          <Link href="/nguon">
-            Tìm hiểu nguồn dữ liệu <ArrowUpRight size={15} />
+          <Link href="/bat-dau">
+            Cách đọc một mã cổ phiếu <ArrowUpRight size={15} />
           </Link>
         </div>
         <div className="sidebar-foot">Dành cho nghiên cứu độc lập</div>
@@ -93,8 +96,8 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div className="topbar-right">
             <Link
               className="help-button"
-              href="/nguon"
-              aria-label="Thông tin nguồn dữ liệu"
+              href="/bat-dau"
+              aria-label="Hướng dẫn và thuật ngữ"
             >
               <CircleHelp size={20} aria-hidden="true" />
             </Link>
@@ -110,7 +113,13 @@ export default function Shell({ children }: { children: ReactNode }) {
           <span translate="no">
             {BRAND.name} · {BRAND.slogan}
           </span>
-          <span>Công cụ nghiên cứu, không thực hiện giao dịch.</span>
+          <span>
+            <strong>{DISCLAIMER}</strong>
+            <span className="footer-sources">
+              Nguồn: SSI FastConnect (giá, chỉ số) · BCTC năm từ bộ dữ liệu
+              nhập · Tin CafeF, VnExpress. Không thực hiện giao dịch.
+            </span>
+          </span>
         </footer>
       </div>
     </>

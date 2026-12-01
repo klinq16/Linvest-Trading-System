@@ -8,7 +8,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 import httpx
 from bs4 import BeautifulSoup
 
-from .common import VN, category, folded, timestamp, window
+from .common import VN, category, mentions_stock, timestamp, window
 
 ENDPOINT = "https://cafef.vn/du-lieu/Ajax/Events_RelatedNews_New.aspx"
 
@@ -72,15 +72,8 @@ def parse_company_article(soup, symbol, url, title, name=""):
     )
     description = soup.select_one('meta[name="description"]')
     summary = description.get("content", "").strip()[:350] if description else ""
-    text = folded(
-        " ".join([title, summary, body.get_text(" ", strip=True) if body else ""])
-    )
-    aliases = [symbol.lower(), folded(name)]
-    if not any(
-        re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", text)
-        for alias in aliases
-        if alias
-    ):
+    text = " ".join([title, summary, body.get_text(" ", strip=True) if body else ""])
+    if not mentions_stock(text, symbol, name):
         raise ValueError("Article does not identify stock")
     return {
         "symbol": symbol,

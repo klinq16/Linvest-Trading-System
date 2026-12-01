@@ -94,6 +94,7 @@ class SentimentResult:
     items: list[dict] = field(default_factory=list)  # tin + diem + tu khop
     n_pos: int = 0
     n_neg: int = 0
+    n_scored: int = 0  # headlines that matched at least one sentiment word
 
 
 def score_title(title: str) -> tuple[float, list[str], list[str]]:
@@ -122,6 +123,7 @@ def analyze_news(
         if pos or neg:
             num += w * sc
             den += w
+            res.n_scored += 1
         res.n_pos += bool(pos) and sc > 0
         res.n_neg += bool(neg) and sc < 0
         res.items.append(

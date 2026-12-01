@@ -79,6 +79,7 @@ def test_upstream_failure_preserves_snapshot_with_stale_label():
         )
 
     client = SSIClient("key", "secret", httpx.MockTransport(handle))
+    client.rate_limit_delays = ()
     first = client.index()
     client.cache["index"] = (-100, client.cache["index"][1])
     failing = True
@@ -159,3 +160,22 @@ def test_config_rejects_remote_origin_production_and_redacts_validation(monkeypa
             json={"api_key": "private key with space", "api_secret": ""},
         )
         assert invalid.status_code == 422 and "private key" not in invalid.text
+
+
+def test_rate_limit_is_retried_then_succeeds(monkeypatch):
+    calls = {"n": 0}
+
+    def handle(request):
+        if request.url.path.endswith("auth/token"):
+            return httpx.Response(200, json=token())
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return httpx.Response(429, json={})
+        return httpx.Response(
+            200, json=[{"indexValue": "10", "tradingDate": "2026/11/27"}]
+        )
+
+    monkeypatch.setattr("stock_platform.integrations.ssi.time.sleep", lambda s: None)
+    client = SSIClient("key", "secret", httpx.MockTransport(handle))
+    assert client.index()["price"] == 10
+    assert calls["n"] == 3

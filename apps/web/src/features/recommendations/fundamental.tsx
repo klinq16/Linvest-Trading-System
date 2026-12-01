@@ -13,6 +13,12 @@ import {
 import "./fundamental.css";
 import { narrativeEmphasis, narrativeSections } from "./narrative-format";
 import ResearchPanel from "./research-panel";
+import {
+  DISCLAIMER,
+  RATING_HINT,
+  ratingLabel,
+  relabelText,
+} from "@/lib/rating";
 
 type Method = {
   key: string;
@@ -140,8 +146,9 @@ function RatingBadge({
   return (
     <span
       className={`research-rating ${RATING_CLASS[rating] || "watch"}${compact ? " compact" : ""}`}
+      title={RATING_HINT}
     >
-      {rating}
+      {ratingLabel(rating)}
     </span>
   );
 }
@@ -278,7 +285,7 @@ function Sensitivity({ d }: { d: Analysis }) {
     <Panel>
       <SectionTitle
         title="Thử giả định định giá"
-        sub="Mô phỏng trên bản đang xem; không thay khuyến nghị hoặc ghi lịch sử."
+        sub="Mô phỏng trên bản đang xem; không thay bản đánh giá hoặc ghi lịch sử."
         action={
           <button className="button" onClick={() => setValues(defaults)}>
             Về giả định gốc
@@ -371,14 +378,14 @@ function AnalysisView({
       {d.status === "stale" && (
         <div className="notice" role="status">
           {d.message ||
-            "Dữ liệu cũ; đây là kết quả tại thời điểm đã ghi, chưa phải khuyến nghị mới."}
+            "Dữ liệu cũ; đây là kết quả tại thời điểm đã ghi, chưa phải bản đánh giá mới."}
         </div>
       )}
       {!narrativeOnly && (
         <>
           <Panel>
             <SectionTitle
-              title="Khuyến nghị tổng hợp"
+              title="Đánh giá cơ bản tổng hợp"
               sub={`${d.financial_period} · Giá tham chiếu ngày ${date(d.session)}`}
               action={<RatingBadge rating={d.rating} />}
             />
@@ -415,12 +422,16 @@ function AnalysisView({
                 Lạc quan <b>{money(d.valuation.target.bull)}</b>
               </span>
             </div>
-            <p>{d.reason}</p>
+            <p>{relabelText(d.reason)}</p>
             {d.base_rating && d.base_rating !== d.rating && (
               <p className="footnote">
-                Xếp hạng ban đầu theo upside: {d.base_rating}.
+                Mức ban đầu chỉ theo chênh lệch giá: {ratingLabel(d.base_rating)}
+                ; điểm thành phần điều chỉnh thành nhãn hiện tại.
               </p>
             )}
+            <p className="footnote">
+              {RATING_HINT} {DISCLAIMER}
+            </p>
             <p className="research-explanation">
               <b>Độ tin cậy định giá: {d.valuation.confidence}.</b>{" "}
               {d.valuation.confidence_reason}. Đây không phải xác suất sinh lời.
@@ -716,7 +727,7 @@ export default function FundamentalRecommendations({
       {!narrativeOnly && (
         <Panel>
           <SectionTitle
-            title="Lịch sử khuyến nghị"
+            title="Lịch sử đánh giá"
             sub="Lưu từ khi triển khai; không tái tạo tín hiệu quá khứ."
           />
           <State error={history.error} loading={history.loading} />

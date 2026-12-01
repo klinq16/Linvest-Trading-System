@@ -8,6 +8,7 @@ import argparse
 import ast
 import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -17,6 +18,32 @@ import pandas as pd
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def gzip_writer(path: Path):
+    """Text gzip writer with a fixed header so identical data hashes identically."""
+    raw = gzip.GzipFile(filename="", mode="wb", fileobj=open(path, "wb"), mtime=0)
+    return io.TextIOWrapper(_ClosingGzip(raw), encoding="utf-8")
+
+
+class _ClosingGzip(io.RawIOBase):
+    """Closes the underlying file handle together with the gzip stream."""
+
+    def __init__(self, stream):
+        self._stream = stream
+
+    def writable(self):
+        return True
+
+    def write(self, data):
+        return self._stream.write(data)
+
+    def close(self):
+        if not self.closed:
+            handle = self._stream.fileobj
+            self._stream.close()
+            handle.close()
+        super().close()
 
 
 def write_json(path: Path, value):
@@ -41,7 +68,7 @@ def deduplicate_annuals(path: Path) -> tuple[int, list[tuple[str, int]]]:
     written = set()
     with (
         gzip.open(path, "rt", encoding="utf-8") as stream,
-        gzip.open(target, "wt", encoding="utf-8") as output,
+        gzip_writer(target) as output,
     ):
         for line in stream:
             row = json.loads(line)
@@ -93,7 +120,7 @@ def export(source: Path, output: Path, start_year: int):
         )
     item_catalog, source_hashes = {}, {}
     count, conflict_count = 0, 0
-    with gzip.open(output / "annuals.jsonl.gz", "wt", encoding="utf-8") as target:
+    with gzip_writer(output / "annuals.jsonl.gz") as target:
         for exchange in ("HSX", "HNX", "UPCOM"):
             frames = []
             for statement in ("balance_sheet", "income_statement", "cash_flow"):

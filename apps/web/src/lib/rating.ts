@@ -1,0 +1,37 @@
+// Stored analyses keep the original rating codes (MUA, KHẢ QUAN, ...) so saved
+// snapshots, narratives and tests stay valid. The UI shows a valuation-position
+// summary instead of a trading instruction.
+export const RATING_DISPLAY: Record<string, string> = {
+  MUA: "Định giá thấp rõ rệt",
+  "KHẢ QUAN": "Thấp hơn ước tính",
+  "NẮM GIỮ": "Gần mức hợp lý",
+  "KÉM KHẢ QUAN": "Cao hơn ước tính",
+  BÁN: "Định giá cao",
+  "THEO DÕI": "Chưa đủ cơ sở kết luận",
+};
+
+export const RATING_HINT =
+  "Tóm tắt vị trí giá hiện tại so với giá hợp lý ước tính và điểm thành phần; không phải khuyến nghị mua/bán.";
+
+export const DISCLAIMER =
+  "Công cụ phân tích học thuật, không phải khuyến nghị đầu tư.";
+
+export function ratingLabel(code?: string | null) {
+  if (!code) return RATING_DISPLAY["THEO DÕI"];
+  return RATING_DISPLAY[code] ?? code;
+}
+
+// Replace stored codes inside free text (narratives) with display labels.
+// Longest codes first so "KHẢ QUAN" never matches inside "KÉM KHẢ QUAN".
+const CODES = Object.keys(RATING_DISPLAY).sort((a, b) => b.length - a.length);
+const PATTERN = new RegExp(
+  `(?<![\\p{L}\\p{N}])(${CODES.map((c) => c.replace(/ /g, "\\s+")).join("|")})(?![\\p{L}\\p{N}])`,
+  "gu",
+);
+
+export function relabelText(text: string) {
+  return text.replace(PATTERN, (match) => {
+    const code = CODES.find((c) => c === match.replace(/\s+/g, " "));
+    return code ? RATING_DISPLAY[code] : match;
+  });
+}

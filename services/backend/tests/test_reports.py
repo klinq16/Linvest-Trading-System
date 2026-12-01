@@ -229,3 +229,47 @@ def test_snapshots_expire_and_reject_path_traversal(tmp_path, monkeypatch):
         snapshot.read_report(result["id"])
     with pytest.raises(ValueError):
         snapshot.report_path("../.env")
+
+
+def test_default_multiples_come_from_saved_fundamental_valuation():
+    from stock_platform.modules.reports.builder import (
+        apply_default_multiples,
+        default_multiples,
+    )
+
+    rec = {
+        "valuation": {
+            "methods": [
+                {
+                    "key": "pe_relative",
+                    "values": {"bear": 8000, "base": 12000, "bull": 16000},
+                    "inputs": {"EPS dự phóng": 1000, "Nguồn bội số": "trung vị nhóm cùng ngành"},
+                },
+                {
+                    "key": "pb_relative",
+                    "values": {"bear": 9000, "base": 15000, "bull": 18000},
+                    "inputs": {"BVPS": 10000},
+                },
+                {"key": "dcf", "values": {"base": 1}, "inputs": {}},
+            ]
+        }
+    }
+    d = default_multiples(rec)
+    assert d["pe"] == {"bear": 8.0, "base": 12.0, "bull": 16.0, "source": "trung vị nhóm cùng ngành"}
+    assert (d["pb"]["bear"], d["pb"]["bull"]) == (0.9, 1.8)
+    assert default_multiples({}) == {} and default_multiples({"valuation": {}}) == {}
+
+    # Empty inputs are filled; the user's own snapshot options are not rewritten.
+    options = ReportOptions()
+    effective, filled, warnings = apply_default_multiples(options, d)
+    assert effective.pe_base == 12.0 and effective.pb_bull == 1.8
+    assert options.pe_base is None and filled == sorted(
+        f"{k}_{s}" for k in ("pe", "pb") for s in ("bear", "base", "bull")
+    )
+    assert warnings == []
+
+    # A bank-style P/E of 1–3× is kept (user choice) but flagged as implausible.
+    manual = ReportOptions(pe_bear=1, pe_base=2, pe_bull=3)
+    effective, filled, warnings = apply_default_multiples(manual, d)
+    assert effective.pe_base == 2 and "pe_base" not in filled
+    assert len(warnings) == 1 and "ngoài khoảng hợp lý" in warnings[0]

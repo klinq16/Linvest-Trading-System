@@ -82,7 +82,7 @@ def sync_market(workers=4):
         for future in as_completed(pending):
             try:
                 records.append(future.result())
-            except (SSIError, ValueError) as exc:
+            except (SSIError, ValueError, KeyError, TypeError) as exc:
                 errors.append({"ticker": pending[future], "error": type(exc).__name__})
             if (len(records) + len(errors)) % 50 == 0:
                 print(

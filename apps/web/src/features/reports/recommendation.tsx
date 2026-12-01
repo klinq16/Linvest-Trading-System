@@ -1,5 +1,6 @@
 import { date, number, percent } from "@/lib/format";
 import type { Report } from "./types";
+import { RATING_HINT, ratingLabel } from "@/lib/rating";
 
 const labels: Record<string, string> = {
   macro: "Vĩ mô",
@@ -31,20 +32,23 @@ export default function ReportRecommendation({
   if (!d?.id)
     return (
       <div className="report-empty">
-        <strong>THEO DÕI · Chưa có bản khuyến nghị đã lưu</strong>
+        <strong>Chưa có bản đánh giá đã lưu cho mã này</strong>
         <p>
           {d?.message ||
-            "Bản chụp này chưa có dữ liệu khuyến nghị. Tạo báo cáo mới sau khi tác vụ phân tích hoàn tất."}
+            "Bản chụp này chưa có dữ liệu đánh giá cơ bản. Tạo báo cáo mới sau khi tác vụ phân tích hoàn tất."}
         </p>
-        <p>Không tự tính điểm, giá mục tiêu hoặc nhãn đầu tư khi xuất PDF.</p>
+        <p>Không tự tính điểm, giá hợp lý hoặc nhãn khi xuất PDF.</p>
       </div>
     );
   const v = d.valuation;
   return (
     <>
       <div className="report-recommendation-summary">
-        <span className={`report-rating ${ratings[d.rating] || "watch"}`}>
-          {d.rating}
+        <span
+          className={`report-rating ${ratings[d.rating] || "watch"}`}
+          title={RATING_HINT}
+        >
+          {ratingLabel(d.rating)}
         </span>
         <div>
           <span>Điểm tổng hợp</span>

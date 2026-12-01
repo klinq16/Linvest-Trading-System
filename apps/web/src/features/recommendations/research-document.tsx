@@ -2,6 +2,7 @@ import { date, number, percent } from "@/lib/format";
 import { narrativeEmphasis } from "./narrative-format";
 import type { ResearchChart, ResearchReport } from "./research-types";
 import "./research-document.css";
+import { RATING_HINT, ratingLabel } from "@/lib/rating";
 
 function Figure({ chart, prefix }: { chart: ResearchChart; prefix: string }) {
   const colors = ["#315be8", "#087c68", "#bd7813"];
@@ -144,7 +145,7 @@ export default function ResearchDocument({
       <div className="deep-report-heading">
         <div>
           <span className="deep-kicker">Hồ sơ phân tích · {r.ticker}</span>
-          <h2>Nhận định đầu tư chuyên sâu</h2>
+          <h2>Nhận định phân tích chuyên sâu</h2>
         </div>
         <span className={`deep-source ${r.source === "ai" ? "is-ai" : ""}`}>
           {r.source === "ai" ? "AI diễn giải" : "Nhận xét bằng quy tắc"}
@@ -160,9 +161,12 @@ export default function ResearchDocument({
       </p>
       <div className="deep-summary">
         <div>
-          <span>Xếp hạng hệ thống</span>
-          <strong className={`deep-rating ${ratings[s.rating] || "watch"}`}>
-            {s.rating}
+          <span>Đánh giá tóm tắt</span>
+          <strong
+            className={`deep-rating ${ratings[s.rating] || "watch"}`}
+            title={RATING_HINT}
+          >
+            {ratingLabel(s.rating)}
           </strong>
         </div>
         <div>

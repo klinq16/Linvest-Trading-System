@@ -22,6 +22,7 @@ from stock_platform.modules.fundamental.commentary import (
     existing as existing_commentary,
 )
 from stock_platform.modules.fundamental.results import latest_analysis
+from stock_platform.modules.technicals.risk import stock_risk
 from stock_platform.modules.technicals.indicators import (
     analyze_bars,
     normalize_comparison,
@@ -113,6 +114,60 @@ def valuation_scenarios(eps, bvps, price, options):
     }
 
 
+SCENARIOS = ("bear", "base", "bull")
+
+
+def default_multiples(recommendation: dict) -> dict:
+    """Bear/base/bull P/E and P/B implied by the saved fundamental valuation.
+
+    The fundamental job prices P/E on forward EPS and P/B on BVPS using sector
+    quartiles (or the company's own 5-year history); dividing its scenario
+    values by those inputs recovers the multiples it actually used.
+    """
+    out = {}
+    methods = (recommendation or {}).get("valuation", {}).get("methods") or []
+    for method in methods:
+        kind = {"pe_relative": "pe", "pb_relative": "pb"}.get(method.get("key"))
+        base = (method.get("inputs") or {}).get(
+            "EPS dự phóng" if kind == "pe" else "BVPS"
+        )
+        values = method.get("values") or {}
+        if not kind or not isinstance(base, (int, float)) or base <= 0:
+            continue
+        multiples = {
+            sc: round(values[sc] / base, 2)
+            for sc in SCENARIOS
+            if isinstance(values.get(sc), (int, float)) and values[sc] > 0
+        }
+        if len(multiples) == 3 and multiples["bear"] <= multiples["base"] <= multiples["bull"]:
+            out[kind] = {
+                **multiples,
+                "source": (method.get("inputs") or {}).get("Nguồn bội số", ""),
+            }
+    return out
+
+
+def apply_default_multiples(options: ReportOptions, defaults: dict):
+    """Fill empty scenario inputs from defaults; warn on implausible user input."""
+    filled, warnings = {}, []
+    for kind in ("pe", "pb"):
+        user = [getattr(options, f"{kind}_{sc}") for sc in SCENARIOS]
+        reference = defaults.get(kind)
+        if all(v is None for v in user):
+            if reference:
+                filled.update({f"{kind}_{sc}": reference[sc] for sc in SCENARIOS})
+            continue
+        if reference and not (
+            reference["bear"] / 2 <= user[1] <= reference["bull"] * 2
+        ):
+            warnings.append(
+                f"{kind.upper()} cơ sở {user[1]:g}× nằm ngoài khoảng hợp lý "
+                f"{reference['bear'] / 2:.1f}–{reference['bull'] * 2:.1f}× "
+                f"(½ mức bi quan đến 2 lần mức lạc quan của {reference['source'] or 'bộ đánh giá'})."
+            )
+    return options.model_copy(update=filled), sorted(filled), warnings
+
+
 def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
     rows = annuals(db, symbol.ticker, dataset)[-options.years :]
     catalog = db.get(Catalog, dataset.id).data
@@ -193,6 +248,7 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         }
     )
     comparisons = normalize_comparison(prices["bars"], benchmark["bars"])
+    risk = stock_risk(prices["bars"], benchmark["bars"], symbol.exchange)
     summary = financial_summary(rows)
     growth = (
         cagr(
@@ -210,7 +266,23 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         if shares and mapping["equity"]["value"] is not None
         else None
     )
-    valuation = valuation_scenarios(eps, bvps, quote, options)
+    recommendation = latest_analysis(db, dataset.id, symbol.ticker)
+    defaults = default_multiples(recommendation)
+    effective, defaulted, valuation_warnings = apply_default_multiples(
+        options, defaults
+    )
+    valuation = valuation_scenarios(eps, bvps, quote, effective)
+    valuation.update(
+        defaults=defaults,
+        defaulted=defaulted,
+        warnings=valuation_warnings,
+    )
+    if defaulted:
+        valuation["note"] = (
+            "Bội số mặc định lấy từ bản đánh giá cơ bản đã lưu (P25/trung vị/P75 nhóm cùng "
+            "ngành hoặc lịch sử 5 năm của chính doanh nghiệp), áp vào EPS và BVPS của báo cáo. "
+            "Có thể ghi đè ở mục tùy chọn nâng cao. "
+        ) + valuation["note"]
     if not latest:
         peer = {
             "year": None,
@@ -248,7 +320,6 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
             if company_type(p) == company_type(symbol)
         ][:30]
     now = datetime.now(UTC)
-    recommendation = latest_analysis(db, dataset.id, symbol.ticker)
     detailed = None
     if recommendation.get("id"):
         detailed = existing_commentary(db, recommendation["id"])
@@ -402,6 +473,7 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         },
         "comparison": comparisons,
         "technical": technical,
+        "risk": risk,
         "peers": peer,
         "peer_rows": peers,
         "valuation": valuation,

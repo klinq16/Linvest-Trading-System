@@ -40,6 +40,7 @@ from .data.prices import beta
 from .narrative import fallback
 
 VERSION = "fundamental-v1"
+MIN_SCORED_NEWS = 3
 KINDS = {
     "bank": "BANK",
     "securities": "SECURITIES",
@@ -555,7 +556,11 @@ def analyze(db, ctx, symbol):
         if values.confidence != "THẤP"
         else None,
         "technical": composite.technical_score(tech.total_score if tech else None),
-        "sentiment": sentiment.score_100 if news else None,
+        # Too few scored headlines is missing evidence, not a neutral 50:
+        # drop the group so the remaining weights are renormalised.
+        "sentiment": sentiment.score_100
+        if news and sentiment.n_scored >= MIN_SCORED_NEWS
+        else None,
     }
     scores = {k: float(v) if finite(v) else None for k, v in scores.items()}
     result = composite.combine(

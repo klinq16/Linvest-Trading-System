@@ -18,6 +18,7 @@ from stock_platform.modules.reports.snapshot import (
     save_report,
 )
 from stock_platform.modules.technicals.indicators import analyze_bars
+from stock_platform.modules.technicals.risk import market_context, stock_risk
 from stock_platform.persistence.database import get_session
 
 router = APIRouter(prefix="/api/v1")
@@ -106,4 +107,38 @@ def technical(ticker: str):
         "source": payload["source"],
         "basis": payload["basis"],
         "stale": payload["stale"],
+    }
+
+
+@router.get("/stocks/{ticker}/risk")
+def risk(ticker: str, db: Db):
+    """Volatility, drawdown, liquidity and beta from SSI daily prices."""
+    import re
+
+    if not re.fullmatch(r"[A-Za-z0-9]{2,12}", ticker):
+        raise HTTPException(422, "Mã cổ phiếu không hợp lệ.")
+    ticker = ticker.upper()
+    try:
+        payload = ssi.prices(ticker, 1100)
+    except SSIError as error:
+        raise HTTPException(503, error.message) from None
+    benchmark, summary, notes = {"bars": []}, None, []
+    try:
+        benchmark = ssi.prices("VNINDEX", 1100)
+    except SSIError as error:
+        notes.append("VN-Index: " + error.message)
+    try:
+        summary = ssi.index("VNINDEX")
+    except SSIError as error:
+        notes.append("Độ rộng thị trường: " + error.message)
+    dataset = active_dataset(db)
+    symbol = get_symbol(db, ticker, dataset) if dataset else None
+    return {
+        "ticker": ticker,
+        **stock_risk(payload["bars"], benchmark["bars"], symbol.exchange if symbol else None),
+        "market": market_context(benchmark["bars"], summary),
+        "source": payload["source"],
+        "basis": payload["basis"],
+        "stale": payload["stale"] or bool(benchmark.get("stale")),
+        "notes": notes,
     }

@@ -9,6 +9,7 @@ import type {
 import type { Analysis } from "@/features/recommendations/fundamental";
 import type { DailyBar } from "@/features/technicals/chart-data";
 import type { ResearchReport } from "@/features/recommendations/research-types";
+import type { Risk } from "@/features/risk/risk-card";
 export type Technical = {
   count: number;
   as_of: string | null;
@@ -55,6 +56,8 @@ export type Report = {
   };
   comparison: { time: string; stock: number; benchmark: number }[];
   technical: Technical;
+  // Absent on snapshots created before the risk block existed.
+  risk?: Risk;
   peers: PeerStats;
   peer_rows: {
     ticker: string;
@@ -73,6 +76,13 @@ export type Report = {
     targets: Record<string, number | null>;
     upside: number | null;
     note: string;
+    // Added with sector-default multiples; absent on older snapshots.
+    defaults?: Record<
+      string,
+      { bear: number; base: number; bull: number; source: string }
+    >;
+    defaulted?: string[];
+    warnings?: string[];
   };
   news: NewsResponse["items"];
   news_coverage: string;

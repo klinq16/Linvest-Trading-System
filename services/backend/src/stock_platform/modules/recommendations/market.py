@@ -76,6 +76,24 @@ def aggregate(items, calendar):
     )
 
 
+def compact_equity(results, step=5):
+    """Per-stock NAV for the web: every ``step``-th session plus the last, base 100."""
+    curves = {}
+    for mode, result in results.items():
+        points = [
+            p for p in result.get("equity") or [] if p.get("value") and p["value"] > 0
+        ]
+        if points:
+            first = points[0]["value"]
+            curves[mode] = {p["time"]: p["value"] / first * 100 for p in points}
+    times = sorted(set().union(*curves.values())) if curves else []
+    keep = [t for i, t in enumerate(times) if i % step == 0 or i == len(times) - 1]
+    return [
+        {"time": t, **{mode: round(c[t], 3) for mode, c in curves.items() if t in c}}
+        for t in keep
+    ]
+
+
 def summary_for(symbol, payload, eligible, reason):
     backtest = payload.get("backtest", {})
     return clean(
@@ -144,6 +162,19 @@ def prepare(symbol, metadata, benchmark, start, end, run_id):
         eligible, reason = False, "insufficient_history"
     elif payload.get("status") != "ready":
         eligible, reason = False, "insufficient_indicators"
+    if eligible:
+        jumps = market_data.suspected_adjustments(
+            prices, symbol.get("exchange"), pd.to_datetime(benchmark.time), start
+        )
+        if jumps:
+            eligible, reason = False, "suspected_unadjusted_price"
+            payload["price_adjustment_flags"] = [
+                {"session": d, "move": m} for d, m in jumps[:10]
+            ]
+            payload["message"] = (
+                "Có phiên biến động vượt biên độ sàn, nghi giá chưa điều chỉnh "
+                "chia tách/cổ phiếu thưởng; loại khỏi tổng hợp để không làm sai lợi suất và sụt giảm."
+            )
     if not eligible and reason == "insufficient_history":
         payload["message"] = (
             "Backtest riêng dùng lịch sử ngắn hơn kỳ chung; loại khỏi tổng hợp ngành để tránh so sánh khác kỳ."
@@ -282,6 +313,8 @@ def build(years=3):
             by_sector.setdefault(symbol["sector"], []).append(payload)
         # Keep reproducible equity/trades locally; the API needs statistics only.
         public = json.loads(json.dumps(clean(payload)))
+        if public.get("backtest", {}).get("results"):
+            public["backtest"]["equity"] = compact_equity(public["backtest"]["results"])
         for result in public.get("backtest", {}).get("results", {}).values():
             result.pop("equity", None)
             result.pop("trade_log", None)

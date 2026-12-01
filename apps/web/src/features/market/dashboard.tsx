@@ -31,10 +31,17 @@ export default function Dashboard() {
             Không gian nghiên cứu / Thị trường Việt Nam
           </div>
           <h1>Nghiên cứu cổ phiếu cùng Linvest.</h1>
-          <p>Khám phá doanh nghiệp từ nền tảng tài chính và bối cảnh ngành.</p>
+          <p>
+            Mỗi cổ phiếu được đọc qua ba câu hỏi: doanh nghiệp làm ăn thế nào,
+            giá đắt hay rẻ, và mua vào có rủi ro gì.
+          </p>
+          <div className="pipeline" aria-label="Luồng phân tích">
+            <span>Thị trường</span>→<span>Ngành</span>→<span>Doanh nghiệp</span>
+            →<span>Định giá</span>→<span>Rủi ro</span>→<span>Báo cáo</span>
+          </div>
         </div>
-        <Link className="button" href="/nguon">
-          <Database size={16} /> Nguồn dữ liệu
+        <Link className="button" href="/bat-dau">
+          <Database size={16} /> Bắt đầu từ đâu?
         </Link>
       </div>
       <State loading={loading} error={error} />

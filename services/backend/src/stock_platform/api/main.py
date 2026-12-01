@@ -1,5 +1,4 @@
 import unicodedata
-from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -202,19 +201,37 @@ def market_heatmap(
 @app.get("/api/v1/data/status")
 def status(db: DbSession = Depends(get_session)):
     ds = active_dataset(db)
+    symbols = (
+        db.scalar(select(func.count()).select_from(Symbol).where(Symbol.dataset_id == ds.id))
+        if ds
+        else 0
+    )
+    states = dict(
+        db.execute(select(NewsCoverage.state, func.count()).group_by(NewsCoverage.state)).all()
+    )
+    with_news = db.scalar(select(func.count(func.distinct(NewsArticle.ticker))))
+    manifest = ds.manifest if ds else None
     return {
         "ready": bool(ds),
+        "symbols": symbols,
+        "news": {
+            "checked": sum(states.values()),
+            "with_articles": with_news or 0,
+            "states": states,
+            "note": "Độ phủ một phần: không thấy tin không có nghĩa là doanh nghiệp không có sự kiện.",
+        },
+        "ambiguous_ticker_years": len((manifest or {}).get("ambiguous_ticker_years", [])),
         "dataset_id": ds.id if ds else None,
         "source": "vn-annual-report-miner",
         "imported_at": ds.created_at if ds else None,
-        "manifest": ds.manifest if ds else None,
+        "manifest": manifest,
         "ssi": "connected"
         if ssi.last_success and not ssi.last_error
         else "configured_unverified"
         if settings.ssi_configured
         else "not_configured",
         "llm_required": False,
-        "note": "BCTC năm; dữ liệu SSI đọc qua REST định kỳ. Chưa có WebSocket hoặc backtest.",
+        "note": "BCTC năm; dữ liệu SSI đọc qua REST định kỳ, chưa có WebSocket. Backtest quy tắc kỹ thuật được tính ngoài web và công bố theo lượt.",
     }
 
 
@@ -357,7 +374,8 @@ def news(
     days: int = Query(30, ge=1, le=90),
     page: int = Query(1, ge=1),
     category: str = Query(
-        "", pattern="^(dividend|capital|insider|management|earnings|other)?$"
+        "",
+        pattern="^(legal|dividend|capital|insider|management|earnings|business|other)?$",
     ),
     q: str = Query("", max_length=200),
     db: DbSession = Depends(get_session),

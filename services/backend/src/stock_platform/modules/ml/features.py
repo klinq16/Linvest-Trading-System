@@ -26,6 +26,9 @@ FEATURES = [
     "relative_ret20",
 ]
 HORIZON = 20
+# A stock's indicators are computed on its own trading sessions. Short absences
+# (suspension, no prints) do not restart EMA/RSI/ATR warm-up; longer ones do.
+MAX_GAP_SESSIONS = 5
 DEFAULT_COSTS = {
     "fee": settings.ml_fee_rate,
     "tax": settings.ml_sell_tax,
@@ -96,11 +99,11 @@ def net_return(entry, exit, costs=None):
     )
 
 
-def feature_frame(frame, calendar):
-    f = frame.set_index("time").reindex(calendar)
+def _session_features(f):
+    """Indicators over consecutive own sessions; no rows are invented."""
     c, v = f["close"], f["volume"]
     e29, e50 = ema(c, 29), ema(c, 50)
-    out = pd.DataFrame(index=calendar)
+    out = pd.DataFrame(index=f.index)
     out["price_ema29"], out["price_ema50"] = c / e29 - 1, c / e50 - 1
     out["ema_spread"], out["ema_slope5"] = e29 / e50 - 1, e29 / e29.shift(5) - 1
     delta = c.diff()
@@ -114,20 +117,33 @@ def feature_frame(frame, calendar):
     out["macd_pct"], out["macd_signal_pct"] = macd / c, ema(macd, 9) / c
     for n in (5, 10, 20, 60):
         out[f"ret{n}"] = c / c.shift(n) - 1
-    tr = (
-        pd.concat(
-            [f.high - f.low, (f.high - c.shift()).abs(), (f.low - c.shift()).abs()],
-            axis=1,
-        )
-        .max(axis=1)
-        .where(c.notna())
-    )
+    tr = pd.concat(
+        [f.high - f.low, (f.high - c.shift()).abs(), (f.low - c.shift()).abs()],
+        axis=1,
+    ).max(axis=1)
     out["atr_pct"] = wilder(tr) / c
     out["volatility20"] = c.pct_change(fill_method=None).rolling(20).std()
     out["drawdown60"] = c / c.rolling(60).max() - 1
     out["volume_ratio"] = v / v.shift(1).rolling(20).mean().replace(0, np.nan)
     out["adv20"] = (c * v).rolling(20).mean()
-    out["warm"] = c.notna().cumsum() >= 200
+    return out
+
+
+def feature_frame(frame, calendar):
+    f = frame.set_index("time").reindex(calendar)
+    present = f["close"].notna().to_numpy()
+    position = np.arange(len(calendar))[present]
+    own = f[present]
+    if own.empty:
+        out = _session_features(f.iloc[:0]).reindex(calendar)
+        out["warm"] = False
+        return out
+    # Calendar sessions skipped before each own session; a long gap starts a segment.
+    skipped = np.diff(position, prepend=position[0]) - 1
+    segment = np.cumsum(skipped > MAX_GAP_SESSIONS)
+    parts = [_session_features(rows) for _, rows in own.groupby(segment, sort=False)]
+    out = pd.concat(parts).reindex(calendar)
+    out["warm"] = (pd.Series(present, index=calendar).cumsum() >= 200) & present
     return out.replace([np.inf, -np.inf], np.nan)
 
 

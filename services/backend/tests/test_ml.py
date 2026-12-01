@@ -83,6 +83,23 @@ def test_gap_does_not_forward_fill_a_candle_or_label():
     )
 
 
+def test_short_gap_keeps_indicators_long_gap_restarts_warmup():
+    prices = sample_prices()
+    days = sorted(prices.time.unique())
+    keys = ["price_ema29", "ema_spread", "macd_pct", "rsi14", "atr_pct", "adv20", "volume_ratio"]
+    # One missing session: the very next session still has every rule input.
+    short = prices[~((prices.ticker == "B0") & (prices.time == days[260]))]
+    rows = features.dataset(short)
+    after = rows[(rows.ticker == "B0") & (rows.time == days[261])]
+    assert not after.empty and after[keys].notna().all(axis=None)
+    # A suspension longer than the limit restarts EMA50 warm-up.
+    gap = days[260 : 261 + features.MAX_GAP_SESSIONS]
+    long = prices[~((prices.ticker == "B0") & prices.time.isin(gap))]
+    rows = features.dataset(long)
+    resumed = rows[(rows.ticker == "B0") & (rows.time == days[261 + features.MAX_GAP_SESSIONS])]
+    assert resumed.empty or resumed.price_ema50.isna().all()
+
+
 def test_date_split_purges_every_symbol_by_label_end():
     rows = features.dataset(sample_prices())
     cutoff = rows.time.max() - pd.Timedelta(days=40)

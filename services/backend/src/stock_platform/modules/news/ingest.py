@@ -1,7 +1,6 @@
 """Small bounded RSS ingest. Partial coverage is explicit; this is not 30-day search."""
 
 import hashlib
-import re
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
@@ -20,7 +19,7 @@ from stock_platform.persistence.models import (
 
 from .cafef import collect
 from .cafef import session as company_session
-from .common import category, window
+from .common import category, mentions_stock, window
 
 FEEDS = {
     "CafeF": "https://cafef.vn/thi-truong-chung-khoan.rss",
@@ -28,17 +27,13 @@ FEEDS = {
 }
 
 
-def parse_article(item, ticker: str, now: datetime, days=30):
+def parse_article(item, ticker: str, now: datetime, days=30, name=""):
     title = (item.findtext("title") or "").strip()
     description = BeautifulSoup(
         item.findtext("description") or "", "html.parser"
     ).get_text(" ", strip=True)
     link = (item.findtext("link") or "").strip()
-    if not re.search(
-        r"(?<![A-Z0-9])" + re.escape(ticker) + r"(?![A-Z0-9])",
-        title + " " + description,
-        flags=re.IGNORECASE,
-    ):
+    if not mentions_stock(title + " " + description, ticker, name):
         return None
     if not link.startswith("https://"):
         return None
@@ -141,7 +136,7 @@ def sync_news(ticker: str, days=30, dry_run=False, *, rss_snapshot=None) -> dict
             errors.append(source + ":" + error)
             continue
         for item in items:
-            article = parse_article(item, ticker, now, days)
+            article = parse_article(item, ticker, now, days, name)
             if article:
                 article["source"] = source
                 if "cafef.vn/" in article["url"]:

@@ -103,6 +103,14 @@ export type NewsResponse = {
 };
 export type DataStatus = {
   ready: boolean;
+  symbols?: number;
+  news?: {
+    checked: number;
+    with_articles: number;
+    states: Record<string, number>;
+    note: string;
+  };
+  ambiguous_ticker_years?: number;
   dataset_id: string | null;
   source: string;
   imported_at: string | null;

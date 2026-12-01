@@ -6,12 +6,14 @@ import type { NewsResponse } from "@/lib/api/types";
 import { date } from "@/lib/format";
 import { Empty, Panel, SectionTitle, State } from "@/components/ui/common";
 
-const labels: Record<string, string> = {
+export const NEWS_LABELS: Record<string, string> = {
+  legal: "Pháp lý / cảnh báo",
   dividend: "Cổ tức",
   capital: "Tăng vốn / phát hành",
   insider: "Giao dịch cổ đông / nội bộ",
   management: "Nhân sự",
   earnings: "Kết quả kinh doanh",
+  business: "Hợp đồng / dự án",
   other: "Thông tin khác",
 };
 const safeLink = (url: string) => (/^https?:\/\//i.test(url) ? url : undefined);
@@ -59,7 +61,7 @@ export default function News({ ticker }: { ticker: string }) {
             }}
           >
             <option value="">Tất cả</option>
-            {Object.entries(labels).map(([key, label]) => (
+            {Object.entries(NEWS_LABELS).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
               </option>
@@ -116,7 +118,7 @@ export default function News({ ticker }: { ticker: string }) {
                 <li key={item.url}>
                   <div className="news-meta">
                     {item.source} · {date(item.published_at)} ·{" "}
-                    {labels[item.category || "other"]}
+                    {NEWS_LABELS[item.category || "other"] ?? NEWS_LABELS.other}
                   </div>
                   <a
                     href={safeLink(item.url)}

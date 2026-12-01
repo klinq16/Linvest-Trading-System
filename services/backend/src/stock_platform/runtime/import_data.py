@@ -57,9 +57,9 @@ def import_bundle(path: Path, dry_run: bool = False) -> dict:
                 data=json.loads((path / "catalog.json").read_text(encoding="utf-8")),
             )
         )
+        count = 0
         with gzip.open(path / "annuals.jsonl.gz", "rt", encoding="utf-8") as f:
             batch = []
-            count = 0
             for line in f:
                 batch.append({"dataset_id": dataset_id, **json.loads(line)})
                 count += 1

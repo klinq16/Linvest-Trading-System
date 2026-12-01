@@ -292,3 +292,44 @@ def test_rss_company_matching_ignores_image_attributes_and_urls():
     )
     result = parse_article(item, "FIT", now)
     assert result and result["summary"] == "FIT announces results"
+
+
+def test_ambiguous_tickers_need_name_or_market_context():
+    from stock_platform.modules.news.common import mentions_stock
+
+    sentence = "Nam Long và hai doanh nghiệp khác; tan chảy; bac si"
+    for ticker in ("HAI", "NAM", "TAN", "BAC"):
+        assert not mentions_stock(sentence, ticker)
+    # Upper-case ambiguous ticker alone is still not enough evidence.
+    assert not mentions_stock("DAT tăng trưởng mạnh", "DAT")
+    assert mentions_stock("Cổ phiếu DAT tăng trần trên HOSE", "DAT")
+    # Ordinary tickers keep matching in upper case, never in lower case.
+    assert mentions_stock("FPT công bố kết quả", "FPT")
+    assert not mentions_stock("fpt công bố kết quả", "FPT")
+    # Distinctive company name is accepted even without the ticker.
+    assert mentions_stock(
+        "Vinamilk báo lãi quý 3", "VNM", "Công ty Cổ phần Sữa Việt Nam"
+    ) is False
+    assert mentions_stock(
+        "Sữa Việt Nam báo lãi quý 3", "VNM", "Công ty Cổ phần Sữa Việt Nam"
+    )
+
+
+def test_legal_and_business_categories_take_priority_correctly():
+    from stock_platform.modules.news.common import category
+
+    assert category("UBCKNN xử phạt cổ đông lớn vì vi phạm công bố") == "legal"
+    assert category("Cổ phiếu bị đưa vào diện cảnh báo trên HOSE") == "legal"
+    assert category("Công ty trúng thầu dự án 500 tỷ đồng") == "business"
+    assert category("Chia cổ tức 15% bằng tiền") == "dividend"
+    assert category("Thông tin khác") == "other"
+
+
+def test_sentiment_needs_enough_scored_headlines():
+    from stock_platform.modules.fundamental.analysis.sentiment import analyze_news
+
+    now = "2026-11-27T10:00:00"
+    one = analyze_news([{"title": "Lợi nhuận tăng trưởng mạnh", "published_at": now}])
+    assert one.n_scored == 1
+    neutral = analyze_news([{"title": "Thông báo họp", "published_at": now}] * 4)
+    assert neutral.n_scored == 0

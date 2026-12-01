@@ -1,5 +1,5 @@
 "use client";
-import { Database, FileCheck2, Radio } from "lucide-react";
+import { Database, FileCheck2, Newspaper } from "lucide-react";
 import { useApi } from "@/lib/api/client";
 import type { DataStatus } from "@/lib/api/types";
 import SSIConnection from "@/features/market/ssi-connection";
@@ -43,6 +43,26 @@ export default function Sources() {
               <SSIConnection />
             </Panel>
             <Panel>
+              <Newspaper className="source-icon" />
+              <SectionTitle title="Tin doanh nghiệp" />
+              <Badge tone={r.data.news?.with_articles ? "green" : "amber"}>
+                {r.data.news?.with_articles
+                  ? "Đã thu một phần"
+                  : "Chưa thu tin"}
+              </Badge>
+              <dl className="profile-facts">
+                <dt>Nguồn</dt>
+                <dd>CafeF theo mã, RSS CafeF/VnExpress</dd>
+                <dt>Mã đã kiểm tra</dt>
+                <dd>
+                  {number(r.data.news?.checked)} / {number(r.data.symbols)}
+                </dd>
+                <dt>Mã có ít nhất 1 tin</dt>
+                <dd>{number(r.data.news?.with_articles)}</dd>
+              </dl>
+              <p className="source-description">{r.data.news?.note}</p>
+            </Panel>
+            <Panel>
               <FileCheck2 className="source-icon" />
               <SectionTitle title="Khả năng truy vết" />
               <p className="source-description">
@@ -64,6 +84,13 @@ export default function Sources() {
               đột nguồn trước khi tính tỷ số. Kết quả tỷ số là dữ liệu nhập từ
               arminer, chưa audit mọi công thức cho mọi loại doanh nghiệp.
             </p>
+            {!!r.data.ambiguous_ticker_years && (
+              <p className="source-description">
+                Loại {number(r.data.ambiguous_ticker_years)} cặp mã/năm có số
+                liệu khác nhau giữa các sàn (thường do chuyển sàn); các năm này
+                không hiển thị thay vì chọn tùy ý một bản.
+              </p>
+            )}
             <div className="dataset-id">
               <span>Dataset ID</span>
               <code>{r.data.dataset_id || "Chưa có"}</code>

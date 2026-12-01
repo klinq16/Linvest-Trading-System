@@ -87,6 +87,7 @@ type Detail = {
   backtest?: {
     start: string;
     end: string;
+    equity?: Equity[];
     results: Record<string, Stats>;
     vnindex: Stats;
     note: string;
@@ -105,6 +106,7 @@ const reasons: Record<string, string> = {
   insufficient_indicators: "Thiếu chỉ báo",
   insufficient_data: "Chưa đủ dữ liệu",
   calculation_failed: "Chưa tính được",
+  suspected_unadjusted_price: "Nghi giá chưa điều chỉnh quyền",
 };
 
 function StatsTable({
@@ -137,8 +139,8 @@ function StatsTable({
                 {key === "rule_v1"
                   ? "Quy tắc EMA / MACD / RSI"
                   : key === "hold"
-                    ? "Mua và giữ sau chi phí"
-                    : "VN-Index · chỉ số giá"}
+                    ? "Mua và giữ cùng rổ, sau chi phí"
+                    : "VN-Index · bối cảnh (theo vốn hóa)"}
               </th>
               <td>{percent(s.return)}</td>
               <td>{percent(s.cagr)}</td>
@@ -151,6 +153,127 @@ function StatsTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+function EquityChart({ rows }: { rows: Equity[] }) {
+  return (
+    <div
+      className="backtest-equity"
+      role="img"
+      aria-label="Đường vốn quy tắc và mua giữ, chuẩn hóa vốn ban đầu 100"
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={rows} margin={{ top: 14, right: 12, left: 0, bottom: 8 }}>
+          <CartesianGrid stroke="#e9eef5" vertical={false} />
+          <XAxis
+            dataKey="time"
+            tickFormatter={(v) => date(String(v))}
+            minTickGap={60}
+            tick={{ fontSize: 11 }}
+          />
+          <YAxis
+            width={54}
+            domain={["auto", "auto"]}
+            tick={{ fontSize: 11 }}
+            tickFormatter={(v) => number(Number(v), 0)}
+          />
+          <Tooltip
+            labelFormatter={(v) => date(String(v))}
+            formatter={(v) => number(Number(v), 2)}
+          />
+          <Legend />
+          <Line
+            name="Quy tắc"
+            type="linear"
+            dataKey="rule_v1"
+            stroke="#315be8"
+            dot={false}
+            strokeWidth={2}
+            isAnimationActive={false}
+          />
+          <Line
+            name="Mua và giữ"
+            type="linear"
+            dataKey="hold"
+            stroke="#118575"
+            dot={false}
+            strokeWidth={2}
+            isAnimationActive={false}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+// Educational verdict generated from the published numbers, never hand-written.
+function Conclusion({ d }: { d: Report }) {
+  const rule = d.overall.results.rule_v1;
+  const hold = d.overall.results.hold;
+  if (!rule || !hold) return null;
+  const beatsHold = rule.return > hold.return;
+  const shallower = rule.max_drawdown > hold.max_drawdown;
+  const beatsIndex = d.vnindex && rule.return > d.vnindex.return;
+  return (
+    <Panel className="backtest-conclusion">
+      <SectionTitle
+        title="Kết luận: quy tắc kỹ thuật phổ biến có thắng thị trường không?"
+        sub={`${number(d.eligible)} mã đủ cùng kỳ · ${date(d.start)} – ${date(d.end)} · đã trừ phí, thuế, trượt giá`}
+      />
+      <div className="backtest-verdict">
+        <div>
+          <span>Quy tắc EMA/MACD/RSI</span>
+          <strong className={rule.return >= 0 ? "positive" : "negative"}>
+            {percent(rule.return)}
+          </strong>
+          <small>Sụt giảm lớn nhất {percent(rule.max_drawdown)}</small>
+        </div>
+        <div>
+          <span>Mua và giữ cùng rổ (chia đều vốn)</span>
+          <strong className={hold.return >= 0 ? "positive" : "negative"}>
+            {percent(hold.return)}
+          </strong>
+          <small>Sụt giảm lớn nhất {percent(hold.max_drawdown)}</small>
+        </div>
+        {d.vnindex && (
+          <div>
+            <span>VN-Index · bối cảnh</span>
+            <strong className={d.vnindex.return >= 0 ? "positive" : "negative"}>
+              {percent(d.vnindex.return)}
+            </strong>
+            <small>Sụt giảm lớn nhất {percent(d.vnindex.max_drawdown)}</small>
+          </div>
+        )}
+      </div>
+      <ul className="backtest-lessons">
+        <li>
+          <strong>
+            {beatsHold
+              ? "Quy tắc có lợi suất cao hơn mua-và-giữ cùng rổ"
+              : "Quy tắc không thắng mua-và-giữ cùng rổ"}
+          </strong>{" "}
+          trong kỳ này, sau chi phí giao dịch.
+          {shallower
+            ? ` Đổi lại, mức sụt giảm lớn nhất nhỏ hơn (${percent(rule.max_drawdown)} so với ${percent(hold.max_drawdown)}): quy tắc đứng ngoài thị trường phần lớn thời gian nên giảm rủi ro nhưng cũng bỏ lỡ đà tăng.`
+            : ""}
+        </li>
+        {d.vnindex && (
+          <li>
+            {beatsIndex ? "Quy tắc cao hơn VN-Index." : "Quy tắc thấp hơn VN-Index."}{" "}
+            VN-Index tính theo vốn hóa nên phụ thuộc nhiều vào vài mã lớn, còn
+            rổ ở đây chia đều vốn cho từng mã đủ dữ liệu. Vì vậy chênh lệch với
+            VN-Index không chỉ do quy tắc; so với mua-và-giữ cùng rổ mới là phép
+            so sánh công bằng.
+          </li>
+        )}
+        <li>
+          Bài học: một bộ chỉ báo phổ biến, ngưỡng cố định, không bảo đảm thắng
+          thị trường sau phí và thuế. Kết quả quá khứ không phải dự báo; danh
+          mục hiện tại có thiên lệch sống sót.
+        </li>
+      </ul>
+    </Panel>
   );
 }
 
@@ -197,10 +320,20 @@ function StockDetail({
           </p>
           {d.message && <p className="notice">{d.message}</p>}
           {d.backtest ? (
-            <StatsTable
-              results={d.backtest.results}
-              benchmark={d.backtest.vnindex}
-            />
+            <>
+              <StatsTable
+                results={d.backtest.results}
+                benchmark={d.backtest.vnindex}
+              />
+              {d.backtest.equity?.length ? (
+                <EquityChart rows={d.backtest.equity} />
+              ) : (
+                <p className="footnote">
+                  Lượt backtest này chưa lưu đường vốn theo mã; chạy lại tác
+                  vụ backtest để có biểu đồ riêng.
+                </p>
+              )}
+            </>
           ) : (
             <p>Chưa đủ lịch sử để chạy backtest cho mã này.</p>
           )}
@@ -254,9 +387,11 @@ export default function MarketBacktest() {
   }
   function search(event: FormEvent) {
     event.preventDefault();
-    setQuery(draft.trim().toUpperCase());
+    const ticker = draft.trim().toUpperCase();
+    setQuery(ticker);
     setOffset(0);
-    setSelected(null);
+    // A ticker search opens that stock's own result instead of the aggregate.
+    setSelected(/^[A-Z0-9]{3,12}$/.test(ticker) ? ticker : null);
   }
   return (
     <div className="page-stack market-backtest">
@@ -265,8 +400,9 @@ export default function MarketBacktest() {
           <div className="breadcrumb">Nghiên cứu / Backtest</div>
           <h1>Kiểm tra quy tắc trên các ngành.</h1>
           <p>
-            EMA29/EMA50, MACD, RSI và thanh khoản. Xem kết quả từng mã và tổng
-            hợp các mã có đủ cùng kỳ.
+            Trang này dùng để học: các quy tắc kỹ thuật phổ biến (EMA29/EMA50,
+            MACD, RSI) có thật sự thắng thị trường sau phí và thuế không? Kết
+            quả được công bố trung thực, kể cả khi quy tắc thua.
           </p>
         </div>
         <Badge tone="blue">Quy tắc cố định · Không dùng ML</Badge>
@@ -279,6 +415,7 @@ export default function MarketBacktest() {
       )}
       {d && run && (
         <>
+          <Conclusion d={d} />
           <Panel>
             <div className="backtest-coverage">
               <div>
@@ -376,55 +513,7 @@ export default function MarketBacktest() {
               <>
                 <StatsTable results={active.results} benchmark={d.vnindex} />
                 {!!active.equity?.length && (
-                  <div
-                    className="backtest-equity"
-                    role="img"
-                    aria-label="Đường vốn quy tắc và mua giữ, chuẩn hóa vốn ban đầu 100"
-                  >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart
-                        data={active.equity}
-                        margin={{ top: 14, right: 12, left: 0, bottom: 8 }}
-                      >
-                        <CartesianGrid stroke="#e9eef5" vertical={false} />
-                        <XAxis
-                          dataKey="time"
-                          tickFormatter={(v) => date(String(v))}
-                          minTickGap={60}
-                          tick={{ fontSize: 11 }}
-                        />
-                        <YAxis
-                          width={54}
-                          domain={["auto", "auto"]}
-                          tick={{ fontSize: 11 }}
-                          tickFormatter={(v) => number(Number(v), 0)}
-                        />
-                        <Tooltip
-                          labelFormatter={(v) => date(String(v))}
-                          formatter={(v) => number(Number(v), 2)}
-                        />
-                        <Legend />
-                        <Line
-                          name="Quy tắc"
-                          type="linear"
-                          dataKey="rule_v1"
-                          stroke="#315be8"
-                          dot={false}
-                          strokeWidth={2}
-                          isAnimationActive={false}
-                        />
-                        <Line
-                          name="Mua và giữ"
-                          type="linear"
-                          dataKey="hold"
-                          stroke="#118575"
-                          dot={false}
-                          strokeWidth={2}
-                          isAnimationActive={false}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
+                  <EquityChart rows={active.equity} />
                 )}
                 <p className="footnote">
                   {active.count} mã · Vốn ban đầu{" "}
@@ -575,8 +664,8 @@ export default function MarketBacktest() {
           <p className="backtest-disclaimer">{d.disclaimer}</p>
           <p className="footnote">
             Lượt tính {run} · {d.version}. Kết quả là mô phỏng trên lịch sử,
-            chưa phải kiểm chứng ngoài mẫu độc lập. Không thay đổi bộ khuyến
-            nghị cơ bản MUA/BÁN hay giá mục tiêu.
+            chưa phải kiểm chứng ngoài mẫu độc lập. Không thay đổi bản đánh
+            giá cơ bản hay giá hợp lý ước tính.
           </p>
         </>
       )}

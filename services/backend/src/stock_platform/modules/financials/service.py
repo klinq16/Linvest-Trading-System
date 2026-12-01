@@ -47,20 +47,38 @@ ASSETS = ["bs_tong_tai_san", "bs_tong_cong_tai_san"]
 
 
 def company_type(symbol: Symbol) -> str:
+    """Single classifier shared by ratios, peers and valuation.
+
+    Order: curated ticker lists, then ICB keywords from sector_map.json, so the
+    financial-statement layer and the fundamental layer never disagree.
+    """
     import unicodedata
 
-    text = " ".join([symbol.sector, symbol.industry, symbol.icb4]).lower()
-    text = "".join(
-        c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn"
-    )
-    if "ngan hang" in text:
-        return "bank"
-    if "chung khoan" in text:
-        return "securities"
-    if "bao hiem" in text:
-        return "insurance"
-    if "bat dong san" in text or "xay dung" in text:
-        return "real_estate"
+    from stock_platform.modules.fundamental.data.company import sector_config
+
+    config = sector_config()
+    kinds = {
+        "BANK": "bank",
+        "SECURITIES": "securities",
+        "INSURANCE": "insurance",
+        "REAL_ESTATE": "real_estate",
+    }
+    ticker = (symbol.ticker or "").upper()
+    for key, kind in kinds.items():
+        if ticker in config.get("static_types", {}).get(key, []):
+            return kind
+
+    def fold(value: str) -> str:
+        value = (value or "").lower().replace("đ", "d")
+        return "".join(
+            c for c in unicodedata.normalize("NFD", value) if unicodedata.category(c) != "Mn"
+        )
+
+    text = fold(" ".join([symbol.sector, symbol.industry, symbol.icb4]))
+    for key, kind in kinds.items():
+        words = config["company_types"].get(key, {}).get("icb_keywords", [])
+        if any(fold(word) in text for word in words):
+            return kind
     return "non_financial"
 
 

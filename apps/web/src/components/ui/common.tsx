@@ -1,5 +1,6 @@
 import { AlertCircle, Database, LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import { lookup } from "@/lib/glossary";
 
 export function Panel({
   children,
@@ -74,4 +75,23 @@ export function Badge({
   tone?: "neutral" | "blue" | "green" | "amber";
 }) {
   return <span className={`badge ${tone}`}>{children}</span>;
+}
+
+// Inline glossary term: hover or keyboard focus shows a one-sentence definition.
+export function Term({ k, children }: { k: string; children?: ReactNode }) {
+  const entry = lookup(k);
+  if (!entry) return <>{children}</>;
+  return (
+    <span className="term" tabIndex={0}>
+      {children ?? entry.term}
+      <span role="tooltip" className="term-tip">
+        <strong>{entry.term}</strong> {entry.text}
+      </span>
+    </span>
+  );
+}
+
+// One-line purpose statement shown under a page title.
+export function PagePurpose({ children }: { children: ReactNode }) {
+  return <p className="page-purpose">{children}</p>;
 }

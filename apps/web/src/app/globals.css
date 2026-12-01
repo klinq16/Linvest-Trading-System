@@ -1602,3 +1602,203 @@ tbody tr:hover th {
 .heatmap-ranking button span {min-width:0;}.heatmap-ranking b {font-size:12px;font-weight:550;display:block;}.heatmap-ranking small {display:block;font-size:10px;color:var(--muted);margin-top:4px;}.heatmap-ranking strong {font-size:13px;white-space:nowrap;}
 @media(max-width:1100px) {.heatmap-layout {grid-template-columns:minmax(0,1fr) 220px;gap:14px;}.heatmap-ranking {padding-left:12px;}.index-card-title {font-size:13px;}.index-card-title > span {display:none;}.index-card > strong {font-size:23px;}}
 @media(max-width:700px) {.index-cards {gap:7px;}.index-card {padding:10px;}.index-card.selected {padding:9px;}.index-card-title {font-size:11px;}.index-card > strong {font-size:19px;}.index-card svg {height:55px;}.index-card > span:not(.index-card-title),.index-card small {font-size:10px;}.index-detail-chart {height:260px;}.index-ranges button {padding:7px 9px;}.index-breadth {gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));}.heatmap-layout {grid-template-columns:1fr;}.heatmap-ranking {border-left:0;border-top:1px solid var(--border);padding:16px 0 0;}.heatmap-ranking > div {max-height:290px;}.heatmap-plot {overflow:auto;}.heatmap-plot > svg {min-width:650px;min-height:338px;}.symbol-results {min-width:0;}.filter-autocomplete {min-width:0;flex-basis:100%;}}
+
+/* ---- Beginner aids: glossary terms, page purpose, disclaimer ---- */
+.term {
+  position: relative;
+  border-bottom: 1px dotted var(--muted);
+  cursor: help;
+  outline: none;
+}
+.term-tip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  width: min(300px, 80vw);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: 0 8px 24px rgb(23 43 66 / 18%);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.term-tip strong {
+  color: #fff;
+}
+.term:hover .term-tip,
+.term:focus-visible .term-tip,
+.term:focus .term-tip {
+  visibility: visible;
+  opacity: 1;
+}
+.term:focus-visible {
+  box-shadow: 0 0 0 2px #8aabff;
+  border-radius: 2px;
+}
+.page-purpose {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+  max-width: 820px;
+}
+.disclaimer-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #f3e2c4;
+  border-radius: 7px;
+  background: #fff8ec;
+  color: #8a5a12;
+  font-size: 12px;
+  font-weight: 500;
+}
+.app-footer .footer-sources {
+  display: block;
+  margin-top: 3px;
+}
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pipeline span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #edf2ff;
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* ---- Risk card ---- */
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.risk-item {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 14px 16px;
+}
+.risk-item .stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.risk-item .risk-value {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 4px 0 2px;
+}
+.risk-item .risk-ref {
+  font-size: 12px;
+  color: var(--muted);
+}
+.risk-level {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.risk-level.low {
+  background: #eaf7ef;
+  color: #087c45;
+}
+.risk-level.medium {
+  background: #fff5e5;
+  color: #976b22;
+}
+.risk-level.high {
+  background: #fdedf0;
+  color: #bc3347;
+}
+.risk-observations {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.risk-observations li + li {
+  margin-top: 4px;
+}
+.risk-market {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .risk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .risk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Getting started page ---- */
+.guide-questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.guide-questions .panel h3 {
+  margin-bottom: 6px;
+}
+.guide-questions .panel p,
+.guide-steps li {
+  font-size: 13px;
+  color: var(--muted);
+}
+.guide-steps {
+  padding-left: 18px;
+}
+.guide-steps li + li {
+  margin-top: 8px;
+}
+.glossary-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 28px;
+}
+.glossary-list dt {
+  font-weight: 600;
+  font-size: 14px;
+}
+.glossary-list dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .guide-questions,
+  .glossary-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .term {
+    border-bottom: 0;
+  }
+  .term-tip {
+    display: none;
+  }
+}

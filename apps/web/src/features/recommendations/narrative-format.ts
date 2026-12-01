@@ -1,3 +1,5 @@
+import { RATING_DISPLAY, relabelText } from "@/lib/rating";
+
 type NarrativeSection = {
   title: string;
   paragraphs: string[];
@@ -45,14 +47,19 @@ export function narrativeSections(text: string): NarrativeSection[] {
   return sections;
 }
 
-export function narrativeEmphasis(text: string) {
-  const facts =
-    /(KÉM KHẢ QUAN|KHẢ QUAN|NẮM GIỮ|THEO DÕI|MUA|BÁN|\bCAO\b|TRUNG BÌNH|THẤP|[+−-]?\d[\d.,]*(?:\/100|x|\s*%|\s+(?:đ\/cp|tỷ VND|lần|điểm)))/g;
+export function narrativeEmphasis(raw: string) {
+  // Stored narratives use rating codes; show the display labels instead.
+  const text = relabelText(raw);
+  const labels = Object.values(RATING_DISPLAY)
+    .sort((a, b) => b.length - a.length)
+    .join("|");
+  const other =
+    /\bCAO\b|TRUNG BÌNH|THẤP|[+−-]?\d[\d.,]*(?:\/100|x|\s*%|\s+(?:đ\/cp|tỷ VND|lần|điểm))/
+      .source;
+  const facts = new RegExp(`(${labels}|${other})`, "g");
+  const whole = new RegExp(`^(?:${labels}|${other})$`);
   return text
     .split(facts)
     .filter(Boolean)
-    .map((text) => ({
-      text,
-      strong: new RegExp(`^(?:${facts.source})$`).test(text),
-    }));
+    .map((part) => ({ text: part, strong: whole.test(part) }));
 }

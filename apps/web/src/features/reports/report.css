@@ -767,3 +767,65 @@
     display: none !important;
   }
 }
+
+/* Three beginner questions, answered before the detailed sections. */
+.report-answers {
+  margin: 0 0 28px;
+  break-inside: avoid;
+}
+.report-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid #ecd9b5;
+  background: #fff8ec;
+  color: #7a5212;
+  font-size: 12px;
+  font-weight: 600;
+}
+.report-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #d5dfce;
+}
+.report-answer-grid > div {
+  padding: 14px 16px;
+  border-right: 1px solid #d5dfce;
+}
+.report-answer-grid > div:last-child {
+  border-right: 0;
+}
+.report-answer-grid h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.report-answer-grid ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.report-answer-grid li + li {
+  margin-top: 5px;
+}
+@media (max-width: 760px) {
+  .report-answer-grid {
+    grid-template-columns: 1fr;
+  }
+  .report-answer-grid > div {
+    border-right: 0;
+    border-bottom: 1px solid #d5dfce;
+  }
+}
+.scenario-advanced {
+  margin-bottom: 14px;
+}
+.scenario-advanced > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #315be8;
+  margin-bottom: 8px;
+}

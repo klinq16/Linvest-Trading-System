@@ -26,6 +26,10 @@ BASIS = (
 )
 DISCLAIMER = "Mô phỏng quy tắc kỹ thuật cố định, không phải cam kết lợi nhuận hoặc backtest bộ khuyến nghị cơ bản. Danh sách mã/ngành hiện tại có thiên lệch sống sót; lịch sử điều chỉnh giá và khớp lệnh thực tế chưa được xác minh."
 _threads = threading.local()
+# Daily price bands. A move beyond the band between two adjacent sessions cannot be
+# a normal trade; it is an ex-rights/split day left unadjusted by the price source.
+PRICE_LIMITS = {"HOSE": 0.07, "HSX": 0.07, "HNX": 0.10, "UPCOM": 0.15}
+LIMIT_TOLERANCE = 0.01  # tick-size rounding at low prices
 
 
 def write_json(path, value):
@@ -243,3 +247,25 @@ def read_prices(ticker, metadata):
     ):
         raise ValueError("missing_or_mismatched_price_snapshot")
     return pd.read_parquet(path)
+
+
+def suspected_adjustments(prices, exchange, calendar, start=None, max_gap=5):
+    """Dates whose close-to-close move exceeds the exchange band.
+
+    Only adjacent sessions are compared (at most ``max_gap`` skipped calendar
+    sessions); the first session after a longer suspension or listing has wider
+    bands and is ignored. Returns ``[(date, move)]`` within ``start`` onward.
+    """
+    limit = PRICE_LIMITS.get((exchange or "").upper(), 0.15) + LIMIT_TOLERANCE
+    rows = prices[["time", "close"]].copy()
+    rows["time"] = pd.to_datetime(rows.time)
+    rows = rows.sort_values("time").drop_duplicates("time")
+    position = pd.Series(range(len(calendar)), index=pd.DatetimeIndex(calendar))
+    rows["pos"] = rows.time.map(position)
+    rows = rows.dropna(subset=["pos"])
+    move = rows.close / rows.close.shift(1) - 1
+    adjacent = (rows.pos - rows.pos.shift(1) - 1) <= max_gap
+    hits = rows[(move.abs() > limit) & adjacent]
+    if start is not None:
+        hits = hits[hits.time >= pd.Timestamp(start)]
+    return [(str(t.date()), float(m)) for t, m in zip(hits.time, move[hits.index])]

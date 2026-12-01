@@ -105,7 +105,7 @@ export default function RuleRecommendations({ ticker }: { ticker: string }) {
       <Panel>
         <div className="recommend-heading">
           <div>
-            <h2>Khuyến nghị theo quy tắc</h2>
+            <h2>Tín hiệu theo quy tắc kỹ thuật</h2>
             <p className="footnote">
               Các ngành · Nến ngày · Không phụ thuộc model ML
             </p>

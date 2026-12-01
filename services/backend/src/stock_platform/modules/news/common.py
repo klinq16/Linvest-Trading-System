@@ -7,7 +7,16 @@ from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
 VN = ZoneInfo("Asia/Ho_Chi_Minh")
-CATEGORIES = ("dividend", "capital", "insider", "management", "earnings", "other")
+CATEGORIES = (
+    "legal",
+    "dividend",
+    "capital",
+    "insider",
+    "management",
+    "earnings",
+    "business",
+    "other",
+)
 
 
 def folded(text):
@@ -18,9 +27,87 @@ def folded(text):
     )
 
 
+# Tickers that are also ordinary Vietnamese words once diacritics are dropped or
+# that read as proper names ("Nam", "Tan"). A bare match is not evidence for them.
+AMBIGUOUS_TICKERS = frozenset(
+    """AAA ACE ALL AMP ANT BAC BAN BAO BEN BIG CAN CAP CAT CEO CON DAT DAN DIG
+    DOC DUC GAS HAI HOA HOT LAM LOC LONG MAI MAY MIG NAM NET NHA ONE PAN PET
+    SAM SAO SEA SON STAR TAN TAM THU TIN TOP TRA VAN VIN VIP VUA""".split()
+)
+CONTEXT_WORDS = (
+    "co phieu",
+    "ma chung khoan",
+    "hose",
+    "hnx",
+    "upcom",
+    "ctcp",
+    "cong ty co phan",
+    "nha dau tu",
+    "co dong",
+)
+_LEGAL_PREFIXES = (
+    "tong cong ty co phan",
+    "cong ty co phan",
+    "cong ty tnhh",
+    "tong cong ty",
+    "ngan hang tmcp",
+    "ngan hang thuong mai co phan",
+    "tap doan",
+    "cong ty",
+    "ctcp",
+)
+
+
+def short_name(name):
+    """Distinctive part of a legal company name, or "" when it is too generic."""
+    text = re.sub(r"[^a-z0-9 ]+", " ", folded(name or ""))
+    text = " ".join(text.split())
+    for prefix in _LEGAL_PREFIXES:
+        if text.startswith(prefix + " "):
+            text = text[len(prefix) + 1 :]
+            break
+    return text if len(text.split()) >= 2 else ""
+
+
+def mentions_stock(text, ticker, name=""):
+    """True when raw (accented) text plausibly refers to this listed company.
+
+    Tickers must appear in upper case as a separate token (letters with
+    diacritics count as word characters). Ambiguous tickers additionally need the
+    company name or a market-context phrase, so "hai doanh nghiệp" never matches HAI.
+    """
+    ticker = ticker.upper()
+    plain = folded(text or "")
+    alias = short_name(name)
+    named = bool(alias) and re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", plain)
+    if named:
+        return True
+    if not re.search(r"(?<!\w)" + re.escape(ticker) + r"(?!\w)", text or ""):
+        return False
+    if ticker in AMBIGUOUS_TICKERS:
+        return any(word in plain for word in CONTEXT_WORDS)
+    return True
+
+
 def category(title):
     text = folded(title)
     for key, words in [
+        # Legal/regulatory risk first: it matters most to a beginner.
+        (
+            "legal",
+            (
+                "xu phat",
+                "vi pham",
+                "khoi to",
+                "dieu tra",
+                "truy thu",
+                "canh bao",
+                "kiem soat",
+                "dinh chi",
+                "huy niem yet",
+                "tam ngung giao dich",
+            ),
+        ),
         ("dividend", ("co tuc",)),
         ("capital", ("tang von", "phat hanh")),
         (
@@ -35,6 +122,10 @@ def category(title):
         ),
         ("management", ("bo nhiem", "mien nhiem", "nhan su", "nghi huu")),
         ("earnings", ("loi nhuan", "lai ", "ket qua kinh doanh", "bao cao tai chinh")),
+        (
+            "business",
+            ("hop dong", "trung thau", "du an", "khanh thanh", "ky ket", "mo rong"),
+        ),
     ]:
         if any(word in text for word in words):
             return key

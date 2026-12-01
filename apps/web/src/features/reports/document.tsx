@@ -8,6 +8,8 @@ import { CandleChart, FinancialTrend } from "./print-charts";
 import type { Report } from "./types";
 import { BRAND } from "@/lib/brand";
 import ResearchDocument from "@/features/recommendations/research-document";
+import { RiskBody } from "@/features/risk/risk-card";
+import ReportAnswers from "./answers";
 
 function Section({
   n,
@@ -172,7 +174,8 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           </div>
         ))}
       </div>
-      <Section n="01" title="Khuyến nghị đầu tư">
+      <ReportAnswers data={d} />
+      <Section n="01" title="Đánh giá cơ bản">
         <ReportRecommendation
           data={d.recommendation}
           showNarrative={!d.research_commentary}
@@ -188,8 +191,8 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           ))}
         </ul>
         <p className="report-caption">
-          Các điểm đọc bổ sung từ BCTC và lịch sử giá của báo cáo. Khuyến nghị
-          đầu tư cùng cơ sở phân tích được trình bày ở phần 01.
+          Các điểm đọc bổ sung từ BCTC và lịch sử giá của báo cáo. Đánh giá
+          cơ bản cùng cơ sở phân tích được trình bày ở phần 01.
         </p>
         <h3>So sánh hiệu suất với VN-Index</h3>
         <ComparisonChart
@@ -202,7 +205,17 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           minh. Đây chưa phải kết quả backtest.
         </p>
       </Section>
-      <Section n="03" title="Bối cảnh ngành">
+      <Section n="03" title="Rủi ro khi nắm giữ">
+        {d.risk ? (
+          <RiskBody risk={d.risk} />
+        ) : (
+          <p>
+            Bản chụp này được tạo trước khi có chỉ số rủi ro. Tạo báo cáo mới để
+            xem độ biến động, sụt giảm lớn nhất và thanh khoản.
+          </p>
+        )}
+      </Section>
+      <Section n="04" title="Bối cảnh ngành">
         <p>
           {d.peers.name || d.profile.industry} · FY{d.peers.year ?? "—"} ·{" "}
           {d.peers.count} doanh nghiệp khác cùng nhóm.
@@ -266,7 +279,7 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           </>
         )}
       </Section>
-      <Section n="04" title="Tài chính doanh nghiệp">
+      <Section n="05" title="Tài chính doanh nghiệp">
         <FinancialTrend rows={d.summary} />
         <h3>Các chỉ tiêu tổng hợp</h3>
         <div className="report-table-wrap">
@@ -321,8 +334,20 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           Xem định nghĩa trong phụ lục.
         </p>
       </Section>
-      <Section n="05" title="Kịch bản định giá do bạn giả định">
+      <Section
+        n="06"
+        title={
+          d.valuation.defaulted?.length
+            ? "Kịch bản định giá theo bội số ngành"
+            : "Kịch bản định giá do bạn giả định"
+        }
+      >
         <p className="report-caption">{d.valuation.note}</p>
+        {d.valuation.warnings?.map((w) => (
+          <p className="report-disclaimer" key={w}>
+            {w}
+          </p>
+        ))}
         <p>
           EPS năm: {number(d.quote.eps, 0)} VND · BVPS quy đổi:{" "}
           {number(d.quote.bvps, 0)} VND · Số CP niêm yết hiện tại:{" "}
@@ -366,8 +391,9 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           </div>
         ) : (
           <p className="report-empty">
-            Chưa có bội số giả định hợp lệ để tính kịch bản. Bạn có thể nhập P/E
-            hoặc P/B trong phần tùy chỉnh rồi tạo lại báo cáo.
+            Chưa có bội số ngành hoặc giả định hợp lệ để tính kịch bản (thiếu
+            bản đánh giá cơ bản đã lưu, EPS hoặc BVPS không dương). Bạn có thể
+            nhập P/E hoặc P/B trong phần tùy chọn nâng cao rồi tạo lại báo cáo.
           </p>
         )}
         <p className="report-caption">
@@ -375,7 +401,7 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           liệu sẽ không được tính.
         </p>
       </Section>
-      <Section n="06" title="Phân tích kỹ thuật · nến ngày và khối lượng">
+      <Section n="07" title="Phân tích kỹ thuật · nến ngày và khối lượng">
         <CandleChart
           history={d.price_history}
           days={d.options.chart_days ?? 90}
@@ -386,7 +412,7 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           cổ tức và chia tách.
         </p>
       </Section>
-      <Section n="07" title="Tin tức 30 ngày">
+      <Section n="08" title="Tin tức 30 ngày">
         <p className="report-caption">
           Trạng thái thu thập: {d.news_coverage} · Tin được lưu trước lúc tạo
           báo cáo, tối đa 10 nhóm sự kiện. Nguồn tin có độ phủ một phần.
@@ -436,7 +462,7 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           </p>
         )}
       </Section>
-      <Section n="08" title="Phụ lục kiểm tra và nguồn">
+      <Section n="09" title="Phụ lục kiểm tra và nguồn">
         <h3>Ánh xạ các chỉ tiêu tổng hợp · FY{last?.year ?? "—"}</h3>
         <div className="report-table-wrap">
           <table>
