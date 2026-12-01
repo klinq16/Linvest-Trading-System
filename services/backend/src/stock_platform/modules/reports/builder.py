@@ -188,6 +188,22 @@ def default_warnings(defaulted, defaults, rec_valuation) -> list[str]:
             "Bội số lấy từ lịch sử 5 năm của chính doanh nghiệp, không phải nhóm cùng ngành. "
             "Nếu triển vọng hiện tại khác quá khứ (tăng trưởng chậm lại, rủi ro tăng), mức bội số cũ có thể không còn phù hợp."
         )
+    justified = next(
+        (
+            m.get("inputs") or {}
+            for m in rec_valuation.get("methods") or []
+            if "P/B hợp lý" in (m.get("inputs") or {})
+        ),
+        None,
+    )
+    upside = rec_valuation.get("upside")
+    if justified and upside is not None and upside >= 0.5:
+        roe = justified.get("ROE bq 3 năm")
+        warnings.append(
+            "Phần lớn chênh lệch đến từ công thức P/B hợp lý = (ROE − g) / (Ke − g)"
+            + (f" với ROE bình quân {roe * 100:.1f}%".replace(".", ",") if roe else "")
+            + ". Công thức này rất nhạy: ROE giảm vài điểm % hoặc chi phí vốn Ke cao hơn sẽ kéo giá hợp lý xuống đáng kể."
+        )
     return warnings
 
 

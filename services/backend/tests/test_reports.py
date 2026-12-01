@@ -302,3 +302,12 @@ def test_low_confidence_or_history_defaults_are_flagged():
     assert default_warnings(["pe_base"], sector, {"confidence": "CAO"}) == []
     # User-entered multiples are not attributed to the saved valuation.
     assert default_warnings([], history, low) == []
+    # Large upside driven by the ROE-based justified P/B gets a sensitivity note.
+    bank = {
+        "confidence": "CAO",
+        "upside": 0.74,
+        "methods": [{"inputs": {"P/B hợp lý": 2.63, "ROE bq 3 năm": 0.2177}}],
+    }
+    note = default_warnings(["pb_base"], sector, bank)
+    assert len(note) == 1 and "ROE bình quân 21,8%" in note[0]
+    assert default_warnings(["pb_base"], sector, {**bank, "upside": 0.2}) == []
