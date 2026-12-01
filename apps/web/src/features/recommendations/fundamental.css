@@ -122,6 +122,30 @@
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
+.research-narrative-section {
+  margin-top: 1.4rem;
+}
+.research-narrative-section h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 0.4rem;
+}
+.research-narrative-section p {
+  margin: 0;
+}
+.research-narrative-section p + p {
+  margin-top: 0.45rem;
+}
+.research-narrative-section strong {
+  font-weight: 700;
+}
+.research-narrative-caveat {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  font-size: 0.925rem;
+  color: var(--muted);
+}
 .research-table-wrap {
   max-width: 100%;
   overflow-x: auto;

@@ -11,6 +11,7 @@ import {
   State,
 } from "@/components/ui/common";
 import "./fundamental.css";
+import { narrativeEmphasis, narrativeSections } from "./narrative-format";
 
 type Method = {
   key: string;
@@ -148,7 +149,8 @@ function NarrativeView({ d }: { d: Analysis }) {
   const n = d.narrative;
   const pending = ["pending", "attempted"].includes(n.status);
   const explanation: Record<string, string> = {
-    disabled: "AI chưa được bật khi tạo bản nhận định này. Bật kết nối không tự tạo lại nội dung đã lưu; hiện hiển thị nhận xét bằng quy tắc.",
+    disabled:
+      "AI chưa được bật khi tạo bản nhận định này. Bật kết nối không tự tạo lại nội dung đã lưu; hiện hiển thị nhận xét bằng quy tắc.",
     unconfigured:
       "Khi tạo bản nhận định này, AI chưa được cấu hình đầy đủ. Hiện hiển thị nhận xét bằng quy tắc đã lưu.",
     provider_error:
@@ -179,8 +181,21 @@ function NarrativeView({ d }: { d: Analysis }) {
         </p>
       )}
       <div className="research-narrative">
-        {n.text.split(/\n\s*\n/).map((p, i) => (
-          <p key={i}>{p}</p>
+        {narrativeSections(n.text).map((section) => (
+          <section
+            key={section.title}
+            className={`research-narrative-section${section.caveat ? " research-narrative-caveat" : ""}`}
+          >
+            <h3>{section.title}</h3>
+            {section.paragraphs.map((paragraph, i) => {
+              const content = narrativeEmphasis(paragraph).map((part, j) =>
+                part.strong ? <strong key={j}>{part.text}</strong> : part.text,
+              );
+              return (
+                <p key={i}>{section.caveat ? <em>{content}</em> : content}</p>
+              );
+            })}
+          </section>
         ))}
       </div>
       <p className="footnote">
