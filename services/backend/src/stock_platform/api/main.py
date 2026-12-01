@@ -14,6 +14,9 @@ from stock_platform.core.settings import settings
 from stock_platform.core.brand import NAME, SLOGAN
 from stock_platform.api.ssi import router as ssi_router
 from stock_platform.api.reports import router as reports_router
+from stock_platform.api.recommendations import router as recommendations_router
+from stock_platform.api.fundamental import router as fundamental_router
+from stock_platform.api.ai import router as ai_router
 from stock_platform.integrations.ssi import ssi
 from stock_platform.modules.financials.service import (
     active_dataset,
@@ -42,10 +45,15 @@ app.add_middleware(
 )
 app.include_router(ssi_router)
 app.include_router(reports_router)
+app.include_router(recommendations_router)
+app.include_router(fundamental_router)
+app.include_router(ai_router)
 
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, exc):
+    if request.url.path in ('/api/v1/integrations/ai/config', '/api/v1/integrations/ai/test'):
+        return JSONResponse(status_code=422, content={'detail': 'Kiểm tra nhà cung cấp, tên model và API key: không có khoảng trắng/ký tự điều khiển trong key; không vừa nhập vừa xóa key.'})
     if request.url.path == "/api/v1/integrations/ssi/config":
         return JSONResponse(
             status_code=422,

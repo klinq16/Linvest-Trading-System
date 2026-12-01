@@ -12,6 +12,19 @@ class Settings(BaseSettings):
         env_file=(PROJECT_ROOT / ".env.local", BACKEND_ROOT / ".env"), extra="ignore"
     )
     app_env: str = "development"
+    llm_enabled: bool = False
+    llm_provider: str = "openai"
+    openai_api_key: SecretStr = SecretStr("")
+    gemini_api_key: SecretStr = SecretStr("")
+    openai_model: str = ""
+    gemini_model: str = ""
+    llm_max_output_tokens: int = Field(800, ge=128, le=2000)
+    llm_timeout_seconds: float = Field(20, ge=1, le=60)
+    fred_api_key: SecretStr = SecretStr("")
+    quarterly_import_dir: str = ""
+    ml_fee_rate: float = Field(0.00125, ge=0, le=0.1)
+    ml_sell_tax: float = Field(0.001, ge=0, le=0.1)
+    ml_slippage: float = Field(0.001, ge=0, le=0.1)
     database_url: SecretStr = SecretStr("sqlite:///local.db")
     direct_database_url: SecretStr = Field(
         default=SecretStr(""),

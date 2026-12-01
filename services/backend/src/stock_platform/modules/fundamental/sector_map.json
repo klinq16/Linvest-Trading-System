@@ -1,0 +1,216 @@
+{
+  "company_types": {
+    "BANK": {
+      "label": "Ngân hàng",
+      "icb_keywords": [
+        "ngân hàng",
+        "ngan hang",
+        "bank"
+      ]
+    },
+    "SECURITIES": {
+      "label": "Chứng khoán",
+      "icb_keywords": [
+        "môi giới chứng khoán",
+        "chứng khoán",
+        "dịch vụ tài chính",
+        "securities",
+        "brokerage"
+      ]
+    },
+    "INSURANCE": {
+      "label": "Bảo hiểm",
+      "icb_keywords": [
+        "bảo hiểm",
+        "insurance"
+      ]
+    },
+    "REAL_ESTATE": {
+      "label": "Bất động sản",
+      "icb_keywords": [
+        "bất động sản",
+        "bat dong san",
+        "real estate",
+        "phát triển bất động sản"
+      ]
+    },
+    "NON_FINANCIAL": {
+      "label": "Doanh nghiệp phi tài chính",
+      "icb_keywords": []
+    }
+  },
+  "static_types": {
+    "BANK": [
+      "VCB",
+      "BID",
+      "CTG",
+      "TCB",
+      "MBB",
+      "ACB",
+      "VPB",
+      "HDB",
+      "STB",
+      "SHB",
+      "TPB",
+      "VIB",
+      "LPB",
+      "MSB",
+      "OCB",
+      "EIB",
+      "SSB",
+      "NAB",
+      "BAB",
+      "ABB",
+      "VAB",
+      "BVB",
+      "KLB",
+      "SGB",
+      "PGB",
+      "NVB",
+      "VBB"
+    ],
+    "SECURITIES": [
+      "SSI",
+      "VND",
+      "HCM",
+      "VCI",
+      "SHS",
+      "MBS",
+      "FTS",
+      "BSI",
+      "CTS",
+      "VIX",
+      "ORS",
+      "AGR",
+      "TVS",
+      "BVS",
+      "VDS",
+      "APS",
+      "EVS",
+      "DSC",
+      "VCK",
+      "TCX"
+    ],
+    "INSURANCE": [
+      "BVH",
+      "BMI",
+      "PVI",
+      "MIG",
+      "BIC",
+      "PTI",
+      "PGI",
+      "VNR",
+      "ABI"
+    ],
+    "REAL_ESTATE": [
+      "VHM",
+      "VIC",
+      "VRE",
+      "NVL",
+      "KDH",
+      "DXG",
+      "NLG",
+      "PDR",
+      "DIG",
+      "KBC",
+      "HDG",
+      "CEO",
+      "IDC",
+      "SZC",
+      "NTL",
+      "HDC",
+      "TCH",
+      "DXS",
+      "AGG",
+      "SCR",
+      "IJC",
+      "KHG",
+      "QCG"
+    ]
+  },
+  "macro_sensitivity": {
+    "BANK": {
+      "gdp_growth": 0.8,
+      "cpi": -0.3,
+      "policy_rate": -0.4,
+      "credit_growth": 1.0,
+      "usd_vnd": -0.3
+    },
+    "SECURITIES": {
+      "gdp_growth": 0.6,
+      "cpi": -0.3,
+      "policy_rate": -1.0,
+      "credit_growth": 0.7,
+      "usd_vnd": -0.5
+    },
+    "INSURANCE": {
+      "gdp_growth": 0.5,
+      "cpi": -0.2,
+      "policy_rate": 0.4,
+      "credit_growth": 0.2,
+      "usd_vnd": -0.2
+    },
+    "REAL_ESTATE": {
+      "gdp_growth": 0.7,
+      "cpi": -0.4,
+      "policy_rate": -1.0,
+      "credit_growth": 0.9,
+      "usd_vnd": -0.3
+    },
+    "NON_FINANCIAL": {
+      "gdp_growth": 0.8,
+      "cpi": -0.4,
+      "policy_rate": -0.5,
+      "credit_growth": 0.4,
+      "usd_vnd": -0.2
+    }
+  },
+  "macro_sensitivity_intl": {
+    "BANK": {
+      "fed_funds": -0.3,
+      "ust_10y": -0.4,
+      "usd_broad": -0.5,
+      "brent": -0.2,
+      "vix": -0.6
+    },
+    "SECURITIES": {
+      "fed_funds": -0.5,
+      "ust_10y": -0.6,
+      "usd_broad": -0.6,
+      "brent": -0.2,
+      "vix": -1.0
+    },
+    "INSURANCE": {
+      "fed_funds": 0.2,
+      "ust_10y": 0.3,
+      "usd_broad": -0.3,
+      "brent": -0.1,
+      "vix": -0.4
+    },
+    "REAL_ESTATE": {
+      "fed_funds": -0.5,
+      "ust_10y": -0.7,
+      "usd_broad": -0.4,
+      "brent": -0.3,
+      "vix": -0.5
+    },
+    "NON_FINANCIAL": {
+      "fed_funds": -0.3,
+      "ust_10y": -0.4,
+      "usd_broad": -0.5,
+      "brent": -0.3,
+      "vix": -0.5
+    }
+  },
+  "macro_sensitivity_intl_icb1": {
+    "Dầu khí": {
+      "brent": 0.8
+    },
+    "Du lịch và Giải trí": {
+      "brent": -0.8
+    },
+    "Tiện ích Cộng đồng": {
+      "brent": -0.2
+    }
+  }
+}

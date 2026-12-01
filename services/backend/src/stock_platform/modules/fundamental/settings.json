@@ -1,0 +1,92 @@
+{
+  "valuation": {
+    "risk_free_rate": 0.03,
+    "equity_risk_premium": 0.08,
+    "beta_floor": 0.6,
+    "beta_ceiling": 1.8,
+    "default_beta": 1.0,
+    "terminal_growth": 0.03,
+    "growth_floor": -0.1,
+    "growth_cap": 0.2,
+    "default_cost_of_debt": 0.08,
+    "tax_rate": 0.2,
+    "dcf_years": 5,
+    "method_weights": {
+      "NON_FINANCIAL": {
+        "pe_relative": 0.35,
+        "pb_relative": 0.15,
+        "ev_ebitda": 0.15,
+        "dcf_fcff": 0.35
+      },
+      "BANK": {
+        "justified_pb": 0.5,
+        "pb_relative": 0.3,
+        "pe_relative": 0.2
+      },
+      "SECURITIES": {
+        "pb_relative": 0.6,
+        "pe_relative": 0.4
+      },
+      "INSURANCE": {
+        "pb_relative": 0.6,
+        "pe_relative": 0.4
+      },
+      "REAL_ESTATE": {
+        "pb_relative": 0.6,
+        "pe_relative": 0.4
+      }
+    },
+    "special_cases": {
+      "VIC": "Tập đoàn đa ngành; định giá bất động sản riêng lẻ không phản ánh đầy đủ hệ sinh thái; SOTP nằm ngoài phạm vi mô hình.",
+      "MSN": "Tập đoàn tiêu dùng, bán lẻ và khai khoáng; cấu trúc lợi ích chéo; SOTP nằm ngoài phạm vi mô hình.",
+      "GEX": "Tập đoàn đa ngành gồm thiết bị điện, hạ tầng và tài chính; SOTP nằm ngoài phạm vi mô hình.",
+      "REE": "Tập đoàn đa ngành gồm cơ điện, năng lượng, nước và bất động sản; SOTP nằm ngoài phạm vi mô hình.",
+      "PAN": "Tập đoàn đa ngành nông nghiệp và thực phẩm với nhiều công ty con/liên kết; SOTP nằm ngoài phạm vi mô hình."
+    }
+  },
+  "macro": {
+    "intl_weight": 0.3
+  },
+  "composite": {
+    "weights": {
+      "macro": 0.1,
+      "sector": 0.15,
+      "quality": 0.2,
+      "growth": 0.1,
+      "valuation": 0.25,
+      "technical": 0.1,
+      "sentiment": 0.1
+    },
+    "rating_bands": {
+      "MUA": 0.2,
+      "KHẢ QUAN": 0.1,
+      "NẮM GIỮ": -0.05,
+      "KÉM KHẢ QUAN": -0.15,
+      "BÁN": -1.0
+    },
+    "upgrade_score": 70,
+    "downgrade_score": 40
+  },
+  "signals": {
+    "stop_loss_atr": 1.5,
+    "take_profit_atr": 3.0
+  },
+  "scoring": {
+    "weights": {
+      "macd": 0.3,
+      "rsi": 0.25,
+      "ichimoku": 0.45
+    },
+    "divergence_penalty": 25.0,
+    "low_volume_ratio": 0.5,
+    "thresholds": {
+      "buy": 60,
+      "accumulate": 20,
+      "watch": -20,
+      "reduce": -60
+    }
+  },
+  "indicators": {
+    "ichimoku_preset": "goc_nhat_6ngay"
+  }
+}

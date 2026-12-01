@@ -1,0 +1,98 @@
+.ai-config-panel {
+  min-width: 0;
+}
+.ai-config-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.ai-config-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 1.5rem 0 1rem;
+  min-width: 0;
+}
+.ai-config-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+.ai-config-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-width: 0;
+}
+.ai-config-fields input,
+.ai-config-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.ai-config-fields select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2365768c' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: right 0.9rem center;
+  background-repeat: no-repeat;
+}
+.ai-config-key {
+  grid-column: 1 / -1;
+}
+.ai-config-key small {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.6;
+}
+.ai-config-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 1.25rem 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.ai-config-toggle input {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  accent-color: var(--blue);
+}
+.ai-config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.ai-config-form input:focus-visible,
+.ai-config-form select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ai-config-form fieldset:disabled {
+  opacity: 0.7;
+}
+@media (max-width: 640px) {
+  .ai-config-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-config-key {
+    grid-column: auto;
+  }
+  .ai-config-actions .button {
+    width: 100%;
+  }
+}

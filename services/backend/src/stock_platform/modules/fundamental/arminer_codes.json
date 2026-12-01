@@ -1,0 +1,148 @@
+{
+  "revenue": [
+    "is_doanh_so_thuan",
+    "is_tong_thu_nhap_hoat_dong",
+    "is_doanh_thu_hoat_dong",
+    "is_doanh_thu_thuan_tu_hoat_dong_kinh_doanh_bao_hiem",
+    "is_doanh_thu_thuan"
+  ],
+  "cogs": [
+    "is_gia_von_hang_ban"
+  ],
+  "gross_profit": [
+    "is_lai_gop"
+  ],
+  "selling_expense": [
+    "is_chi_phi_ban_hang"
+  ],
+  "admin_expense": [
+    "is_chi_phi_quan_ly_doanh_nghiep"
+  ],
+  "operating_profit": [
+    "is_lai_lo_tu_hoat_dong_kinh_doanh"
+  ],
+  "interest_expense": [
+    "is_trong_do_chi_phi_lai_vay"
+  ],
+  "pbt": [
+    "is_lai_lo_rong_truoc_thue",
+    "is_tong_loi_nhuan_truoc_thue",
+    "is_tong_loi_nhuan_ke_toan_truoc_thue"
+  ],
+  "net_income": [
+    "is_lai_lo_thuan_sau_thue",
+    "is_loi_nhuan_sau_thue",
+    "is_loi_nhuan_ke_toan_sau_thue",
+    "is_loi_nhuan_sau_thue_thu_nhap_doanh_nghiep"
+  ],
+  "net_income_parent": [
+    "is_loi_nhuan_cua_co_dong_cua_cong_ty_me",
+    "is_co_dong_cua_cong_ty_me",
+    "is_loi_nhuan_sau_thue_phan_bo_cho_chu_so_huu",
+    "is_loi_nhuan_sau_thue_cua_chu_so_huu_tap_doan"
+  ],
+  "ebit": [
+    "is_ebit"
+  ],
+  "ebitda": [
+    "is_ebitda"
+  ],
+  "eps_reported": [
+    "is_lai_co_ban_tren_co_phieu"
+  ],
+  "net_interest_income": [
+    "is_thu_nhap_lai_thuan"
+  ],
+  "fee_income": [
+    "is_lai_thuan_tu_hoat_dong_dich_vu"
+  ],
+  "total_operating_income": [
+    "is_tong_thu_nhap_hoat_dong"
+  ],
+  "operating_expense": [
+    "is_chi_phi_hoat_dong"
+  ],
+  "provision": [
+    "is_chi_phi_du_phong_rui_ro_tin_dung"
+  ],
+  "total_assets": [
+    "bs_tong_tai_san",
+    "bs_tong_cong_tai_san"
+  ],
+  "total_liabilities": [
+    "bs_no_phai_tra",
+    "bs_tong_no_phai_tra"
+  ],
+  "current_liabilities": [
+    "bs_no_ngan_han"
+  ],
+  "current_assets": [
+    "bs_tai_san_ngan_han"
+  ],
+  "cash": [
+    "bs_tien_va_tuong_duong_tien"
+  ],
+  "short_investments": [
+    "bs_gia_tri_thuan_dau_tu_ngan_han"
+  ],
+  "receivables": [
+    "bs_cac_khoan_phai_thu"
+  ],
+  "inventory": [
+    "bs_hang_ton_kho_rong_[0-9a-f]{8}",
+    "bs_hang_ton_kho"
+  ],
+  "fixed_assets": [
+    "bs_tai_san_co_dinh"
+  ],
+  "short_debt": [
+    "bs_vay_ngan_han"
+  ],
+  "long_debt": [
+    "bs_vay_dai_han"
+  ],
+  "equity": [
+    "bs_von_chu_so_huu_[0-9a-f]{8}"
+  ],
+  "minority_interest": [
+    "bs_loi_ich_co_dong_khong_kiem_soat",
+    "bs_loi_ich_co_dong_thieu_so"
+  ],
+  "charter_capital": [
+    "bs_von_gop",
+    "bs_von_dieu_le",
+    "bs_von_dau_tu_cua_chu_so_huu",
+    "bs_von_co_phan"
+  ],
+  "loans": [
+    "bs_cho_vay_khach_hang"
+  ],
+  "deposits": [
+    "bs_tien_gui_cua_khach_hang"
+  ],
+  "cfo": [
+    "cf_luu_chuyen_tien_thuan_tu_cac_hoat_dong_san_xuat_kinh_doanh",
+    "cf_luu_chuyen_tien_thuan_tu_hoat_dong_kinh_doanh",
+    "cf_luu_chuyen_thuan_tu_hoat_dong_kinh_doanh_chung_khoan"
+  ],
+  "capex": [
+    "cf_tien_mua_tai_san_co_dinh_va_cac_tai_san_dai_han_khac",
+    "cf_tien_chi_de_mua_sam_xay_dung_tscd_va_cac_tai_san_dai_han_khac"
+  ],
+  "cfi": [
+    "cf_luu_chuyen_tien_thuan_tu_hoat_dong_dau_tu",
+    "cf_luu_chuyen_tu_hoat_dong_dau_tu"
+  ],
+  "cff": [
+    "cf_luu_chuyen_tien_thuan_tu_hoat_dong_tai_chinh",
+    "cf_luu_chuyen_thuan_tu_hoat_dong_tai_chinh"
+  ],
+  "depreciation": [
+    "cf_khau_hao_tscd",
+    "cf_khau_hao_tai_san_co_dinh"
+  ],
+  "dividends_paid": [
+    "cf_co_tuc_da_tra",
+    "cf_co_tuc_loi_nhuan_da_tra_cho_chu_so_huu?"
+  ]
+}

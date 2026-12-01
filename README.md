@@ -18,6 +18,10 @@ Từ tổng quan VN-Index đến số liệu của từng doanh nghiệp, Linves
 | Đọc diễn biến giá | Biểu đồ nến, khối lượng, đường EMA/SMA và các chỉ báo RSI, MACD, ATR, Bollinger. |
 | Theo dõi tin doanh nghiệp | Đọc, tìm kiếm và lọc tin theo nhóm sự kiện; mở bài gốc để kiểm tra thông tin. |
 | Tổng hợp nghiên cứu | Tạo báo cáo theo mã cổ phiếu, xem kịch bản định giá P/E, P/B do bạn nhập, lưu bản chụp và xuất Excel hoặc PDF. |
+| Khuyến nghị cơ bản | Xem sáu mức xếp hạng, điểm thành phần, phương pháp định giá, ba kịch bản, thử giả định và lịch sử theo mã. |
+| Nhận định tiếng Việt | AI OpenAI/Gemini tùy chọn diễn giải bằng chứng đã tính; khi không khả dụng, dùng nhận xét bằng quy tắc. |
+
+Thiết lập dữ liệu, migration, tác vụ cập nhật và AI: [Khuyến nghị cơ bản](docs/fundamental-recommendations.md). AI mặc định tắt; dữ liệu quý chưa có thì phân tích dùng BCTC năm FY và ghi rõ kỳ.
 
 ## Cách sử dụng
 

@@ -11,6 +11,23 @@ def main():
     imp.add_argument("--dry-run", action="store_true")
     commands.add_parser("init-db")
     commands.add_parser("sync-market")
+    recommendations = commands.add_parser('recommendations', help='Fundamental analysis and optional AI narrative')
+    rec_commands = recommendations.add_subparsers(dest='recommendations_command', required=True)
+    for command in ('sync', 'build', 'daily'):
+        sub = rec_commands.add_parser(command)
+        sub.add_argument('--ticker')
+        sub.add_argument('--limit', type=int)
+        sub.add_argument('--full', action='store_true')
+    ml = commands.add_parser("ml", help="Offline research model pipeline")
+    ml_commands = ml.add_subparsers(dest="ml_command", required=True)
+    ml_sync = ml_commands.add_parser("sync")
+    ml_sync.add_argument("--full", action="store_true")
+    ml_sync.add_argument("--limit", type=int)
+    ml_commands.add_parser("rules").add_argument("--ticker", help="Refresh one bank instead of all")
+    for name in ("train", "predict", "daily"):
+        ml_commands.add_parser(name)
+    for name in ("evaluate", "promote"):
+        ml_commands.add_parser(name).add_argument("version")
     news = commands.add_parser("sync-news")
     targets = news.add_mutually_exclusive_group(required=True)
     targets.add_argument("ticker", nargs="?")
@@ -29,7 +46,25 @@ def main():
     )
     news.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.command == "sync-market":
+    if args.command == 'recommendations':
+        from stock_platform.modules.fundamental.jobs import execute
+        try:
+            result = execute(args)
+            print(json.dumps(result, ensure_ascii=True))
+            raise SystemExit(0 if result.get('status') == 'ok' else 1)
+        except Exception as exc:
+            print(json.dumps({'status': 'failed', 'error_type': type(exc).__name__}), flush=True)
+            raise SystemExit(1) from None
+    elif args.command == "ml":
+        from stock_platform.modules.ml.jobs import execute
+
+        try:
+            raise SystemExit(execute(args))
+        except Exception as exc:
+            # Never expose credentials through database/network exception text.
+            print(json.dumps({"status": "failed", "error_type": type(exc).__name__}), flush=True)
+            raise SystemExit(1) from None
+    elif args.command == "sync-market":
         from stock_platform.modules.market import sync_market
 
         print(json.dumps(sync_market()))

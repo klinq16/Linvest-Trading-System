@@ -7,7 +7,6 @@ import type { StockOverview } from "@/lib/api/types";
 import { billion, date, number, percent } from "@/lib/format";
 import {
   Badge,
-  Empty,
   Panel,
   SectionTitle,
   State,
@@ -19,6 +18,9 @@ import News from "@/features/news/news-list";
 import SSIChart from "@/features/market/ssi-chart";
 import FinancialChart from "@/features/financials/chart";
 import TechnicalPanel from "@/features/technicals/panel";
+import RecommendationPanel from "@/features/recommendations/panel";
+import FundamentalRecommendations from "@/features/recommendations/fundamental";
+import AIConnection from "@/features/recommendations/ai-connection";
 
 const tabs = [
   { id: "overview", name: "Tổng quan" },
@@ -27,6 +29,7 @@ const tabs = [
   { id: "peers", name: "So sánh ngành" },
   { id: "news", name: "Tin tức 30 ngày" },
   { id: "technical", name: "Kỹ thuật" },
+  { id: "recommendation", name: "Khuyến nghị" },
   { id: "ai", name: "Nhận định AI" },
 ];
 
@@ -219,14 +222,12 @@ export default function StockDetail({ ticker }: { ticker: string }) {
             </>
           )}
           {tab === "ai" && (
-            <Panel>
-              <Empty title="Nhận định AI chưa được kích hoạt">
-                Bản nền tập trung dữ liệu tài chính. Luồng nhập key riêng và
-                nhận định AI sẽ được nối ở giai đoạn tiếp theo; chưa gửi hoặc
-                lưu API key tại đây.
-              </Empty>
-            </Panel>
+            <>
+              <AIConnection />
+              <FundamentalRecommendations key={ticker} ticker={ticker} narrativeOnly />
+            </>
           )}
+          {tab === "recommendation" && <RecommendationPanel key={ticker} ticker={ticker} />}
         </>
       )}
     </div>

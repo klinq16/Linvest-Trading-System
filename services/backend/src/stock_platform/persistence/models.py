@@ -3,6 +3,7 @@ from sqlalchemy import (
     Boolean,
     ForeignKey,
     Integer,
+    Float,
     String,
     Text,
     UniqueConstraint,
@@ -91,3 +92,77 @@ class NewsSyncRun(Base):
     updated: Mapped[int] = mapped_column(Integer, default=0)
     skipped: Mapped[int] = mapped_column(Integer, default=0)
     error_type: Mapped[str | None] = mapped_column(String(80), nullable=True)
+
+
+class DailyPrice(Base):
+    __tablename__ = "ml_daily_prices"
+    ticker: Mapped[str] = mapped_column(String(20), primary_key=True)
+    time: Mapped[str] = mapped_column(String(10), primary_key=True)
+    open: Mapped[float] = mapped_column(Float)
+    high: Mapped[float] = mapped_column(Float)
+    low: Mapped[float] = mapped_column(Float)
+    close: Mapped[float] = mapped_column(Float)
+    volume: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(Text)
+    basis: Mapped[str] = mapped_column(String(30), default="unverified")
+    fetched_at: Mapped[str] = mapped_column(String(40))
+
+
+class FinancialQuarter(Base):
+    __tablename__ = "financial_quarters"
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"), primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(20), primary_key=True)
+    year: Mapped[int] = mapped_column(Integer, primary_key=True)
+    quarter: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fetched_at: Mapped[str] = mapped_column(String(40))
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class ResearchAnalysis(Base):
+    __tablename__ = "research_analyses"
+    __table_args__ = (UniqueConstraint("dataset_id", "ticker", "input_hash"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"), index=True)
+    ticker: Mapped[str] = mapped_column(String(20), index=True)
+    created_at: Mapped[str] = mapped_column(String(40), index=True)
+    version: Mapped[str] = mapped_column(String(80))
+    input_hash: Mapped[str] = mapped_column(String(64))
+    inputs: Mapped[dict] = mapped_column(JSON)
+    payload: Mapped[dict] = mapped_column(JSON)
+    narrative: Mapped[dict] = mapped_column(JSON)
+
+
+class PriceRevision(Base):
+    __tablename__ = "ml_price_revisions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(20), index=True)
+    time: Mapped[str] = mapped_column(String(10))
+    changed_at: Mapped[str] = mapped_column(String(40))
+    previous: Mapped[dict] = mapped_column(JSON)
+
+
+class MLRun(Base):
+    __tablename__ = "ml_runs"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    command: Mapped[str] = mapped_column(String(20), index=True)
+    started_at: Mapped[str] = mapped_column(String(40))
+    finished_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    status: Mapped[str] = mapped_column(String(20))
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class MLModel(Base):
+    __tablename__ = "ml_models"
+    version: Mapped[str] = mapped_column(String(40), primary_key=True)
+    created_at: Mapped[str] = mapped_column(String(40))
+    active: Mapped[bool] = mapped_column(Boolean, default=False)
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class MLPrediction(Base):
+    __tablename__ = "ml_predictions"
+    ticker: Mapped[str] = mapped_column(String(20), primary_key=True)
+    session: Mapped[str] = mapped_column(String(10), primary_key=True)
+    version: Mapped[str] = mapped_column(ForeignKey("ml_models.version"), primary_key=True)
+    created_at: Mapped[str] = mapped_column(String(40))
+    payload: Mapped[dict] = mapped_column(JSON)

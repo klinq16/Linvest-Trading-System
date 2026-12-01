@@ -5,21 +5,12 @@ from dotenv import set_key
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
+from stock_platform.api.local_config import LOCAL_ORIGINS, local_setup
 from stock_platform.core.settings import BACKEND_ROOT, settings
 from stock_platform.integrations.ssi import INDICES, SSIClient, SSIError, ssi
 
 router = APIRouter(prefix="/api/v1", tags=["SSI Market Data"])
 config_lock = threading.Lock()
-LOCAL_ORIGINS = {"http://127.0.0.1:3000", "http://localhost:3000"}
-
-
-def local_setup(request: Request):
-    return (
-        settings.app_env == "development"
-        and request.client is not None
-        and request.client.host in ("127.0.0.1", "::1")
-        and request.url.hostname in ("127.0.0.1", "localhost", "::1")
-    )
 
 
 class Credentials(BaseModel):

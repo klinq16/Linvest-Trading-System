@@ -1,0 +1,573 @@
+"""Research lifecycle, formula goldens, provenance and AI isolation."""
+
+import copy
+import gzip
+import hashlib
+import json
+import sys
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from sqlalchemy import create_engine, func, select
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from stock_platform.api.main import app
+from stock_platform.core.settings import settings
+from stock_platform.modules.fundamental import annual_cache, jobs, narrative, service
+from stock_platform.modules.fundamental.analysis.composite import base_rating, combine
+from stock_platform.modules.fundamental.analysis.ratios import compute_ratios
+from stock_platform.modules.fundamental.analysis.ttm import (
+    compute_ttm,
+    deaccumulate_ytd,
+)
+from stock_platform.modules.fundamental.analysis.valuation import value_company
+from stock_platform.modules.fundamental.data.fundamentals import StandardFinancials
+from stock_platform.modules.ml.store import VN, now
+from stock_platform.persistence.database import Base, get_session
+from stock_platform.persistence.models import (
+    Annual,
+    Catalog,
+    DailyPrice,
+    Dataset,
+    MarketSnapshot,
+    ResearchAnalysis,
+    Symbol,
+)
+
+
+@pytest.fixture
+def store(monkeypatch):
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(engine, expire_on_commit=False)
+    monkeypatch.setattr(jobs, "Session", factory)
+    monkeypatch.setattr(settings, "llm_enabled", False)
+
+    def sessions():
+        with factory() as db:
+            yield db
+
+    app.dependency_overrides[get_session] = sessions
+    yield factory
+    app.dependency_overrides.clear()
+    engine.dispose()
+
+
+@pytest.fixture
+def panel(store):
+    catalog = {
+        "assets": ("Tổng tài sản", "balance_sheet"),
+        "liabilities": ("Tổng nợ phải trả", "balance_sheet"),
+        "equity": ("Vốn chủ sở hữu", "balance_sheet"),
+        "minority": ("Lợi ích cổ đông không kiểm soát", "balance_sheet"),
+        "ni": ("Lợi nhuận của Cổ đông của Công ty mẹ", "income_statement"),
+        "totalni": ("Lợi nhuận sau thuế thu nhập doanh nghiệp", "income_statement"),
+        "rev": ("Doanh thu thuần", "income_statement"),
+        "pbt": ("Lợi nhuận trước thuế", "income_statement"),
+        "cfo": ("Lưu chuyển tiền thuần từ hoạt động kinh doanh", "cash_flow"),
+        "capex": ("Tiền chi mua sắm, xây dựng tài sản cố định", "cash_flow"),
+        "depreciation": ("Khấu hao TSCĐ", "cash_flow"),
+        "interest": ("Chi phí lãi vay", "income_statement"),
+    }
+    end = pd.Timestamp.now(tz=VN).tz_localize(None).normalize()
+    dates = pd.bdate_range(end=end, periods=380)
+    with store() as db:
+        db.add(Dataset(id="test", created_at=now(), active=True, manifest={}))
+        db.flush()
+        db.add(
+            Catalog(
+                dataset_id="test",
+                data={
+                    "items": {
+                        k: {"name": n, "statement": s} for k, (n, s) in catalog.items()
+                    }
+                },
+            )
+        )
+        tickers = ["FPT", "VCB", "VIC", *["P" + str(i) for i in range(8)]]
+        for i, ticker in enumerate(tickers):
+            sector = "Ngân hàng" if ticker == "VCB" else "Công nghệ"
+            db.add(
+                Symbol(
+                    dataset_id="test",
+                    ticker=ticker,
+                    name=ticker,
+                    exchange="HOSE",
+                    sector=sector,
+                    industry=sector,
+                    icb4=sector,
+                    website="",
+                )
+            )
+            for year in range(2021, 2026):
+                db.add(
+                    Annual(
+                        dataset_id="test",
+                        ticker=ticker,
+                        year=year,
+                        values={
+                            "assets": 150e9,
+                            "liabilities": 50e9,
+                            "equity": 100e9,
+                            "minority": 0,
+                            "ni": (10 + i + year - 2021) * 1e9,
+                            "totalni": (10 + i + year - 2021) * 1e9,
+                            "rev": 100e9,
+                            "pbt": 18e9,
+                            "cfo": 18e9,
+                            "capex": -4e9,
+                            "depreciation": 3e9,
+                            "interest": 1e9,
+                        },
+                        ratios={"roe": 0.15},
+                    )
+                )
+            for j, day in enumerate(dates):
+                close = 20000 + i * 1000 + j * 10 + np.sin(j / 8) * 300
+                db.add(
+                    DailyPrice(
+                        ticker=ticker,
+                        time=str(day.date()),
+                        open=close,
+                        high=close + 300,
+                        low=close - 300,
+                        close=close,
+                        volume=1e6,
+                        source="fixture",
+                        basis="unverified",
+                        fetched_at=now(),
+                    )
+                )
+        for j, day in enumerate(dates):
+            db.add(
+                DailyPrice(
+                    ticker="VNINDEX",
+                    time=str(day.date()),
+                    open=1000 + j,
+                    high=1001 + j,
+                    low=999 + j,
+                    close=1000 + j,
+                    volume=1e8,
+                    source="fixture",
+                    basis="unverified",
+                    fetched_at=now(),
+                )
+            )
+        db.add(
+            MarketSnapshot(
+                key="heatmap",
+                fetched_at=now(),
+                payload={
+                    "dataset_id": "test",
+                    "rows": [
+                        {"ticker": t, "listed_shares": 1e7, "as_of": str(end.date())}
+                        for t in tickers
+                    ],
+                },
+            )
+        )
+        db.commit()
+    return store
+
+
+@pytest.mark.parametrize(
+    "upside,rating",
+    [
+        (0.2, "MUA"),
+        (0.19999, "KHẢ QUAN"),
+        (0.1, "KHẢ QUAN"),
+        (0.09999, "NẮM GIỮ"),
+        (-0.05, "NẮM GIỮ"),
+        (-0.05001, "KÉM KHẢ QUAN"),
+        (-0.15, "KÉM KHẢ QUAN"),
+        (-0.15001, "BÁN"),
+    ],
+)
+def test_rating_boundaries(upside, rating):
+    assert base_rating(upside) == rating
+
+
+def test_upgrade_downgrade_and_watch_precedence():
+    assert (
+        combine({"quality": 70, "growth": 70, "sector": 70}, 0.15, "CAO").rating
+        == "MUA"
+    )
+    assert (
+        combine({"quality": 39, "growth": 39, "sector": 39}, 0.15, "CAO").rating
+        == "NẮM GIỮ"
+    )
+    assert (
+        combine({"quality": 99, "growth": 99, "sector": 99}, 0.5, "THẤP").rating
+        == "THEO DÕI"
+    )
+
+
+def test_upstream_gordon_golden_and_method_exclusion():
+    frame = pd.DataFrame(
+        {
+            "net_income_parent": [20e9] * 5,
+            "equity": [100e9] * 5,
+            "total_assets": [1000e9] * 5,
+            "net_interest_income": [30e9] * 5,
+        },
+        index=range(2021, 2026),
+    )
+    fin = StandardFinancials("TST", frame, "fixture")
+    val = value_company(
+        fin, "BANK", 10000, 1e7, compute_ratios(fin, "BANK"), {}, beta=1, rf=0.03
+    )
+    assert {m.key for m in val.methods} == {"justified_pb"}
+    assert val.methods[0].inputs["P/B hợp lý"] == pytest.approx(0.14 / 0.06)
+    for kind in ("SECURITIES", "INSURANCE", "REAL_ESTATE"):
+        result = value_company(
+            fin,
+            kind,
+            10000,
+            1e7,
+            compute_ratios(fin, kind),
+            {"pe": (8, 10, 12), "pb": (1, 1.5, 2)},
+            beta=1,
+        )
+        assert not {"justified_pb", "dcf_fcff", "ev_ebitda"} & {
+            m.key for m in result.methods
+        }
+
+
+def test_mapping_never_uses_balance_parent_equity_as_income():
+    rows = [
+        SimpleNamespace(year=2025, values={"bs_parent": 100, "ni": 20, "conflict": 30})
+    ]
+    catalog = {
+        "bs_parent": {"name": "Vốn công ty mẹ", "statement": "balance_sheet"},
+        "ni": {"name": "Lợi nhuận công ty mẹ", "statement": "income_statement"},
+        "conflict": {"name": "Lợi nhuận công ty mẹ", "statement": "income_statement"},
+    }
+    fin = service.standardize("TST", rows, catalog)
+    assert fin.get("net_income_parent") is None
+    assert any("xung đột" in n for n in fin.notes)
+
+
+def test_latest_year_missing_does_not_use_older_values():
+    fin = StandardFinancials(
+        "TST", pd.DataFrame({"equity": [100, np.nan]}, index=[2024, 2025]), "fixture"
+    )
+    assert fin.get("equity") is None
+
+
+def test_ttm_rejects_gaps_conflicts_and_ytd_is_not_summed():
+    q = pd.DataFrame(
+        {
+            "year": [2025] * 4,
+            "quarter": [1, 2, 3, 4],
+            "net_income_parent": [1, 2, 3, 4],
+            "cfo": [10, 30, 60, 100],
+        }
+    )
+    assert compute_ttm(q).get("net_income_parent") == 10
+    assert not compute_ttm(q.iloc[[0, 2, 3]]).ok
+    assert not compute_ttm(pd.concat([q, q.iloc[[0]].assign(net_income_parent=99)])).ok
+    assert compute_ttm(deaccumulate_ytd(q)).get("cfo") == 100
+
+
+def test_pipeline_is_idempotent_history_is_immutable_and_peers_exclude_self(
+    panel, monkeypatch
+):
+    calls = []
+    monkeypatch.setattr(
+        jobs,
+        "narrate",
+        lambda p: calls.append(p["ticker"]) or narrative.fallback(p, "disabled"),
+    )
+    first = jobs.build("FPT")
+    assert first["status"] == "ok", first
+    assert calls == ["FPT"]
+    assert jobs.build("FPT")["results"][0]["created"] is False
+    assert calls == ["FPT"]
+    with panel() as db:
+        row = db.scalar(select(ResearchAnalysis))
+        original = copy.deepcopy(row.payload)
+        assert "FPT" not in row.payload["peer_comparison"]["peer_symbols"]
+        bar = db.scalar(
+            select(DailyPrice)
+            .where(DailyPrice.ticker == "FPT")
+            .order_by(DailyPrice.time.desc())
+        )
+        bar.close += 100
+        bar.high += 100
+        db.commit()
+    assert jobs.build("FPT")["results"][0]["created"]
+    with panel() as db:
+        assert db.scalar(select(func.count()).select_from(ResearchAnalysis)) == 2
+        assert db.get(ResearchAnalysis, first["results"][0]["id"]).payload == original
+
+
+def test_api_read_only_history_scoped_and_stale(panel, monkeypatch):
+    built = jobs.build("FPT")
+    identifier = built["results"][0]["id"]
+    monkeypatch.setattr(
+        narrative, "generate", lambda *a: pytest.fail("GET must not call AI")
+    )
+    monkeypatch.setattr(
+        jobs, "collect_prices", lambda *a: pytest.fail("GET must not collect")
+    )
+    client = TestClient(app)
+    latest = client.get("/api/v1/stocks/FPT/fundamental-recommendation").json()
+    assert latest["id"] == identifier and "inputs" not in latest
+    assert (
+        client.get("/api/v1/stocks/FPT/fundamental-recommendation/history").json()[
+            "items"
+        ][0]["id"]
+        == identifier
+    )
+    assert (
+        client.get(
+            f"/api/v1/stocks/VCB/fundamental-recommendation/history/{identifier}"
+        ).status_code
+        == 404
+    )
+    assert (
+        client.get("/api/v1/stocks/UNKNOWN/fundamental-recommendation").status_code
+        == 404
+    )
+    assert (
+        client.get("/api/v1/stocks/VCB/fundamental-recommendation").json()["status"]
+        == "pending"
+    )
+    with panel() as db:
+        db.add(
+            MarketSnapshot(
+                key="research-sync:FPT", fetched_at=now(), payload={"status": "failed"}
+            )
+        )
+        db.commit()
+    assert (
+        client.get("/api/v1/stocks/FPT/fundamental-recommendation").json()["status"]
+        == "stale"
+    )
+    assert jobs.build("FPT")["errors"][0]["error_type"] == "sync_failed"
+
+
+def test_ai_changes_only_narrative_and_rejects_invented_data(panel, monkeypatch):
+    built = jobs.build("FPT")
+    with panel() as db:
+        payload = db.get(ResearchAnalysis, built["results"][0]["id"]).payload
+    original = copy.deepcopy(payload)
+    monkeypatch.setattr(settings, "llm_enabled", True)
+    monkeypatch.setattr(settings, "openai_model", "configured-model")
+    monkeypatch.setattr(settings, "openai_api_key", SecretStr("test-secret"))
+    monkeypatch.setattr(narrative, "generate", lambda *a: a[-1])
+    assert narrative.narrate(payload)["source"] == "ai"
+    assert payload == original
+    monkeypatch.setattr(
+        narrative, "generate", lambda *a: a[-1] + " Giá mục tiêu 999999 VND."
+    )
+    assert narrative.narrate(payload)["status"] == "invalid_output"
+
+    def fail(*args):
+        raise TimeoutError("test-secret must never be logged")
+
+    monkeypatch.setattr(narrative, "generate", fail)
+    assert narrative.narrate(payload)["status"] == "provider_error"
+    assert payload == original
+
+
+@pytest.mark.parametrize(
+    "source,output",
+    [
+        ("Giảm −5%.", "Giảm 5%."),
+        ("Xếp hạng MUA.", "Xếp hạng BÁN."),
+        ("Giá 10 VND.", "Giá 10 USD."),
+        ("ROE 20%.", "ROE 20%. EPS 100."),
+    ],
+)
+def test_narrative_rejects_changed_numbers_units_ratings(source, output):
+    assert not narrative.valid_output(output, source)
+
+
+@pytest.mark.parametrize(
+    "provider,module_name", [("openai", "openai"), ("gemini", "google.genai")]
+)
+def test_provider_adapters_no_real_api_calls(provider, module_name, monkeypatch):
+    captured = {}
+
+    class Client:
+        def __init__(self, **kwargs):
+            captured["init"] = kwargs
+            self.responses = self
+            self.models = self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def create(self, **kwargs):
+            captured["call"] = kwargs
+            return SimpleNamespace(output_text="Nhận định.", status="completed")
+
+        def generate_content(self, **kwargs):
+            captured["call"] = kwargs
+            return SimpleNamespace(
+                text="Nhận định.", candidates=[SimpleNamespace(finish_reason="STOP")]
+            )
+
+    if provider == "openai":
+        monkeypatch.setitem(sys.modules, module_name, SimpleNamespace(OpenAI=Client))
+    else:
+        genai = pytest.importorskip("google.genai")
+        monkeypatch.setattr(genai, "Client", Client)
+    assert (
+        narrative.generate(provider, "configured-model", "secret", "Nhận định.")
+        == "Nhận định."
+    )
+    assert captured["call"]["model"] == "configured-model"
+    if provider == "openai":
+        assert captured["init"]["max_retries"] == 0
+
+
+def test_new_migration_roundtrip(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    monkeypatch.setattr(settings, "direct_database_url", SecretStr(""))
+    monkeypatch.setattr(
+        settings,
+        "database_url",
+        SecretStr("sqlite:///" + (tmp_path / "migration.sqlite").as_posix()),
+    )
+    config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
+    command.upgrade(config, "head")
+    command.downgrade(config, "0004")
+    command.upgrade(config, "head")
+
+
+def test_quarterly_import_scope_ytd_and_publication(panel, tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "quarterly_import_dir", str(tmp_path))
+    frame = pd.DataFrame(
+        {
+            "year": [2025] * 4,
+            "quarter": [1, 2, 3, 4],
+            "published_at": ["2026-01-30"] * 4,
+            "basis": ["cashflow-ytd"] * 4,
+            "consolidated": [True] * 4,
+            "source": ["VCI raw"] * 4,
+            "total_assets": [150e9] * 4,
+            "total_liabilities": [50e9] * 4,
+            "equity": [100e9] * 4,
+            "net_income_parent": [1e9, 2e9, 3e9, 4e9],
+            "revenue": [10e9] * 4,
+            "cfo": [10e9, 30e9, 60e9, 100e9],
+        }
+    )
+    frame.to_parquet(tmp_path / "FPT.parquet")
+    with panel() as db:
+        symbol = db.scalar(select(Symbol).where(Symbol.ticker == "FPT"))
+        ds = db.get(Dataset, "test")
+        assert jobs.collect_quarters(db, ds, symbol) == 4
+        db.commit()
+        context = service.load_context(db)
+        own = context["universe"].loc[context["universe"].symbol == "FPT"].iloc[0]
+        assert own.ni_ttm == 10e9 and own.ni_period == "TTM Q4/2025"
+    frame["consolidated"] = False
+    frame.to_parquet(tmp_path / "FPT.parquet")
+    with panel() as db, pytest.raises(ValueError, match="consolidated"):
+        jobs.collect_quarters(
+            db,
+            db.get(Dataset, "test"),
+            db.scalar(select(Symbol).where(Symbol.ticker == "FPT")),
+        )
+
+
+def test_mapping_can_follow_indicator_rename_without_using_older_year():
+    rows = [
+        SimpleNamespace(year=2024, values={"old": 100}),
+        SimpleNamespace(year=2025, values={"new": 120}),
+    ]
+    catalog = {
+        "old": {"name": "Doanh số thuần", "statement": "income_statement"},
+        "new": {"name": "Doanh thu thuần", "statement": "income_statement"},
+    }
+    fin = service.standardize("TST", rows, catalog)
+    assert fin.get("revenue", 2024) == 100
+    assert fin.get("revenue", 2025) == 120
+
+
+def test_macro_retains_fred_source_and_observation_date():
+    result = service.macro_for(
+        {
+            "fred": {"ust_10y": {"2026-01-01": 4.0, "2026-10-01": 4.2}},
+            "fred_sources": {"ust_10y": "FRED API"},
+        },
+        "BANK",
+        "Ngân hàng",
+    )
+    assert result.international_rows[0]["source"] == "FRED API"
+    assert result.international_rows[0]["date"] == "2026-10-01"
+
+
+def test_unapplied_research_schema_returns_readable_error_with_cors(panel):
+    with panel() as db:
+        ResearchAnalysis.__table__.drop(db.get_bind())
+    client = TestClient(app)
+    origin = settings.allowed_origins.split(",")[0].strip()
+    for suffix in ("", "/history", "/history/missing"):
+        response = client.get(
+            "/api/v1/stocks/FPT/fundamental-recommendation" + suffix,
+            headers={"Origin": origin},
+        )
+        assert response.status_code == 503
+        assert "migration" in response.json()["detail"]
+        assert response.headers.get("access-control-allow-origin") == origin
+
+
+def test_local_annual_cache_requires_exact_dataset_and_file_hash(tmp_path, monkeypatch):
+    monkeypatch.setattr(annual_cache, "BUNDLE_ROOT", tmp_path)
+    path = tmp_path / "annuals.jsonl.gz"
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        f.write(
+            json.dumps(
+                {
+                    "ticker": "FPT",
+                    "year": 2025,
+                    "values": {"profit": 100},
+                    "ratios": {"roe": 0.2},
+                }
+            )
+            + "\n"
+        )
+    hashes = {"annuals.jsonl.gz": hashlib.sha256(path.read_bytes()).hexdigest()}
+    dataset = SimpleNamespace(
+        id=hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest(),
+        manifest={"sha256": hashes},
+    )
+    rows = list(annual_cache.imported_annuals(dataset))
+    assert rows[0].ticker == "FPT" and rows[0].values["profit"] == 100
+    assert (
+        annual_cache.imported_annuals(
+            SimpleNamespace(id="different", manifest=dataset.manifest)
+        )
+        is None
+    )
+    path.write_bytes(b"changed")
+    assert annual_cache.imported_annuals(dataset) is None
+
+
+def test_ai_disabled_or_unconfigured_never_calls_provider(panel, monkeypatch):
+    row = jobs.build("FPT")["results"][0]
+    with panel() as db:
+        payload = db.get(ResearchAnalysis, row["id"]).payload
+    monkeypatch.setattr(narrative, "generate", lambda *a: pytest.fail("must not call"))
+    assert narrative.narrate(payload)["status"] == "disabled"
+    monkeypatch.setattr(settings, "llm_enabled", True)
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
+    monkeypatch.setattr(settings, "gemini_model", "")
+    assert narrative.narrate(payload)["status"] == "unconfigured"
