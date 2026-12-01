@@ -3,6 +3,7 @@ from sqlalchemy import (
     Boolean,
     ForeignKey,
     Integer,
+    LargeBinary,
     Float,
     String,
     Text,
@@ -130,6 +131,14 @@ class ResearchAnalysis(Base):
     inputs: Mapped[dict] = mapped_column(JSON)
     payload: Mapped[dict] = mapped_column(JSON)
     narrative: Mapped[dict] = mapped_column(JSON)
+
+
+class ReportSnapshot(Base):
+    __tablename__ = "report_snapshots"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    expires_at: Mapped[str] = mapped_column(String(40), index=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    pdf: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
 
 
 class PriceRevision(Base):

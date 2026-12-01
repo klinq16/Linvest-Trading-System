@@ -1,5 +1,5 @@
 import json
-from uuid import uuid4
+from typing import Annotated
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -12,19 +12,21 @@ from stock_platform.integrations.ssi import SSIError, ssi
 from stock_platform.modules.financials.service import active_dataset, get_symbol
 from stock_platform.modules.reports.builder import ReportOptions, build_report
 from stock_platform.modules.reports.snapshot import (
+    read_pdf,
     read_report,
-    report_path,
+    save_pdf,
     save_report,
 )
 from stock_platform.modules.technicals.indicators import analyze_bars
 from stock_platform.persistence.database import get_session
 
 router = APIRouter(prefix="/api/v1")
+Db = Annotated[Session, Depends(get_session)]
 
 
-def stored_report(identifier):
+def stored_report(identifier, db):
     try:
-        return read_report(identifier)
+        return read_report(identifier, db)
     except TimeoutError:
         raise HTTPException(
             410, "Báo cáo hết hạn sau 24 giờ. Hãy tạo bản mới."
@@ -34,31 +36,28 @@ def stored_report(identifier):
 
 
 @router.post("/stocks/{ticker}/report")
-def create_report(
-    ticker: str, options: ReportOptions, db: Session = Depends(get_session)
-):
+def create_report(ticker: str, options: ReportOptions, db: Db):
     ds = active_dataset(db)
     if not ds:
         raise HTTPException(503, "Chưa nhập dữ liệu.")
     symbol = get_symbol(db, ticker, ds)
     if not symbol:
         raise HTTPException(404, "Không tìm thấy mã cổ phiếu.")
-    return save_report(build_report(db, symbol, ds, options))
+    return save_report(build_report(db, symbol, ds, options), db)
 
 
 @router.get("/reports/{identifier}")
-def report(identifier: str):
-    return stored_report(identifier)
+def report(identifier: str, db: Db):
+    return stored_report(identifier, db)
 
 
 @router.get("/reports/{identifier}/pdf")
-def report_pdf(identifier: str):
-    data = stored_report(identifier)
-    # A fresh cache namespace avoids returning PDFs with the previous branding.
-    path = report_path(identifier, ".linvest.pdf")
-    if path.is_file():
-        pdf = path.read_bytes()
-    else:
+def report_pdf(identifier: str, db: Db):
+    data = stored_report(identifier, db)
+    pdf = read_pdf(identifier, db)
+    # Release the connection while Chromium fetches the snapshot in another request.
+    db.rollback()
+    if pdf is None:
         url = f"{settings.report_web_origin.rstrip('/')}/report/{data['profile']['ticker']}?snapshot={identifier}&render=1"
         request = Request(
             settings.pdf_renderer_url.rstrip("/") + "/render",
@@ -72,17 +71,15 @@ def report_pdf(identifier: str):
         )
         try:
             with urlopen(request, timeout=90) as response:
-                pdf = response.read(25 * 1024 * 1024)
-            if not pdf.startswith(b"%PDF-"):
+                pdf = response.read(4 * 1024 * 1024 + 1)
+            if not pdf.startswith(b"%PDF-") or len(pdf) > 4 * 1024 * 1024:
                 raise ValueError("Invalid PDF")
         except (HTTPError, URLError, TimeoutError, ValueError):
             raise HTTPException(
                 503,
                 "Chưa xuất được PDF. Kiểm tra dịch vụ PDF hoặc dùng In / Lưu PDF trên trình duyệt.",
             ) from None
-        temporary = path.with_suffix(f".{uuid4().hex}.tmp")
-        temporary.write_bytes(pdf)
-        temporary.replace(path)
+        save_pdf(identifier, pdf, db)
     return Response(
         pdf,
         media_type="application/pdf",

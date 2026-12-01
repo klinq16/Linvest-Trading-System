@@ -23,10 +23,18 @@ Git and deployment uploads. No secrets are needed in the web bundle.
 is disabled; pages read existing narratives with the rule-based fallback. No
 scheduled collectors or analysis jobs run on Vercel in this demo.
 
-PDF rendering and file-backed saved report snapshots are not supported in this
-deployment: the renderer is not deployed and Vercel has no persistent local
-filesystem. Financial tables, recommendations, history and Excel export are
-separate from the PDF renderer.
+PDF export is available. The web runs serverless Chromium at the private-token
+endpoint `/api/pdf-renderer/render`. Both snapshots and the PDF cache are stored
+in Neon (`report_snapshots`, migration 0006), so downloads survive separate
+instances and redeployments. Snapshots expire after 24 hours; expired records
+are removed in bounded batches when a new report is created. Maximum PDF size
+is 4 MiB. The first render can take tens of seconds; repeated downloads use the
+cached PDF.
+
+The API's `PDF_RENDERER_URL` is the web origin plus `/api/pdf-renderer`. The API
+and web share a server-only, sensitive `PDF_RENDERER_TOKEN`; both set
+`REPORT_WEB_ORIGIN` to the public web origin. The renderer accepts only an exact
+snapshot URL on that origin and blocks other browser network destinations.
 
 ## Updating the deployment
 
@@ -44,6 +52,12 @@ Public `/health`, `/ready`, VCB overview, recommendation and history return 200.
 The API allows the demo web origin through CORS. Playwright verified the VCB
 recommendation, financial table and mobile layout. AI status is visible but the
 secret-editing form is hidden on the deployed site.
+
+PDF verification: created a VCB report through the public API and downloaded it
+through the real web button. Chromium produced an 8-page, 419,569-byte PDF in
+about 17 seconds on the first request. Inspected the first page for Vietnamese
+fonts, chart, branding and footer; subsequent downloads use the saved PDF.
+Backend: 99 tests pass. Renderer URL/authorization policy: 2 tests pass.
 
 Vercel agent setup: CLI 68.0.0 authenticated as `klinq16`; official Vercel plugin
 installed in user scope. Shared MCP endpoint `https://mcp.vercel.com` is configured
