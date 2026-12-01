@@ -6,7 +6,9 @@ Linvest là nền tảng nghiên cứu cổ phiếu Việt Nam, giúp bạn theo
 
 Từ tổng quan VN-Index đến số liệu của từng doanh nghiệp, Linvest hiển thị nguồn và kỳ dữ liệu để bạn có thể đối chiếu trước khi đưa ra quyết định.
 
-> Phiên bản hiện tại chạy trên máy cá nhân hoặc hạ tầng bạn tự triển khai. Chưa có website công khai để sử dụng trực tiếp. Repository cung cấp mã nguồn; dữ liệu tài chính và thông tin truy cập nguồn dữ liệu cần được chuẩn bị riêng.
+> **Bản demo:** https://linvest-demo-web.vercel.app/ — dữ liệu demo có thể cũ hơn bản chạy trên máy. Muốn chạy đầy đủ, tự triển khai theo hướng dẫn bên dưới; dữ liệu tài chính và thông tin truy cập nguồn dữ liệu cần được chuẩn bị riêng.
+>
+> Công cụ phân tích học thuật, không phải khuyến nghị đầu tư.
 
 ## Bạn có thể làm gì với Linvest?
 
