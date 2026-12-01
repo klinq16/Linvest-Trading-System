@@ -107,15 +107,18 @@ export default function AIConnection() {
                   : "neutral"
               }
             >
-              {resource.data.enabled && resource.data.configured
-                ? "AI đã bật"
-                : "AI đang tắt"}
+              {!resource.data.enabled
+                ? "AI đang tắt"
+                : resource.data.configured
+                  ? "AI đã bật"
+                  : "AI chưa sẵn sàng"}
             </Badge>
             <span>
               {NAMES[resource.data.provider] || "Chưa chọn nhà cung cấp"} ·{" "}
-              {resource.data.configured
-                ? "Đã có key và model"
-                : "Chưa đủ key/model"}
+              {resource.data.providers[resource.data.provider]?.model || "Chưa có model"} ·{" "}
+              {resource.data.providers[resource.data.provider]?.has_key
+                ? "Đã có API key"
+                : "Chưa có API key"}
             </span>
           </div>
           {resource.data.local_setup_enabled ? (
@@ -234,7 +237,9 @@ export default function AIConnection() {
           ) : (
             <p className="research-explanation">
               Trang này chỉ hiển thị trạng thái. Chủ ứng dụng cấu hình key/model
-              trong biến môi trường của backend.
+              trong biến môi trường của backend rồi triển khai lại. File .env
+              trên máy không tự đồng bộ lên bản web. Khi chưa có API key, hệ thống
+              dùng nhận xét bằng quy tắc.
             </p>
           )}
         </>
