@@ -28,3 +28,26 @@ def test_with_peers_adds_largest_same_type_peers_only():
     # Members first; peers ordered by market cap; no cap -> skipped; other type excluded.
     assert out == ["VCB", "AAA"]
     assert with_peers(symbols, ["VCB"], caps, per_group=5) == ["VCB", "AAA", "BBB"]
+
+
+def test_universe_summary_reads_stored_results_only():
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+    from sqlalchemy.pool import StaticPool
+
+    from stock_platform.modules.universe_summary import universe_summary
+    from stock_platform.persistence.database import Base
+    from stock_platform.persistence.models import Dataset, Symbol
+
+    engine = create_engine("sqlite://", poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        db.add(Dataset(id="d", active=True, created_at="t", manifest={}))
+        db.add(Symbol(dataset_id="d", ticker="VCB", name="Vietcombank", exchange="HOSE",
+                      sector="Tài chính", industry="Ngân hàng", icb4="Ngân hàng", website=""))
+        db.commit()
+        d = universe_summary(db, "vn30")
+    assert d["key"] == "VN30" and len(d["rows"]) == 30 and d["analysed"] == 0
+    vcb = next(r for r in d["rows"] if r["ticker"] == "VCB")
+    assert vcb["name"] == "Vietcombank" and vcb["status"] == "pending"
+    assert vcb["volatility"] is None  # no stored prices -> no risk numbers invented

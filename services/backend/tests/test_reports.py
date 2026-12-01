@@ -34,7 +34,21 @@ def test_technical_endpoint_includes_original_ohlc_and_source(monkeypatch):
     monkeypatch.setattr(reports.ssi, "prices", lambda ticker, days: {
         "bars": bars, "source": "SSI", "basis": "unverified", "stale": True,
     })
-    result = TestClient(app).get("/api/v1/stocks/VCB/technical")
+    # Empty in-memory DB: no stored bars, so the endpoint falls back to SSI.
+    engine = create_engine(
+        "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
+    )
+    Base.metadata.create_all(engine)
+
+    def session():
+        with Session(engine) as db:
+            yield db
+
+    app.dependency_overrides[get_session] = session
+    try:
+        result = TestClient(app).get("/api/v1/stocks/VCB/technical")
+    finally:
+        app.dependency_overrides.pop(get_session, None)
     assert result.status_code == 200
     data = result.json()
     assert data["bars"] == bars
@@ -283,6 +297,8 @@ def test_low_confidence_or_history_defaults_are_flagged():
     low = {"confidence": "THẤP", "confidence_reason": "upside ngoài dải"}
     warnings = default_warnings(["pe_base"], history, low)
     assert len(warnings) == 2 and "THẤP" in warnings[0] and "upside ngoài dải" in warnings[0]
+    # SSI history is adjusted, so the caveat must not claim share-count inflation.
+    assert "lịch sử 5 năm" in warnings[1] and "phóng đại" not in warnings[1]
     assert default_warnings(["pe_base"], sector, {"confidence": "CAO"}) == []
     # User-entered multiples are not attributed to the saved valuation.
     assert default_warnings([], history, low) == []

@@ -24,6 +24,7 @@ import AIConnection from "@/features/recommendations/ai-connection";
 import RiskCard, { PerformanceChips } from "@/features/risk/risk-card";
 import EventTimeline from "@/features/news/event-timeline";
 import ValuationSnapshot from "@/features/recommendations/valuation-snapshot";
+import QuickRead from "./quick-read";
 
 const tabs = [
   { id: "overview", name: "Tổng quan" },
@@ -31,7 +32,7 @@ const tabs = [
   { id: "ratios", name: "Chỉ số tài chính" },
   { id: "peers", name: "So sánh ngành" },
   { id: "news", name: "Tin tức 30 ngày" },
-  { id: "technical", name: "Kỹ thuật" },
+  { id: "technical", name: "Biểu đồ & chỉ báo" },
   { id: "recommendation", name: "Đánh giá" },
   { id: "ai", name: "Nhận định AI" },
 ];
@@ -103,6 +104,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
               </Link>
             </div>
           </div>
+          <QuickRead ticker={ticker} overview={d} />
           <PerformanceChips ticker={ticker} />
           <div className="notice">
             <ShieldCheck size={18} />

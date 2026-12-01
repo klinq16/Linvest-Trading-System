@@ -97,15 +97,25 @@ def report_pdf(identifier: str, db: Db):
 
 
 @router.get("/stocks/{ticker}/technical")
-def technical(ticker: str):
+def technical(ticker: str, db: Db):
     import re
 
     if not re.fullmatch(r"[A-Za-z0-9]{2,12}", ticker):
         raise HTTPException(422, "Mã cổ phiếu không hợp lệ.")
-    try:
-        payload = ssi.prices(ticker.upper(), 400)
-    except SSIError as error:
-        raise HTTPException(503, error.message) from None
+    # Stored bars (~3 years) load instantly and give EMA200/MACD enough history.
+    stored = stored_bars(db, ticker.upper())
+    if stored:
+        payload = {
+            "bars": stored,
+            "source": STORED_SOURCE,
+            "basis": "Giá ngày SSI đã lưu; chưa xác minh basis điều chỉnh cổ tức/chia tách.",
+            "stale": False,
+        }
+    else:
+        try:
+            payload = ssi.prices(ticker.upper(), 400)
+        except SSIError as error:
+            raise HTTPException(503, error.message) from None
     return {
         **analyze_bars(payload["bars"]),
         "bars": payload["bars"],

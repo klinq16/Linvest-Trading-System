@@ -167,8 +167,11 @@ export default function Page() {
             <Link href="/thi-truong?universe=VN30">trang Khám phá</Link>.
           </li>
           <li>
-            Chưa xác minh giá SSI đã điều chỉnh cổ tức, chia tách; số cổ phiếu là
-            số niêm yết hiện tại, không phải bình quân quá khứ.
+            Giá lịch sử SSI có dấu hiệu đã điều chỉnh theo quyền: quanh các đợt
+            phát hành cổ phiếu thưởng lớn (ví dụ VCB năm 2025) không có phiên nào
+            vượt biên độ sàn. Vì vậy bội số lịch sử dùng giá đã điều chỉnh × số cổ
+            phiếu hiện tại là nhất quán. SSI chưa xác nhận chính thức điều này;
+            khi gặp phiên vượt biên độ, Linvest vẫn gắn cảnh báo.
           </li>
         </ul>
       </Panel>

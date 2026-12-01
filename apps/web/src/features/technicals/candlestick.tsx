@@ -4,19 +4,29 @@ import {
   CandlestickSeries,
   HistogramSeries,
   LineSeries,
+  LineStyle,
   createChart,
   type IChartApi,
   type ISeriesApi,
   type Time,
 } from "lightweight-charts";
 import { date, number } from "@/lib/format";
+import { Term } from "@/components/ui/common";
 import {
   averageId,
+  bollinger,
+  macd,
   movingAverage,
+  readIndicators,
+  rsi,
   validCandle,
   type Average,
   type DailyBar,
 } from "./chart-data";
+
+// Main pane height and extra height per indicator pane (pixels).
+const MAIN_HEIGHT = 420;
+const PANE_HEIGHT = { rsi: 130, macd: 150 };
 
 const colors = [
   "#e29316",
@@ -53,6 +63,19 @@ export default function Candlestick({
   const [kind, setKind] = useState<"EMA" | "SMA">("EMA");
   const [period, setPeriod] = useState("29");
   const [range, setRange] = useState(90);
+  // RSI and MACD panes are on by default; Bollinger bands are opt-in.
+  const [show, setShow] = useState({ rsi: true, macd: true, bands: false });
+  const rsiPoints = useMemo(() => rsi(bars), [bars]);
+  const macdData = useMemo(() => macd(bars), [bars]);
+  const bands = useMemo(() => bollinger(bars), [bars]);
+  const reading = useMemo(
+    () => readIndicators(rsiPoints, macdData),
+    [rsiPoints, macdData],
+  );
+  const chartHeight =
+    MAIN_HEIGHT +
+    (show.rsi ? PANE_HEIGHT.rsi : 0) +
+    (show.macd ? PANE_HEIGHT.macd : 0);
   const [readout, setReadout] = useState(
     "Di chuyển chuột hoặc chạm để xem OHLC và các đường chỉ báo.",
   );
@@ -84,7 +107,7 @@ export default function Candlestick({
     if (!host.current || !candles.length) return;
     const instance = createChart(host.current, {
       autoSize: true,
-      height: 480,
+      height: chartHeight,
       layout: {
         textColor: "#63758c",
         background: { color: "#ffffff" },
@@ -140,6 +163,67 @@ export default function Candlestick({
           color: b.close >= b.open! ? "#169b7055" : "#df525e55",
         })),
     );
+    const thin = {
+      lineWidth: 1 as const,
+      priceLineVisible: false,
+      lastValueVisible: false,
+    };
+    if (show.bands) {
+      (
+        [
+          ["BB trên", bands.upper, "#9aa9bd"],
+          ["BB giữa", bands.middle, "#c3cdd9"],
+          ["BB dưới", bands.lower, "#9aa9bd"],
+        ] as const
+      ).forEach(([title, points, color]) => {
+        const line = instance.addSeries(LineSeries, {
+          ...thin,
+          color,
+          title,
+          lineStyle: LineStyle.Dashed,
+        });
+        line.setData(points);
+      });
+    }
+    let pane = 1;
+    if (show.rsi) {
+      const line = instance.addSeries(
+        LineSeries,
+        { color: "#8056dc", lineWidth: 2, title: "RSI14", priceLineVisible: false },
+        pane,
+      );
+      line.setData(rsiPoints);
+      line.createPriceLine({ price: 70, color: "#df525e", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: "70" });
+      line.createPriceLine({ price: 30, color: "#169b70", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: "30" });
+      instance.panes()[pane]?.setHeight(PANE_HEIGHT.rsi);
+      pane += 1;
+    }
+    if (show.macd) {
+      const hist = instance.addSeries(
+        HistogramSeries,
+        { title: "Histogram", priceLineVisible: false, lastValueVisible: false },
+        pane,
+      );
+      hist.setData(
+        macdData.histogram.map((p) => ({
+          ...p,
+          color: p.value >= 0 ? "#169b7088" : "#df525e88",
+        })),
+      );
+      const line = instance.addSeries(
+        LineSeries,
+        { color: "#315be8", lineWidth: 2, title: "MACD", priceLineVisible: false },
+        pane,
+      );
+      line.setData(macdData.macd);
+      const signal = instance.addSeries(
+        LineSeries,
+        { color: "#e29316", lineWidth: 1, title: "Tín hiệu", priceLineVisible: false },
+        pane,
+      );
+      signal.setData(macdData.signal);
+      instance.panes()[pane]?.setHeight(PANE_HEIGHT.macd);
+    }
     instance.subscribeCrosshairMove((event) => {
       const point = event.seriesData.get(series);
       if (!point || !("open" in point)) return;
@@ -159,7 +243,7 @@ export default function Candlestick({
       chart.current = null;
       overlays.current = [];
     };
-  }, [candles]);
+  }, [candles, show]);
 
   useEffect(() => {
     if (!chart.current) return;
@@ -175,7 +259,7 @@ export default function Candlestick({
       series.setData(line.points);
       return series;
     });
-  }, [lines, candles]);
+  }, [lines, candles, show]);
 
   useEffect(() => {
     if (!chart.current || !candles.length) return;
@@ -190,7 +274,7 @@ export default function Candlestick({
           to: candles[candles.length - 1].time as Time,
         });
     }
-  }, [range, candles]);
+  }, [range, candles, show]);
 
   useEffect(() => {
     const close = (event: Event) => {
@@ -230,8 +314,28 @@ export default function Candlestick({
           ))}
         </div>
         <details className="candle-selector" ref={menu}>
-          <summary>Đường chỉ báo ({selected.length})</summary>
+          <summary>
+            Đường chỉ báo (
+            {selected.length + Object.values(show).filter(Boolean).length})
+          </summary>
           <div className="candle-options">
+            <strong>Chỉ báo dưới biểu đồ</strong>
+            {(
+              [
+                ["rsi", "RSI14 (sức mạnh tương đối)"],
+                ["macd", "MACD (12, 26, 9)"],
+                ["bands", "Dải Bollinger (20, ±2)"],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key}>
+                <input
+                  type="checkbox"
+                  checked={show[key]}
+                  onChange={() => setShow((s) => ({ ...s, [key]: !s[key] }))}
+                />
+                {label}
+              </label>
+            ))}
             <strong>Đường trung bình</strong>
             {choices.map((line) => (
               <label key={averageId(line)}>
@@ -311,19 +415,60 @@ export default function Candlestick({
         <div
           ref={host}
           className="candle-chart"
+          style={{ height: chartHeight }}
           role="img"
           aria-label={`Biểu đồ nến ngày ${ticker}, kéo để di chuyển, cuộn để thu phóng`}
         />
       ) : (
         <p>Chưa có dữ liệu OHLC hợp lệ để vẽ nến.</p>
       )}
+      {!!reading.length && (
+        <ul className="indicator-reading">
+          {reading.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+      )}
+      <details className="indicator-guide">
+        <summary>Cách đọc nhanh các chỉ báo</summary>
+        <dl>
+          <dt>
+            <Term k="rsi" />
+          </dt>
+          <dd>
+            Từ 0 đến 100. Trên 70 là giá đã tăng nhanh (&ldquo;quá mua&rdquo;),
+            dưới 30 là đã giảm nhanh (&ldquo;quá bán&rdquo;). Cổ phiếu có thể ở
+            vùng này rất lâu; đây không phải tín hiệu mua/bán chắc chắn.
+          </dd>
+          <dt>
+            <Term k="macd" />
+          </dt>
+          <dd>
+            Đường MACD (xanh) cắt lên đường tín hiệu (cam) cho thấy đà tăng mạnh
+            lên; cắt xuống là đà giảm mạnh lên. Cột histogram là khoảng cách
+            giữa hai đường. Chỉ báo này đi sau giá.
+          </dd>
+          <dt>Dải Bollinger</dt>
+          <dd>
+            Hai đường cách trung bình 20 phiên ±2 độ lệch chuẩn. Dải hẹp là giá
+            đang ít biến động; giá chạm dải trên/dưới cho thấy biến động mạnh
+            so với gần đây, không phải mức đảo chiều chắc chắn.
+          </dd>
+        </dl>
+        <p className="footnote">
+          Trang Backtest cho thấy một bộ quy tắc dùng EMA, MACD, RSI chưa thắng
+          mua-và-giữ sau phí và thuế trong giai đoạn kiểm tra.
+        </p>
+      </details>
       <p className="footnote">
         Giá: VND · Khối lượng: cổ phiếu · Kéo để di chuyển, cuộn hoặc chụm hai
         ngón để thu phóng.{" "}
         {bars.length - candles.length > 0
           ? `${bars.length - candles.length} phiên thiếu OHLC hợp lệ, không vẽ nến.`
           : ""}{" "}
-        EMA khởi tạo bằng SMA; đường chỉ xuất hiện sau đủ số phiên.{" "}
+        EMA khởi tạo bằng SMA; RSI14 và ATR theo Wilder; MACD (12, 26, 9);
+        Bollinger 20 phiên ±2 độ lệch chuẩn. Đường chỉ xuất hiện sau đủ số
+        phiên.{" "}
         <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">
           TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc.
         </a>

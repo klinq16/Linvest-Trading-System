@@ -117,6 +117,16 @@ def list_universes():
     }
 
 
+@app.get("/api/v1/universes/{name}/summary")
+def universe_summary_view(name: str, db: DbSession = Depends(get_session)):
+    from stock_platform.modules.universe_summary import universe_summary
+
+    try:
+        return universe_summary(db, name)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from None
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "version": "0.1.0"}

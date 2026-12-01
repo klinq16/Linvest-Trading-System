@@ -11,6 +11,7 @@ import {
   Layers3,
   LayoutDashboard,
   History,
+  Star,
 } from "lucide-react";
 import { type ReactNode } from "react";
 import StockSearch from "@/features/stocks/search";
@@ -20,6 +21,7 @@ import { DISCLAIMER } from "@/lib/rating";
 const links = [
   { href: "/bat-dau", name: "Bắt đầu", icon: Compass },
   { href: "/", name: "Tổng quan", icon: LayoutDashboard },
+  { href: "/vn30", name: "Rổ VN30", icon: Star },
   { href: "/thi-truong", name: "Khám phá cổ phiếu", icon: ChartNoAxesCombined },
   { href: "/nganh", name: "Phân tích ngành", icon: Layers3 },
   { href: "/backtest", name: "Backtest quy tắc", icon: History },

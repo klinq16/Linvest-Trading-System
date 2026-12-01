@@ -158,3 +158,29 @@
     font-size: 11px;
   }
 }
+
+.indicator-reading {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.indicator-reading li + li {
+  margin-top: 4px;
+}
+.indicator-guide {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.indicator-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blue);
+}
+.indicator-guide dt {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.indicator-guide dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+}

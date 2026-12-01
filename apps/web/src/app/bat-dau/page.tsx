@@ -114,8 +114,10 @@ export default function Page() {
             luôn được ghi bên cạnh.
           </li>
           <li>
-            Giá từ SSI chưa được xác minh điều chỉnh chia tách/cổ phiếu thưởng;
-            khi phát hiện phiên vượt biên độ sàn, Linvest gắn cảnh báo.
+            Giá lịch sử từ SSI có dấu hiệu đã điều chỉnh theo chia tách/cổ phiếu
+            thưởng (nên giá cũ trên biểu đồ thấp hơn giá giao dịch thời đó), nhưng
+            SSI chưa xác nhận chính thức; khi phát hiện phiên vượt biên độ sàn,
+            Linvest gắn cảnh báo.
           </li>
           <li>
             Tin tức thu từ CafeF và VnExpress, độ phủ một phần: không thấy tin

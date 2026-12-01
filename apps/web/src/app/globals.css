@@ -1979,3 +1979,61 @@ tbody tr:hover th {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* ---- VN30 table ---- */
+.vn30-table th,
+.vn30-table td {
+  vertical-align: top;
+}
+.vn30-name {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  max-width: 220px;
+}
+.sort-button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  text-align: inherit;
+}
+.sort-button:focus-visible {
+  outline: 2px solid #8aabff;
+  outline-offset: 2px;
+}
+
+/* ---- Quick read (three questions at a glance) ---- */
+.quick-read {
+  padding: 16px 20px;
+  border: 1px solid #d9e3ff;
+  border-radius: 10px;
+  background: #f7f9ff;
+}
+.quick-read h2 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.quick-read dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.quick-read dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.quick-read dd {
+  margin: 3px 0 0;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .quick-read dl {
+    grid-template-columns: 1fr;
+  }
+}

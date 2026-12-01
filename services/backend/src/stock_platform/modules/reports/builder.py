@@ -181,9 +181,12 @@ def default_warnings(defaulted, defaults, rec_valuation) -> list[str]:
             + ". Các kịch bản dưới đây chỉ để tham khảo, không nên dùng làm giá hợp lý."
         )
     if any("lịch sử" in str(x.get("source", "")) for x in defaults.values()):
+        # SSI history is split/bonus-adjusted (no band-breaking sessions around
+        # large share issues), so adjusted price × current shares is consistent;
+        # the caveat is about relying on the company's own past, not share counts.
         warnings.append(
-            "Bội số lấy từ lịch sử của chính doanh nghiệp (giá tháng 12 × số cổ phiếu hiện tại), "
-            "không phải nhóm cùng ngành; nếu doanh nghiệp đã phát hành thêm cổ phiếu, bội số quá khứ có thể bị phóng đại."
+            "Bội số lấy từ lịch sử 5 năm của chính doanh nghiệp, không phải nhóm cùng ngành. "
+            "Nếu triển vọng hiện tại khác quá khứ (tăng trưởng chậm lại, rủi ro tăng), mức bội số cũ có thể không còn phù hợp."
         )
     return warnings
 

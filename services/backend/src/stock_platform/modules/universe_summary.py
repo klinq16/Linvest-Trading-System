@@ -1,0 +1,69 @@
+"""One row per basket member from stored results only (no SSI calls, no recompute)."""
+
+from sqlalchemy import select
+
+from stock_platform.core.universe import universe
+from stock_platform.modules.financials.service import active_dataset
+from stock_platform.modules.fundamental.results import latest_statement, present_analysis
+from stock_platform.modules.technicals.risk import risk_metrics, stored_bars
+from stock_platform.persistence.models import Symbol
+
+
+def universe_summary(db, name: str) -> dict:
+    meta = universe(name)
+    dataset = active_dataset(db)
+    if dataset is None:
+        raise ValueError("No active dataset")
+    symbols = {
+        s.ticker: s
+        for s in db.scalars(
+            select(Symbol).where(
+                Symbol.dataset_id == dataset.id, Symbol.ticker.in_(meta["tickers"])
+            )
+        )
+    }
+    benchmark = stored_bars(db, "VNINDEX") or []
+    rows = []
+    for ticker in meta["tickers"]:
+        symbol = symbols.get(ticker)
+        analysis = present_analysis(
+            db, db.scalar(latest_statement(dataset.id, ticker)), ticker
+        )
+        valuation = analysis.get("valuation") or {}
+        bars = stored_bars(db, ticker)
+        risk = risk_metrics(bars, benchmark) if bars else {"state": "missing"}
+        one = (risk.get("windows") or {}).get("1y", {})
+        month = (risk.get("returns") or {}).get("1T", {})
+        rows.append(
+            {
+                "ticker": ticker,
+                "name": symbol.name if symbol else ticker,
+                "sector": symbol.sector if symbol else None,
+                "status": analysis.get("status"),
+                "rating": analysis.get("rating"),
+                "price": analysis.get("price"),
+                "session": analysis.get("session"),
+                "target_base": (valuation.get("target") or {}).get("base"),
+                "upside": valuation.get("upside"),
+                "confidence": valuation.get("confidence"),
+                "volatility": one.get("volatility"),
+                "max_drawdown": (one.get("max_drawdown") or {}).get("value"),
+                "return_1m": month.get("stock"),
+                "benchmark_1m": month.get("benchmark"),
+                "liquidity": (risk.get("liquidity") or {}).get("value"),
+                "prices_as_of": risk.get("as_of"),
+            }
+        )
+    return {
+        "key": name.upper(),
+        "review": meta["review"],
+        "effective_from": meta["effective_from"],
+        "verified": meta["verified"],
+        "source": meta["source"],
+        "rows": rows,
+        "analysed": sum(r["status"] in ("ready", "stale") for r in rows),
+        "note": (
+            "Đọc kết quả đánh giá và giá đã lưu, không tính lại khi mở trang. "
+            "Rủi ro tính trên 250 phiên gần nhất; hiệu suất 1 tháng = 21 phiên."
+        ),
+    }
