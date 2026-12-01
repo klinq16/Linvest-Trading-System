@@ -6,6 +6,8 @@ import type {
   SummaryPoint,
   SymbolInfo,
 } from "@/lib/api/types";
+import type { Analysis } from "@/features/recommendations/fundamental";
+import type { DailyBar } from "@/features/technicals/chart-data";
 export type Technical = {
   count: number;
   as_of: string | null;
@@ -17,13 +19,26 @@ export type Technical = {
   stale?: boolean;
 };
 export type Report = {
+  version?: number;
+  recommendation?: Partial<Analysis> &
+    Pick<Analysis, "ticker" | "rating" | "status">;
+  price_history?: {
+    bars: DailyBar[];
+    source: string;
+    basis: string;
+    as_of: string | null;
+    stale: boolean;
+  };
   id: string;
   created_at: string;
   expires_at: string;
   dataset_id: string;
   profile: SymbolInfo;
   years: number[];
-  options: { years: number } & Record<string, number | null>;
+  options: { years: number; chart_days?: number } & Record<
+    string,
+    number | null | undefined
+  >;
   summary: SummaryPoint[];
   tables: Record<string, FinancialTable["items"]>;
   ratios: RatioTable["items"];

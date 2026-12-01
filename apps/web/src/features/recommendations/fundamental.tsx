@@ -28,7 +28,7 @@ type Narrative = {
   provider?: string;
   model?: string;
 };
-type Analysis = {
+export type Analysis = {
   id?: string;
   ticker: string;
   status: string;

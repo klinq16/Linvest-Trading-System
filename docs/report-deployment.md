@@ -40,9 +40,19 @@ Token chỉ nằm phía server, không dùng prefix `NEXT_PUBLIC_`. Renderer ch�
 
 ## API báo cáo
 
-- `POST /api/v1/stocks/{ticker}/report`: JSON `years` 3–6, tùy chọn `pe_bear/base/bull`, `pb_bear/base/bull`.
+- `POST /api/v1/stocks/{ticker}/report`: JSON `years` 3–6, `chart_days` thuộc 30/90/180/365 hoặc 0 (toàn bộ lịch sử), tùy chọn `pe_bear/base/bull`, `pb_bear/base/bull`.
 - `GET /api/v1/reports/{id}`: bản chụp tồn tại 24 giờ; 404 nếu không có, 410 nếu hết hạn.
 - `GET /api/v1/reports/{id}/pdf`: PDF từ đúng bản chụp, cache kết quả đến khi hết hạn.
 - `GET /api/v1/stocks/{ticker}/technical`: chỉ báo từ tối đa 400 ngày lịch SSI.
 
 Tài liệu PDF dựa trên print CSS theo [Puppeteer Page.pdf](https://pptr.dev/api/puppeteer.page.pdf). Các nguồn số liệu tài chính và giới hạn được lưu trong từng bản báo cáo.
+
+## Nội dung báo cáo mới
+
+Bản chụp `version=2` đóng băng thêm khuyến nghị đã lưu của đúng mã và dataset, cùng lịch sử OHLCV gốc. Web và PDF đọc cùng hàm chọn khuyến nghị, giữ nguyên nhãn, điểm, giá mục tiêu, ngày phân tích và cảnh báo dữ liệu cũ; không chạy lại tính điểm hay gọi AI khi xuất báo cáo. Mã chưa có phân tích hiện THEO DÕI với thông báo chưa có dữ liệu, không tự suy ra giá mục tiêu.
+
+Phần đầu có khuyến nghị đầu tư, bảy nhóm điểm, ba kịch bản, luận điểm, rủi ro, nhận định tiếng Việt và các phương pháp định giá. Giá tham chiếu của khuyến nghị được ghi riêng với giá đóng cửa của báo cáo. Các kịch bản P/E/P/B do người dùng nhập vẫn có mục riêng.
+
+Biểu đồ nến ngày có OHLC, khối lượng và EMA29/EMA50 dùng chung hàm tính với web; EMA tính trên toàn bộ lịch sử trước khi cắt khoảng hiển thị. Nến thiếu OHLC bị loại và ghi rõ số phiên hợp lệ. Biểu đồ so sánh VN-Index dùng cùng chuẩn hóa ngày chung, gốc 100 tại đầu khoảng đã chọn. Biểu đồ doanh thu/lợi nhuận giữ dấu âm và bỏ qua giá trị thiếu. Cả ba biểu đồ xuất bằng SVG để rõ khi in, không cần chụp canvas hoặc gọi nguồn giá lại trong lúc render PDF.
+
+Chọn **Tạo bản báo cáo mới** để dùng nội dung mới. Snapshot/PDF đã lưu giữ nguyên nội dung tại lúc tạo. Đã kiểm tra trên Vercel báo cáo VCB 3 tháng (62 nến) và 6 tháng (125 nến), tải PDF 11 trang qua nút web, không tràn ngang ở 390px. Backend 102 kiểm thử đạt; kiểm thử dữ liệu biểu đồ và chính sách renderer: 5 đạt.

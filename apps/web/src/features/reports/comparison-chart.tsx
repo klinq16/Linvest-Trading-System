@@ -1,12 +1,27 @@
 import { date, number } from "@/lib/format";
 import type { Report } from "./types";
+import { normalizeIndices } from "@/features/market/comparison-data";
 export default function ComparisonChart({
   rows,
   ticker,
+  days = 0,
 }: {
   rows: Report["comparison"];
   ticker: string;
+  days?: number;
 }) {
+  const points = normalizeIndices(
+    {
+      stock: rows.map((r) => ({ time: r.time, close: r.stock })),
+      benchmark: rows.map((r) => ({ time: r.time, close: r.benchmark })),
+    },
+    days || 99999,
+  );
+  rows = points.map((p) => ({
+    time: p.time,
+    stock: Number(p.stock),
+    benchmark: Number(p.benchmark),
+  }));
   if (rows.length < 2)
     return <p>Chưa đủ ngày giá chung để so sánh VN-Index.</p>;
   const values = rows.flatMap((r) => [r.stock, r.benchmark]);
@@ -57,10 +72,12 @@ export default function ComparisonChart({
       </svg>
       <figcaption>
         <span className="chart-key stock" />
-        {ticker}: {number(rows.at(-1)!.stock, 1)}{" "}
+        {ticker}: {number(rows.at(-1)!.stock, 1)} (
+        {number(rows.at(-1)!.stock - 100, 1)}%){" "}
         <span className="chart-key benchmark" />
-        VN-Index: {number(rows.at(-1)!.benchmark, 1)} · Gốc 100 tại ngày chung
-        đầu tiên
+        VN-Index: {number(rows.at(-1)!.benchmark, 1)} (
+        {number(rows.at(-1)!.benchmark - 100, 1)}%) · Gốc 100 tại ngày chung đầu
+        tiên
       </figcaption>
     </figure>
   );

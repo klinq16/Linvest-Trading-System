@@ -1,5 +1,6 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime
 from statistics import mean
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
@@ -16,6 +17,7 @@ from stock_platform.modules.financials.service import (
     first,
     peer_stats,
 )
+from stock_platform.modules.fundamental.results import latest_analysis
 from stock_platform.modules.technicals.indicators import (
     analyze_bars,
     normalize_comparison,
@@ -23,7 +25,6 @@ from stock_platform.modules.technicals.indicators import (
 from stock_platform.persistence.models import (
     Annual,
     Catalog,
-    NewsArticle,
     NewsCoverage,
     Symbol,
 )
@@ -31,6 +32,7 @@ from stock_platform.persistence.models import (
 
 class ReportOptions(BaseModel):
     years: int = Field(5, ge=3, le=6)
+    chart_days: Literal[0, 30, 90, 180, 365] = 90
     pe_bear: float | None = Field(None, gt=0, le=100)
     pe_base: float | None = Field(None, gt=0, le=100)
     pe_bull: float | None = Field(None, gt=0, le=100)
@@ -178,6 +180,13 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
     except SSIError as error:
         limitations.append("Số cổ phiếu: " + error.message)
     technical = analyze_bars(prices["bars"])
+    technical.update(
+        {
+            "source": prices.get("source", "SSI"),
+            "basis": prices.get("basis", "unverified"),
+            "stale": prices.get("stale", False),
+        }
+    )
     comparisons = normalize_comparison(prices["bars"], benchmark["bars"])
     summary = financial_summary(rows)
     growth = (
@@ -233,8 +242,20 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
             for p, ratios in candidates
             if company_type(p) == company_type(symbol)
         ][:30]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
+    recommendation = latest_analysis(db, dataset.id, symbol.ticker)
+    if recommendation.get("id"):
+        sources.append(
+            {
+                "item": "Khuyến nghị đầu tư đã lưu",
+                "source": "Bộ phân tích cơ bản Linvest",
+                "as_of": recommendation.get("session"),
+                "fetched_at": recommendation.get("created_at"),
+                "note": f"Bản {recommendation['id']} · {recommendation.get('financial_period', '')}. Điểm, mục tiêu và nhãn được giữ nguyên; không tính lại khi tạo PDF.",
+            }
+        )
     from stock_platform.modules.news.service import news_payload
+
     news_data = news_payload(db, symbol.ticker, now=now)
     coverage = db.get(NewsCoverage, symbol.ticker)
     sources.append(
@@ -337,7 +358,15 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
             and any(code in r.values and r.values[code] != 0 for r in rows)
         ]
     return {
-        "version": 1,
+        "version": 2,
+        "recommendation": recommendation,
+        "price_history": {
+            "bars": prices["bars"],
+            "source": prices.get("source", "SSI"),
+            "basis": prices.get("basis", "unverified"),
+            "as_of": prices.get("as_of"),
+            "stale": prices.get("stale", False),
+        },
         "profile": {
             "ticker": symbol.ticker,
             "name": symbol.name,
@@ -366,7 +395,7 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         "peers": peer,
         "peer_rows": peers,
         "valuation": valuation,
-        "news": news_data['items'],
+        "news": news_data["items"],
         "news_coverage": coverage.state if coverage else "pending",
         "mapping": mapping,
         "checks": checks,
@@ -374,8 +403,8 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         "findings": findings,
         "limitations": limitations
         + [
-            "Chưa có nguồn vĩ mô tích hợp trong báo cáo này.",
-            "Chưa có nhận định LLM: không tự sinh nhãn mua/bán hoặc điểm tổng hợp.",
+            "Khuyến nghị là bản phân tích đã lưu theo ngày và kỳ ghi riêng; giá báo cáo có thể thuộc phiên khác. Tạo PDF không cập nhật khuyến nghị hoặc gọi AI.",
+            "AI (nếu có trong bản phân tích) chỉ diễn giải; điểm, giá mục tiêu và nhãn do bộ quy tắc quyết định.",
             "Số liệu BCTC và giá có thể khác thời điểm; P/E/P/B là tỷ lệ tham khảo theo basis đã nêu, chưa phải định giá đã kiểm chứng.",
         ],
     }

@@ -281,6 +281,125 @@
 .report-chart {
   margin: 16px 0 0;
 }
+.report-chart-option {
+  margin-top: 16px;
+}
+.report-recommendation-summary {
+  display: grid;
+  grid-template-columns: 1.15fr repeat(3, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid #dce4d8;
+  break-inside: avoid;
+}
+.report-recommendation-summary > div > span,
+.report-scenarios span {
+  display: block;
+  font-size: 10px;
+  color: #627467;
+}
+.report-recommendation-summary strong {
+  display: block;
+  font-size: 19px;
+}
+.report-rating {
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 10px 12px;
+  font-weight: 700;
+  text-align: center;
+  font-size: 14px;
+}
+.report-rating.buy {
+  color: #087c45;
+  background: #eaf7ef;
+}
+.report-rating.favorable {
+  color: #087e8b;
+  background: #e8f6f8;
+}
+.report-rating.hold {
+  color: #315be8;
+  background: #edf2ff;
+}
+.report-rating.unfavorable {
+  color: #a85a08;
+  background: #fff4e5;
+}
+.report-rating.sell {
+  color: #bc3347;
+  background: #fdedf0;
+}
+.report-rating.watch {
+  color: #7150a3;
+  background: #f2edfa;
+}
+.report-recommendation-notice {
+  background: #fff6e9;
+  border-left: 3px solid #a85a08;
+  padding: 10px 14px;
+}
+.report-scenarios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #f4f7f1;
+  padding: 12px 16px;
+  gap: 14px;
+  break-inside: avoid;
+}
+.report-scenarios strong {
+  font-size: 14px;
+}
+.report-score-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 18px;
+  margin: 18px 0;
+  break-inside: avoid;
+}
+.report-score-list > div {
+  font-size: 10px;
+}
+.report-score-list strong {
+  float: right;
+}
+.report-score-list small {
+  color: #68796d;
+}
+.report-score-track {
+  height: 4px;
+  background: #e4eae0;
+  margin: 5px 0;
+}
+.report-score-track > span {
+  display: block;
+  background: #315be8;
+  height: 100%;
+}
+.report-thesis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.report-thesis-grid > div {
+  break-inside: avoid;
+}
+.report-narrative p {
+  white-space: pre-line;
+}
+.report-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.report-legend::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  background: currentColor;
+}
 .report-chart svg {
   display: block;
   width: 100%;
@@ -484,6 +603,19 @@
     padding: 24px 18px;
     font-size: 11px;
   }
+  .report-recommendation-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .report-recommendation-summary strong {
+    font-size: 16px;
+  }
+  .report-score-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .report-thesis-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
   .report-masthead {
     align-items: flex-start;
   }
@@ -599,6 +731,22 @@
   }
   .report-chart svg {
     max-height: 210px;
+  }
+  .report-candle-chart svg {
+    max-height: none;
+  }
+  .report-recommendation-summary {
+    grid-template-columns: 1.15fr repeat(3, 1fr);
+  }
+  .report-recommendation-summary strong {
+    font-size: 17px;
+  }
+  .report-score-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .report-thesis-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
   }
   .report-kpis,
   .report-cover,

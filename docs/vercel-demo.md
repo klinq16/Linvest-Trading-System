@@ -53,11 +53,21 @@ The API allows the demo web origin through CORS. Playwright verified the VCB
 recommendation, financial table and mobile layout. AI status is visible but the
 secret-editing form is hidden on the deployed site.
 
-PDF verification: created a VCB report through the public API and downloaded it
-through the real web button. Chromium produced an 8-page, 419,569-byte PDF in
-about 17 seconds on the first request. Inspected the first page for Vietnamese
-fonts, chart, branding and footer; subsequent downloads use the saved PDF.
-Backend: 99 tests pass. Renderer URL/authorization policy: 2 tests pass.
+PDF content v2: new snapshots include the exact saved investment recommendation,
+score groups, target prices, thesis, risks, narrative and valuation methods.
+They also include OHLCV for the candle/volume/EMA29/EMA50 chart, common-date
+VN-Index performance, and annual revenue/profit charts. The report form allows
+1/3/6/12-month or full-history chart ranges. No scoring or AI runs during export.
+Earlier snapshots and their PDFs keep their original content; create a new
+report for the updated content.
+
+PDF verification: created VCB reports through the public API and actual web form,
+changed the range from 3 months (62 candles) to 6 months (125 candles), and
+downloaded the file through the web button. The new PDF has 11 pages. Inspected
+the cover, financial chart and candle page for Vietnamese fonts, values and
+layout. The report's recommendation exactly matches the web endpoint. Mobile
+width 390px has no horizontal overflow. Backend: 102 tests pass. Chart data and
+renderer URL/authorization policy: 5 tests pass.
 
 Vercel agent setup: CLI 68.0.0 authenticated as `klinq16`; official Vercel plugin
 installed in user scope. Shared MCP endpoint `https://mcp.vercel.com` is configured

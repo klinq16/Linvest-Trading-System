@@ -1,18 +1,19 @@
 """Read-only persisted research: never calls providers, collectors or scoring."""
 
-from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError, ProgrammingError
 from sqlalchemy.orm import Session, defer
+
 from stock_platform.modules.financials.service import active_dataset, get_symbol
-from stock_platform.modules.ml.store import VN
+from stock_platform.modules.fundamental.results import (
+    latest_statement,
+    present_analysis,
+)
 from stock_platform.persistence.database import get_session
 from stock_platform.persistence.models import (
-    DailyPrice,
-    MarketSnapshot,
     ResearchAnalysis,
 )
 
@@ -63,45 +64,12 @@ def latest(ticker: str, db: Db):
     row = (
         research_read(
             db,
-            select(ResearchAnalysis)
-            .options(defer(ResearchAnalysis.inputs))
-            .where(
-                ResearchAnalysis.dataset_id == ds.id,
-                ResearchAnalysis.ticker == ticker.upper(),
-            )
-            .order_by(ResearchAnalysis.created_at.desc(), ResearchAnalysis.id.desc()),
+            latest_statement(ds.id, ticker),
         )
         .scalars()
         .first()
     )
-    if row is None:
-        return {
-            "ticker": ticker.upper(),
-            "status": "pending",
-            "rating": "THEO DÕI",
-            "message": "Chưa có bản phân tích cơ bản. Chờ tác vụ cập nhật hoàn tất.",
-        }
-    result = public(row)
-    session = result.get("session")
-    last = db.scalar(
-        select(DailyPrice.time)
-        .where(DailyPrice.ticker == "VNINDEX")
-        .order_by(DailyPrice.time.desc())
-    )
-    stale = (
-        not session
-        or session != last
-        or (datetime.now(VN).date() - datetime.fromisoformat(session).date()).days > 4
-    )
-    for key in (ticker.upper(), "VNINDEX"):
-        state = db.get(MarketSnapshot, "research-sync:" + key)
-        stale |= bool(state and state.payload.get("status") == "failed")
-    if stale:
-        result["status"] = "stale"
-        result["message"] = (
-            "Kết quả tại phiên đã ghi; dữ liệu cũ hoặc đồng bộ giá chưa thành công. Không phải khuyến nghị mới."
-        )
-    return result
+    return present_analysis(db, row, ticker)
 
 
 @router.get("/history")

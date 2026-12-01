@@ -88,6 +88,7 @@ export default function ReportPage({ ticker }: { ticker: string }) {
     const fields = new FormData(event.currentTarget);
     const options: Record<string, number | null> = {
       years: Number(fields.get("years")),
+      chart_days: Number(fields.get("chart_days")),
     };
     for (const kind of ["pe", "pb"])
       for (const scenario of ["bear", "base", "bull"]) {
@@ -195,6 +196,16 @@ export default function ReportPage({ ticker }: { ticker: string }) {
                 ))}
               </select>
             </label>
+            <label className="report-chart-option">
+              Khoảng thời gian biểu đồ
+              <select name="chart_days" defaultValue="90" autoComplete="off">
+                <option value="30">1 tháng</option>
+                <option value="90">3 tháng</option>
+                <option value="180">6 tháng</option>
+                <option value="365">1 năm</option>
+                <option value="0">Toàn bộ lịch sử đã thu thập</option>
+              </select>
+            </label>
           </div>
           <div>
             <fieldset>
@@ -244,6 +255,12 @@ export default function ReportPage({ ticker }: { ticker: string }) {
             bản mới.
           </p>
         )}
+        {data && (data.version ?? 1) < 2 && !renderOnly && (
+          <p className="notice">
+            Bản báo cáo này chưa gồm khuyến nghị và biểu đồ nến mới. Chọn “Tạo
+            bản báo cáo mới” để cập nhật nội dung.
+          </p>
+        )}
       </div>
       {data ? (
         <ReportDocument data={data} />
@@ -251,15 +268,15 @@ export default function ReportPage({ ticker }: { ticker: string }) {
         !busy &&
         !renderOnly && (
           <div className="report-intro">
-            <span>01 — 07</span>
+            <span>Hồ sơ nghiên cứu đầu tư</span>
             <h1>
               Một hồ sơ.
               <br />
               Nhiều góc nhìn.
             </h1>
             <p>
-              Tài chính · Ngành · Kịch bản định giá · Kỹ thuật · Tin tức · Nhật
-              ký nguồn
+              Khuyến nghị đầu tư · Biểu đồ nến · Tài chính · Ngành · Định giá ·
+              Tin tức · Nguồn dữ liệu
             </p>
             <p>Chọn “Tạo báo cáo” để xem dữ liệu thực của {ticker}.</p>
           </div>

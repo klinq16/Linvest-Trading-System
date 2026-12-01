@@ -3,6 +3,8 @@ import { billion, date, number, percent } from "@/lib/format";
 import type { FinancialTable } from "@/lib/api/types";
 import { TechnicalMetrics } from "@/features/technicals/panel";
 import ComparisonChart from "./comparison-chart";
+import ReportRecommendation from "./recommendation";
+import { CandleChart, FinancialTrend } from "./print-charts";
 import type { Report } from "./types";
 import { BRAND } from "@/lib/brand";
 
@@ -169,23 +171,31 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           </div>
         ))}
       </div>
-      <Section n="01" title="Điểm đọc từ dữ liệu">
+      <Section n="01" title="Khuyến nghị đầu tư">
+        <ReportRecommendation data={d.recommendation} />
+      </Section>
+      <Section n="02" title="Diễn biến giá và điểm đọc từ dữ liệu">
         <ul>
           {d.findings.map((text) => (
             <li key={text}>{text}</li>
           ))}
         </ul>
         <p className="report-caption">
-          Tổng hợp theo quy tắc, chưa sử dụng LLM. Chưa chấm điểm hoặc đưa ra
-          khuyến nghị mua/bán.
+          Các điểm đọc bổ sung từ BCTC và lịch sử giá của báo cáo. Khuyến nghị
+          đầu tư cùng cơ sở phân tích được trình bày ở phần 01.
         </p>
-        <ComparisonChart rows={d.comparison} ticker={d.profile.ticker} />
+        <h3>So sánh hiệu suất với VN-Index</h3>
+        <ComparisonChart
+          rows={d.comparison}
+          ticker={d.profile.ticker}
+          days={d.options.chart_days ?? 90}
+        />
         <p className="report-caption">
           Biến động giá, chưa tính cổ tức; basis điều chỉnh chia tách chưa xác
           minh. Đây chưa phải kết quả backtest.
         </p>
       </Section>
-      <Section n="02" title="Bối cảnh ngành">
+      <Section n="03" title="Bối cảnh ngành">
         <p>
           {d.peers.name || d.profile.industry} · FY{d.peers.year ?? "—"} ·{" "}
           {d.peers.count} doanh nghiệp khác cùng nhóm.
@@ -249,7 +259,8 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           </>
         )}
       </Section>
-      <Section n="03" title="Tài chính doanh nghiệp">
+      <Section n="04" title="Tài chính doanh nghiệp">
+        <FinancialTrend rows={d.summary} />
         <h3>Các chỉ tiêu tổng hợp</h3>
         <div className="report-table-wrap">
           <table>
@@ -303,7 +314,7 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           Xem định nghĩa trong phụ lục.
         </p>
       </Section>
-      <Section n="04" title="Kịch bản định giá do bạn giả định">
+      <Section n="05" title="Kịch bản định giá do bạn giả định">
         <p className="report-caption">{d.valuation.note}</p>
         <p>
           EPS năm: {number(d.quote.eps, 0)} VND · BVPS quy đổi:{" "}
@@ -357,14 +368,18 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           liệu sẽ không được tính.
         </p>
       </Section>
-      <Section n="05" title="Phân tích kỹ thuật">
+      <Section n="06" title="Phân tích kỹ thuật · nến ngày và khối lượng">
+        <CandleChart
+          history={d.price_history}
+          days={d.options.chart_days ?? 90}
+        />
         <TechnicalMetrics data={d.technical} />
         <p className="report-caption">
           Chưa xác minh giá đã điều chỉnh; các chỉ báo có thể chịu ảnh hưởng của
           cổ tức và chia tách.
         </p>
       </Section>
-      <Section n="06" title="Tin tức 30 ngày">
+      <Section n="07" title="Tin tức 30 ngày">
         <p className="report-caption">
           Trạng thái thu thập: {d.news_coverage} · Tin được lưu trước lúc tạo
           báo cáo, tối đa 10 nhóm sự kiện. Nguồn tin có độ phủ một phần.
@@ -414,7 +429,7 @@ export default function ReportDocument({ data: d }: { data: Report }) {
           </p>
         )}
       </Section>
-      <Section n="07" title="Phụ lục kiểm tra và nguồn">
+      <Section n="08" title="Phụ lục kiểm tra và nguồn">
         <h3>Ánh xạ các chỉ tiêu tổng hợp · FY{last?.year ?? "—"}</h3>
         <div className="report-table-wrap">
           <table>
