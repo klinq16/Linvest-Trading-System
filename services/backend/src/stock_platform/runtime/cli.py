@@ -21,7 +21,11 @@ def main():
         sub.add_argument('--force',action='store_true')
     recommendations = commands.add_parser('recommendations', help='Fundamental analysis and optional AI narrative')
     rec_commands = recommendations.add_subparsers(dest='recommendations_command', required=True)
-    rec_commands.add_parser('narrate', help='Complete a previously skipped AI narrative once').add_argument('--ticker', required=True)
+    rec_narrate = rec_commands.add_parser('narrate', help='Complete a skipped narrative or create a detailed report')
+    rec_narrate.add_argument('--ticker', required=True)
+    rec_narrate.add_argument('--format', choices=('short','detailed'), default='short')
+    rec_narrate.add_argument('--retry-failed', action='store_true', help='Operator-only explicit new attempt of a failed detailed report')
+    rec_narrate.add_argument('--revalidate-failed', action='store_true', help='Check a saved detailed draft without calling AI')
     for command in ('sync', 'build', 'daily'):
         sub = rec_commands.add_parser(command)
         sub.add_argument('--ticker')

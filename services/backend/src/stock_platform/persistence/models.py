@@ -133,6 +133,23 @@ class ResearchAnalysis(Base):
     narrative: Mapped[dict] = mapped_column(JSON)
 
 
+class ResearchCommentary(Base):
+    __tablename__ = "research_commentaries"
+    __table_args__ = (UniqueConstraint("generation_key"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    analysis_id: Mapped[str] = mapped_column(ForeignKey("research_analyses.id"), index=True)
+    generation_key: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[str] = mapped_column(String(40), index=True)
+    status: Mapped[str] = mapped_column(String(24))
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class ResearchDailyBudget(Base):
+    __tablename__ = "research_daily_budgets"
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    used: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class ReportSnapshot(Base):
     __tablename__ = "report_snapshots"
     id: Mapped[str] = mapped_column(String(32), primary_key=True)

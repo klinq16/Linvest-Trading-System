@@ -513,12 +513,46 @@ def narrate_existing(ticker):
 
 
 def execute(args):
+    # Detailed commentary uses its own atomic database claim, never SSI/ML collectors.
+    if (
+        args.recommendations_command == "narrate"
+        and getattr(args, "format", "short") == "detailed"
+    ):
+        from .commentary import generate, revalidate_failed
+        from .results import latest_statement, present_analysis
+
+        with Session() as db:
+            ds = active_dataset(db)
+            if ds is None:
+                raise ValueError("No active dataset")
+            row = db.scalar(latest_statement(ds.id, args.ticker))
+            if (
+                row is None
+                or present_analysis(db, row, args.ticker)["status"] != "ready"
+            ):
+                raise ValueError("No current ready analysis")
+            identifier = row.id
+        report = (
+            revalidate_failed(identifier)
+            if getattr(args, "revalidate_failed", False)
+            else generate(identifier, retry_failed=getattr(args, "retry_failed", False))
+        )
+        return {
+            "status": "ok" if report["status"] == "ready" else "partial",
+            "id": report["id"],
+            "ticker": report["ticker"],
+            "source": report["source"],
+            "generation_status": report["status"],
+            "word_count": report["word_count"],
+        }
     # Shared collection lock coordinates SSI access with the existing ML task.
     with lock():
         if args.recommendations_command == "narrate":
             result = narrate_existing(args.ticker)
             return {
-                "status": "ok" if result["status"] in ("ready", "skipped") else "partial",
+                "status": "ok"
+                if result["status"] in ("ready", "skipped")
+                else "partial",
                 "result": result,
             }
         if args.recommendations_command == "sync":

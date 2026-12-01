@@ -1,0 +1,388 @@
+.deep-report {
+  color: var(--text, #102b45);
+  min-width: 0;
+}
+.deep-report-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.deep-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.045em;
+  color: var(--muted, #62768b);
+}
+.deep-report-heading h2 {
+  margin: 0.35rem 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.deep-source {
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.35rem;
+  background: #edf1f6;
+  color: #536779;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.deep-source.is-ai {
+  background: #eaf1ff;
+  color: #315be8;
+}
+.deep-caption {
+  font-size: 0.8rem;
+  color: var(--muted, #62768b);
+  line-height: 1.65;
+}
+.deep-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 1rem;
+  border-block: 1px solid var(--border, #e1e8ef);
+  padding: 1.25rem 0;
+  margin: 1.5rem 0;
+}
+.deep-summary > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+.deep-summary > div > span {
+  font-size: 0.75rem;
+  color: var(--muted, #62768b);
+}
+.deep-summary strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.deep-summary .deep-rating {
+  display: inline-flex;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  white-space: nowrap;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.9rem;
+}
+.deep-rating.buy {
+  color: #087c45;
+  background: #eaf7ef;
+}
+.deep-rating.favorable {
+  color: #087e8b;
+  background: #e8f6f8;
+}
+.deep-rating.hold {
+  color: #315be8;
+  background: #edf2ff;
+}
+.deep-rating.unfavorable {
+  color: #9a6508;
+  background: #fff6df;
+}
+.deep-rating.sell {
+  color: #b7324c;
+  background: #fff0f3;
+}
+.deep-rating.watch {
+  color: #7650a8;
+  background: #f3edfa;
+}
+.deep-negative {
+  color: #b1374e;
+}
+.deep-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border, #e1e8ef);
+  font-size: 0.8rem;
+}
+.deep-toc a {
+  color: #315be8;
+  text-decoration: none;
+}
+.deep-toc a:hover {
+  text-decoration: underline;
+}
+.deep-toc a:focus-visible,
+.deep-report summary:focus-visible {
+  outline: 2px solid #315be8;
+  outline-offset: 4px;
+}
+.deep-section {
+  margin-top: 2rem;
+  scroll-margin-top: 6rem;
+}
+.deep-section > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+  font-size: 1.12rem;
+  line-height: 1.55;
+  break-after: avoid;
+}
+.deep-section > h3 > span {
+  color: #315be8;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.deep-prose {
+  max-width: 86ch;
+  font-size: 1rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.deep-paragraph {
+  margin-bottom: 1.25rem;
+}
+.deep-paragraph p {
+  margin: 0;
+}
+.deep-prose strong {
+  font-weight: 700;
+}
+.deep-section-risks > h3 {
+  color: #8b5c14;
+}
+.deep-section-risks > h3 > span {
+  color: #a77627;
+}
+.deep-section-limitations {
+  border-top: 1px solid var(--border, #e1e8ef);
+  padding-top: 1.5rem;
+  color: #526779;
+}
+.deep-section-limitations .deep-prose {
+  font-size: 0.925rem;
+}
+.deep-evidence {
+  margin-top: 0.35rem;
+  color: #63788d;
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+.deep-evidence summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.deep-evidence dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin: 0.6rem 0;
+  background: #f6f8fc;
+  padding: 1rem;
+  border-radius: 0.4rem;
+}
+.deep-evidence dl > div {
+  border-left: 2px solid #c2cede;
+  padding-left: 0.65rem;
+}
+.deep-evidence dd {
+  margin: 0.2rem 0 0;
+  color: #20364d;
+  overflow-wrap: anywhere;
+}
+.deep-evidence small {
+  display: block;
+  margin-top: 0.2rem;
+  color: #63788d;
+}
+.deep-evidence .evidence-positive {
+  border-color: #15806a;
+}
+.deep-evidence .evidence-negative {
+  border-color: #bd4054;
+}
+.deep-evidence .evidence-caution {
+  border-color: #bd7813;
+}
+.deep-figure {
+  max-width: 860px;
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  background: #f8faff;
+  border: 1px solid #dfe7f3;
+  border-radius: 0.5rem;
+  break-inside: avoid;
+}
+.deep-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.6rem;
+}
+.deep-figure figcaption > span {
+  color: #62768b;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.deep-chart-series {
+  break-inside: avoid;
+}
+.deep-chart-series > p {
+  font-size: 0.8rem;
+  margin: 0.75rem 0 0;
+  color: #324d68;
+}
+.deep-chart-series svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.deep-axis {
+  fill: #566d84;
+  font-size: 11px;
+}
+.deep-value {
+  fill: #183b5d;
+  font-size: 12px;
+  font-weight: 600;
+}
+.deep-chart-data {
+  font-size: 0.75rem;
+}
+.deep-chart-data summary {
+  color: #315be8;
+  cursor: pointer;
+}
+.deep-chart-data table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 36rem;
+  margin-top: 0.8rem;
+}
+.deep-chart-data caption {
+  text-align: left;
+  font-weight: 600;
+}
+.deep-chart-data td,
+.deep-chart-data th {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid #dfe7f3;
+  font-weight: 400;
+}
+.deep-report-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border, #e1e8ef);
+  font-size: 0.8rem;
+  line-height: 1.75;
+  color: #62768b;
+}
+.deep-report-footer h3 {
+  font-size: 0.95rem;
+  color: #20364d;
+}
+.deep-report-footer ul {
+  padding-left: 1.25rem;
+}
+.deep-generate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+.deep-status {
+  font-size: 0.85rem;
+  line-height: 1.7;
+  padding: 0.8rem 1rem;
+  background: #f0f4fb;
+  border-left: 3px solid #315be8;
+}
+@media (max-width: 600px) {
+  .deep-report-heading h2 {
+    font-size: 1.25rem;
+  }
+  .deep-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .deep-prose {
+    font-size: 0.95rem;
+    line-height: 1.85;
+  }
+  .deep-section > h3 {
+    font-size: 1rem;
+  }
+  .deep-figure {
+    padding: 0.65rem;
+  }
+  .deep-evidence dl {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .deep-report {
+    font-size: 10pt;
+    color: #18324a;
+    --border: #dce3ea;
+    --muted: #526779;
+  }
+  .deep-report-heading h2 {
+    font-size: 17pt;
+  }
+  .deep-prose {
+    font-size: 10pt;
+    line-height: 1.65;
+    max-width: none;
+  }
+  .deep-section {
+    margin-top: 16pt;
+  }
+  .deep-section > h3 {
+    font-size: 12pt;
+    break-after: avoid;
+  }
+  .deep-paragraph {
+    margin-bottom: 9pt;
+    orphans: 3;
+    widows: 3;
+  }
+  .deep-section-limitations .deep-prose {
+    font-size: 9pt;
+  }
+  .deep-evidence,
+  .deep-chart-data {
+    display: none;
+  }
+  .deep-summary {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    break-inside: avoid;
+  }
+  .deep-summary strong {
+    font-size: 10pt;
+  }
+  .deep-toc {
+    font-size: 8pt;
+    break-inside: avoid;
+  }
+  .deep-figure {
+    padding: 9pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .deep-caption,
+  .deep-report-footer {
+    font-size: 8pt;
+  }
+  .deep-report-footer h3 {
+    break-after: avoid;
+  }
+  .deep-report,
+  .deep-section {
+    break-inside: auto !important;
+  }
+  .deep-report * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

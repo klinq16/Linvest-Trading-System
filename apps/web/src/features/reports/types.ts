@@ -8,6 +8,7 @@ import type {
 } from "@/lib/api/types";
 import type { Analysis } from "@/features/recommendations/fundamental";
 import type { DailyBar } from "@/features/technicals/chart-data";
+import type { ResearchReport } from "@/features/recommendations/research-types";
 export type Technical = {
   count: number;
   as_of: string | null;
@@ -22,6 +23,7 @@ export type Report = {
   version?: number;
   recommendation?: Partial<Analysis> &
     Pick<Analysis, "ticker" | "rating" | "status">;
+  research_commentary?: ResearchReport | null;
   price_history?: {
     bars: DailyBar[];
     source: string;

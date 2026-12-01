@@ -47,7 +47,7 @@ export function narrativeSections(text: string): NarrativeSection[] {
 
 export function narrativeEmphasis(text: string) {
   const facts =
-    /(KÉM KHẢ QUAN|KHẢ QUAN|NẮM GIỮ|THEO DÕI|MUA|BÁN|\bCAO\b|TRUNG BÌNH|THẤP|[+−-]?\d[\d.,]*(?:\/100|x|%| đ\/cp))/g;
+    /(KÉM KHẢ QUAN|KHẢ QUAN|NẮM GIỮ|THEO DÕI|MUA|BÁN|\bCAO\b|TRUNG BÌNH|THẤP|[+−-]?\d[\d.,]*(?:\/100|x|\s*%|\s+(?:đ\/cp|tỷ VND|lần|điểm)))/g;
   return text
     .split(facts)
     .filter(Boolean)

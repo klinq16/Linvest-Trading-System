@@ -17,6 +17,10 @@ from stock_platform.modules.financials.service import (
     first,
     peer_stats,
 )
+from stock_platform.modules.fundamental.commentary import draft as draft_commentary
+from stock_platform.modules.fundamental.commentary import (
+    existing as existing_commentary,
+)
 from stock_platform.modules.fundamental.results import latest_analysis
 from stock_platform.modules.technicals.indicators import (
     analyze_bars,
@@ -26,6 +30,7 @@ from stock_platform.persistence.models import (
     Annual,
     Catalog,
     NewsCoverage,
+    ResearchAnalysis,
     Symbol,
 )
 
@@ -244,7 +249,11 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
         ][:30]
     now = datetime.now(UTC)
     recommendation = latest_analysis(db, dataset.id, symbol.ticker)
+    detailed = None
     if recommendation.get("id"):
+        detailed = existing_commentary(db, recommendation["id"])
+        if detailed is None:
+            detailed = draft_commentary(db.get(ResearchAnalysis, recommendation["id"]))
         sources.append(
             {
                 "item": "Khuyến nghị đầu tư đã lưu",
@@ -358,7 +367,8 @@ def build_report(db, symbol: Symbol, dataset, options: ReportOptions) -> dict:
             and any(code in r.values and r.values[code] != 0 for r in rows)
         ]
     return {
-        "version": 2,
+        "version": 3,
+        "research_commentary": detailed,
         "recommendation": recommendation,
         "price_history": {
             "bars": prices["bars"],

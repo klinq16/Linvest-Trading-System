@@ -86,6 +86,8 @@ Nếu bản mới nhất của một mã bị bỏ qua bước AI vì `disabled`
 
 ## API và kiểm tra
 
+Báo cáo dài, biểu đồ, nút tạo theo yêu cầu và lưu phiên bản riêng được mô tả tại [research-commentary.md](research-commentary.md). Luồng này không thay đổi điểm, nhãn hoặc giá mục tiêu và không tự gọi AI khi xem web/xuất PDF.
+
 - `GET /api/v1/stocks/{ticker}/fundamental-recommendation`: bản mới nhất, có kiểm tra stale khi đọc.
 - `GET /api/v1/stocks/{ticker}/fundamental-recommendation/history?limit=20&offset=0`: lịch sử trong dataset active.
 - `GET /api/v1/stocks/{ticker}/fundamental-recommendation/history/{id}`: bản lịch sử nguyên gốc; ID phải thuộc đúng mã/dataset.

@@ -7,6 +7,7 @@ import ReportRecommendation from "./recommendation";
 import { CandleChart, FinancialTrend } from "./print-charts";
 import type { Report } from "./types";
 import { BRAND } from "@/lib/brand";
+import ResearchDocument from "@/features/recommendations/research-document";
 
 function Section({
   n,
@@ -172,7 +173,13 @@ export default function ReportDocument({ data: d }: { data: Report }) {
         ))}
       </div>
       <Section n="01" title="Khuyến nghị đầu tư">
-        <ReportRecommendation data={d.recommendation} />
+        <ReportRecommendation
+          data={d.recommendation}
+          showNarrative={!d.research_commentary}
+        />
+        {d.research_commentary && (
+          <ResearchDocument report={d.research_commentary} print />
+        )}
       </Section>
       <Section n="02" title="Diễn biến giá và điểm đọc từ dữ liệu">
         <ul>

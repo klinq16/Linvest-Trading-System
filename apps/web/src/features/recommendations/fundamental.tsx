@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/common";
 import "./fundamental.css";
 import { narrativeEmphasis, narrativeSections } from "./narrative-format";
+import ResearchPanel from "./research-panel";
 
 type Method = {
   key: string;
@@ -470,7 +471,11 @@ function AnalysisView({
           </div>
         </>
       )}
-      <NarrativeView d={d} />
+      {narrativeOnly && d.id ? (
+        <ResearchPanel ticker={d.ticker} analysisId={d.id} />
+      ) : (
+        <NarrativeView d={d} />
+      )}
       {!narrativeOnly && (
         <>
           <Panel>

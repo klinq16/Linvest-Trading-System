@@ -144,7 +144,9 @@ def test_report_and_web_use_same_analysis_and_snapshot_is_immutable(reports):
         result = client.post("/api/v1/stocks/VCB/report", json={"chart_days": 30})
         assert result.status_code == 200
         data = result.json()
-        assert data["version"] == 2
+        assert data["version"] == 3
+        assert data["research_commentary"]["analysis_id"] == live["id"]
+        assert data["research_commentary"]["source"] == "rules"
         assert data["recommendation"] == live
         assert data["recommendation"]["rating"] == "NẮM GIỮ"
         assert data["recommendation"]["total_score"] == 61

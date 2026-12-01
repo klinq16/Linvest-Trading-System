@@ -23,8 +23,10 @@ const money = (v: number | null | undefined) =>
 
 export default function ReportRecommendation({
   data: d,
+  showNarrative = true,
 }: {
   data: Report["recommendation"];
+  showNarrative?: boolean;
 }) {
   if (!d?.id)
     return (
@@ -120,7 +122,7 @@ export default function ReportRecommendation({
           </ul>
         </div>
       </div>
-      {d.narrative?.text && (
+      {showNarrative && d.narrative?.text && (
         <div className="report-narrative">
           <h3>
             Nhận định tiếng Việt ·{" "}

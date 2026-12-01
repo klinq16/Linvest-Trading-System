@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     gemini_model: str = ""
     llm_max_output_tokens: int = Field(800, ge=128, le=2000)
     llm_timeout_seconds: float = Field(20, ge=1, le=60)
+    research_generation_token: SecretStr = SecretStr("")
+    research_max_output_tokens: int = Field(6000, ge=2000, le=10000)
+    research_timeout_seconds: float = Field(90, ge=10, le=100)
+    research_daily_limit: int = Field(20, ge=1, le=1000)
     fred_api_key: SecretStr = SecretStr("")
     quarterly_import_dir: str = ""
     ml_fee_rate: float = Field(0.00125, ge=0, le=0.1)
