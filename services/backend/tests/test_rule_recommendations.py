@@ -145,7 +145,7 @@ def test_rules_api_independent_of_active_ml_model(db, monkeypatch):
     assert result.status_code == 200
     assert result.json()["status"] == "ready"
     assert "position_inputs" not in result.json()
-    assert client.get("/api/v1/stocks/FPT/rules").json()["status"] == "unsupported"
+    assert client.get("/api/v1/stocks/FPT/rules").json()["status"] == "insufficient_data"
     assert client.get("/api/v1/stocks/UNKNOWN/rules").status_code == 404
 
 

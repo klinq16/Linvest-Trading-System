@@ -23,6 +23,13 @@ Git and deployment uploads. No secrets are needed in the web bundle.
 is disabled; pages read existing narratives with the rule-based fallback. No
 scheduled collectors or analysis jobs run on Vercel in this demo.
 
+Market-wide rule backtests are available at `/backtest`, computed offline and
+published to the existing database. The 01/12/2026 run covers 1,563 requested
+symbols in 12 groups for 30/11/2023–30/11/2026; 466 meet the common-period criteria.
+The remaining 1,097 have explicit data exclusion reasons. The page supports sector
+filters, stock search, pagination, stock details and aggregated NAV. No ML model
+is required. See [market rule backtests](market-rule-backtests.md).
+
 PDF export is available. The web runs serverless Chromium at the private-token
 endpoint `/api/pdf-renderer/render`. Both snapshots and the PDF cache are stored
 in Neon (`report_snapshots`, migration 0006), so downloads survive separate

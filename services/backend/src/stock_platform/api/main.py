@@ -17,6 +17,7 @@ from stock_platform.api.reports import router as reports_router
 from stock_platform.api.recommendations import router as recommendations_router
 from stock_platform.api.fundamental import router as fundamental_router
 from stock_platform.api.ai import router as ai_router
+from stock_platform.api.backtests import router as backtests_router
 from stock_platform.integrations.ssi import ssi
 from stock_platform.modules.financials.service import (
     active_dataset,
@@ -48,6 +49,7 @@ app.include_router(reports_router)
 app.include_router(recommendations_router)
 app.include_router(fundamental_router)
 app.include_router(ai_router)
+app.include_router(backtests_router)
 
 
 @app.exception_handler(RequestValidationError)

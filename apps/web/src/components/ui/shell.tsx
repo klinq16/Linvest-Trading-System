@@ -9,6 +9,7 @@ import {
   Database,
   Layers3,
   LayoutDashboard,
+  History,
 } from "lucide-react";
 import { type ReactNode } from "react";
 import StockSearch from "@/features/stocks/search";
@@ -18,6 +19,7 @@ const links = [
   { href: "/", name: "Tổng quan", icon: LayoutDashboard },
   { href: "/thi-truong", name: "Khám phá cổ phiếu", icon: ChartNoAxesCombined },
   { href: "/nganh", name: "Phân tích ngành", icon: Layers3 },
+  { href: "/backtest", name: "Backtest quy tắc", icon: History },
   { href: "/nguon", name: "Dữ liệu & nguồn", icon: Database },
 ];
 export default function Shell({ children }: { children: ReactNode }) {

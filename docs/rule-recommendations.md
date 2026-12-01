@@ -1,6 +1,6 @@
 # Khuyến nghị theo quy tắc
 
-Tab Khuyến nghị mặc định hiển thị bộ quy tắc `trend-ema29-50-v1` cho ngân hàng. Model ML được giữ trong phần mở rộng riêng và không chặn hoạt động của quy tắc. Đây là nghiên cứu học thuật, không tự đặt lệnh và chưa chứng minh có lợi thế đầu tư.
+Tab Khuyến nghị mặc định hiển thị phân tích cơ bản. Phần mở rộng kỹ thuật dùng bộ quy tắc `trend-ema29-50-v1`, hiện hỗ trợ các ngành có dữ liệu thay vì chỉ ngân hàng. Trang `/backtest` tổng hợp cùng bộ quy tắc trên toàn danh mục; xem [backtest toàn ngành](market-rule-backtests.md). Model ML vẫn là nghiên cứu riêng cho ngân hàng và không chặn hoạt động của quy tắc. Đây là nghiên cứu học thuật, không tự đặt lệnh và chưa chứng minh có lợi thế đầu tư.
 
 ## Quy tắc cố định
 
@@ -34,7 +34,7 @@ Snapshot lưu trong `market_snapshots` với khóa `rules:TICKER`, dùng bảng 
 
 Hash còn bao gồm mã nguồn tính đặc trưng, logic quy tắc và engine. Thư mục snapshot giữ bản sao các file này cùng manifest chi phí để tái lập và tránh dùng nhầm cache sau khi sửa công thức.
 
-API: `GET /api/v1/stocks/{ticker}/rules`. Tùy chọn `entry_date=YYYY-MM-DD&entry_price=52000` để đánh giá vị thế. Phải nhập đủ cặp, ngày mua có dữ liệu, không sau phiên cuối, giá hữu hạn dương theo VND; lỗi đầu vào trả 400/422. Mã chưa biết 404; ngoài ngân hàng trả unsupported; thiếu 200 phiên trả insufficient_data. Thiếu/cũ dữ liệu không được biến thành tín hiệu mua/tiếp tục giữ. Mốc cũ >4 ngày lịch là kiểm tra sơ bộ, chưa thay thế lịch nghỉ lễ chính thức.
+API: `GET /api/v1/stocks/{ticker}/rules`. Tùy chọn `entry_date=YYYY-MM-DD&entry_price=52000` để đánh giá vị thế. Phải nhập đủ cặp, ngày mua có dữ liệu, không sau phiên cuối, giá hữu hạn dương theo VND; lỗi đầu vào trả 400/422. Mã chưa biết 404; thiếu lịch sử trả trạng thái dữ liệu chưa đủ, không còn chặn ngành ngoài ngân hàng. Thiếu/cũ dữ liệu không được biến thành tín hiệu mua/tiếp tục giữ. Mốc cũ >4 ngày lịch là kiểm tra sơ bộ, chưa thay thế lịch nghỉ lễ chính thức. Kết quả toàn ngành được ưu tiên khi có lượt đã công bố; tác vụ ML cũ không công bố lại lượt toàn ngành.
 
 ## Backtest
 

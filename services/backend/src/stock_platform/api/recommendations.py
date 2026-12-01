@@ -40,6 +40,8 @@ def rule_recommendation(
     entry_price: Annotated[float | None, Query(gt=0, le=100000000)] = None,
 ):
     from stock_platform.modules.recommendations.logic import VERSION
+    from stock_platform.modules.recommendations.market_data import DISCLAIMER as RULE_DISCLAIMER
+    from stock_platform.modules.recommendations.reads import published_stock
     from stock_platform.modules.recommendations.service import (
         holding_analysis,
         is_stale,
@@ -57,24 +59,19 @@ def rule_recommendation(
         "status": "insufficient_data",
         "signal": "wait",
         "checks": [],
-        "disclaimer": DISCLAIMER,
+        "disclaimer": RULE_DISCLAIMER,
         "session": None,
     }
-    if company_type(symbol) != "bank":
-        return {
-            **base,
-            "status": "unsupported",
-            "message": "Bộ quy tắc hiện áp dụng cho nhóm ngân hàng.",
-        }
     if (entry_date is None) != (entry_price is None):
         raise HTTPException(400, "Nhập đủ ngày mua và giá mua để đánh giá vị thế.")
     snapshot = db.get(MarketSnapshot, "rules:" + symbol.ticker)
-    if snapshot is None:
+    published = published_stock(db,symbol.ticker)
+    if published is None and snapshot is None:
         return {
             **base,
             "message": "Chưa có dữ liệu quy tắc. Chạy tác vụ cập nhật sau phiên.",
         }
-    payload = snapshot.payload
+    payload = published if published is not None else snapshot.payload
     result = {k: v for k, v in payload.items() if k != "position_inputs"}
     latest = db.scalar(
         select(func.max(DailyPrice.time)).where(DailyPrice.ticker == "VNINDEX")
@@ -85,7 +82,7 @@ def rule_recommendation(
         .where(MLRun.command.in_(["sync", "daily"]))
         .order_by(MLRun.started_at.desc())
     )
-    if sync and (
+    if not payload.get('run_id') and sync and (
         sync.status == "failed"
         or sync.payload.get("failed")
         or sync.payload.get("status") == "partial_sync"

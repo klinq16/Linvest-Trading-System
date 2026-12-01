@@ -11,6 +11,14 @@ def main():
     imp.add_argument("--dry-run", action="store_true")
     commands.add_parser("init-db")
     commands.add_parser("sync-market")
+    backtest = commands.add_parser('backtest',help='Market-wide rule backtests; no ML training')
+    backtest_commands=backtest.add_subparsers(dest='backtest_command',required=True)
+    for command in ('sync','build','daily'):
+        sub=backtest_commands.add_parser(command)
+        sub.add_argument('--workers',type=int,choices=range(1,9),default=4)
+        sub.add_argument('--history',type=int,choices=range(300,3001),default=1200)
+        sub.add_argument('--years',type=int,choices=range(1,6),default=3)
+        sub.add_argument('--force',action='store_true')
     recommendations = commands.add_parser('recommendations', help='Fundamental analysis and optional AI narrative')
     rec_commands = recommendations.add_subparsers(dest='recommendations_command', required=True)
     for command in ('sync', 'build', 'daily'):
@@ -46,7 +54,23 @@ def main():
     )
     news.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.command == 'recommendations':
+    if args.command == 'backtest':
+        from stock_platform.modules.recommendations.market_data import sync
+        from stock_platform.modules.recommendations.market import build
+        from stock_platform.modules.ml.store import lock
+        try:
+            with lock():
+                result={}
+                if args.backtest_command in ('sync','daily'):
+                    result['sync']=sync(args.workers,args.history,args.force)
+                if args.backtest_command in ('build','daily'):
+                    result['backtest']=build(args.years)
+            print(json.dumps(result,ensure_ascii=True),flush=True)
+            raise SystemExit(0)
+        except Exception as exc:
+            print(json.dumps({'status':'failed','error_type':type(exc).__name__}),flush=True)
+            raise SystemExit(1) from None
+    elif args.command == 'recommendations':
         from stock_platform.modules.fundamental.jobs import execute
         try:
             result = execute(args)

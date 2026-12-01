@@ -10,11 +10,9 @@ from sqlalchemy import select
 from stock_platform.modules.ml.backtest import performance, simulate
 from stock_platform.modules.ml.features import DEFAULT_COSTS, dataset
 from stock_platform.modules.ml.store import (
-    DISCLAIMER,
     ROOT,
     VN,
     clean,
-    load_prices,
     now,
     progress,
 )
@@ -22,6 +20,7 @@ from stock_platform.persistence.database import Session
 from stock_platform.persistence.models import DailyPrice, MarketSnapshot
 
 from .logic import VERSION, entry_checks, exits, qualified
+from .market_data import DISCLAIMER, load_stored_prices as load_prices
 
 
 def rule_rows(prices):
@@ -38,7 +37,7 @@ def rule_rows(prices):
     return rows
 
 
-def make_snapshot(prices, rows, ticker, snapshot_hash):
+def make_snapshot(prices, rows, ticker, snapshot_hash, backtest_start=None, source="SSI FastConnect · nến ngày đã lưu"):
     stock = rows[rows.ticker == ticker].copy()
     if stock.empty:
         return {
@@ -68,8 +67,12 @@ def make_snapshot(prices, rows, ticker, snapshot_hash):
         for r in stock.itertuples()
     ]
     history = []
+    evaluation = stock if backtest_start is None else stock[stock.time >= pd.Timestamp(backtest_start)]
+    if evaluation.empty:
+        return {"status":"insufficient_data", "version":VERSION, "ticker":ticker,
+                "message":"Không đủ lịch sử hợp lệ trong kỳ backtest đã chọn.", "checks":[], "disclaimer":DISCLAIMER}
     for mode in ("rule_v1", "hold"):
-        result = simulate(prices, stock, mode=mode, capital=1e8)
+        result = simulate(prices, evaluation, mode=mode, capital=1e8)
         history.append(
             (
                 mode,
@@ -79,7 +82,7 @@ def make_snapshot(prices, rows, ticker, snapshot_hash):
     benchmark = prices[prices.ticker == "VNINDEX"].copy()
     benchmark["time"] = pd.to_datetime(benchmark.time)
     benchmark = benchmark[
-        (benchmark.time >= stock.time.min()) & (benchmark.time <= stock.time.max())
+        (benchmark.time >= evaluation.time.min()) & (benchmark.time <= evaluation.time.max())
     ]
     return clean(
         {
@@ -88,7 +91,7 @@ def make_snapshot(prices, rows, ticker, snapshot_hash):
             "status": "ready" if ready else "insufficient_data",
             "session": str(last.time.date()),
             "created_at": now(),
-            "source": "SSI FastConnect · nến ngày đã lưu",
+            "source": source,
             "signal": "buy"
             if ready and bool(last.rule_entry) and bar.volume > 0
             else "wait",
@@ -106,8 +109,8 @@ def make_snapshot(prices, rows, ticker, snapshot_hash):
             "position_inputs": points,
             "backtest": {
                 "version": VERSION,
-                "start": str(stock.time.min().date()),
-                "end": str(stock.time.max().date()),
+                "start": str(evaluation.time.min().date()),
+                "end": str(evaluation.time.max().date()),
                 "capital": 1e8,
                 "costs": DEFAULT_COSTS,
                 "snapshot_hash": snapshot_hash,

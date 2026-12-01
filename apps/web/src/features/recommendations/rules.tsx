@@ -86,7 +86,7 @@ export default function RuleRecommendations({ ticker }: { ticker: string }) {
   const verdict = !d
     ? "Đang tải quy tắc…"
     : d.status === "unsupported"
-      ? "Ngoài phạm vi ngân hàng"
+      ? "Ngoài phạm vi dữ liệu"
       : d.stale
         ? "Dữ liệu cũ · tạm dừng tín hiệu"
         : !ready
@@ -107,7 +107,7 @@ export default function RuleRecommendations({ ticker }: { ticker: string }) {
           <div>
             <h2>Khuyến nghị theo quy tắc</h2>
             <p className="footnote">
-              Nhóm ngân hàng · Nến ngày · Không phụ thuộc model ML
+              Các ngành · Nến ngày · Không phụ thuộc model ML
             </p>
           </div>
           <Badge tone="blue">{d?.version ?? "EMA29 / EMA50"}</Badge>

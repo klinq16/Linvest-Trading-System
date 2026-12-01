@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
 import { Badge, Panel, State } from "@/components/ui/common";
@@ -338,7 +339,12 @@ export default function RecommendationPanel({ ticker }: { ticker: string }) {
     <>
       <FundamentalRecommendations key={ticker} ticker={ticker} />
       <details className="rule-ml-details">
-        <summary>Tín hiệu kỹ thuật và đánh giá vị thế ngân hàng</summary>
+        <summary>Tín hiệu kỹ thuật, đánh giá vị thế và backtest</summary>
+        <p>
+          <Link className="text-link" href="/backtest">
+            Xem backtest toàn ngành
+          </Link>
+        </p>
         <RuleRecommendations ticker={ticker} />
       </details>
       <details className="rule-ml-details">

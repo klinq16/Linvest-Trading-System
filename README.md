@@ -20,8 +20,11 @@ Từ tổng quan VN-Index đến số liệu của từng doanh nghiệp, Linves
 | Tổng hợp nghiên cứu | Tạo báo cáo theo mã cổ phiếu, xem kịch bản định giá P/E, P/B do bạn nhập, lưu bản chụp và xuất Excel hoặc PDF. |
 | Khuyến nghị cơ bản | Xem sáu mức xếp hạng, điểm thành phần, phương pháp định giá, ba kịch bản, thử giả định và lịch sử theo mã. |
 | Nhận định tiếng Việt | AI OpenAI/Gemini tùy chọn diễn giải bằng chứng đã tính; khi không khả dụng, dùng nhận xét bằng quy tắc. |
+| Backtest quy tắc toàn ngành | Xem kết quả từng mã, tổng hợp ngành và toàn danh mục; so sánh mua–giữ/VN-Index, công bố độ phủ và chi phí, không cần model ML. |
 
 Thiết lập dữ liệu, migration, tác vụ cập nhật và AI: [Khuyến nghị cơ bản](docs/fundamental-recommendations.md). AI mặc định tắt; dữ liệu quý chưa có thì phân tích dùng BCTC năm FY và ghi rõ kỳ.
+
+Backtest kỹ thuật đa ngành, dữ liệu đầu vào và tác vụ tính toán: [Backtest quy tắc toàn ngành](docs/market-rule-backtests.md). Đây là mô phỏng bộ quy tắc kỹ thuật, chưa phải backtest nhãn khuyến nghị cơ bản/giá mục tiêu.
 
 ## Cách sử dụng
 

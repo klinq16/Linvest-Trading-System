@@ -1,0 +1,585 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Badge, Panel, SectionTitle, State } from "@/components/ui/common";
+import { useApi } from "@/lib/api/client";
+import { date, number, percent } from "@/lib/format";
+import "./market.css";
+
+type Stats = {
+  return: number;
+  cagr: number;
+  sharpe: number;
+  max_drawdown: number;
+  trades?: number;
+  win_rate?: number | null;
+  open_positions?: number;
+};
+type Equity = { time: string; rule_v1: number; hold: number };
+type Results = {
+  status: string;
+  count: number;
+  results: Record<string, Stats>;
+  equity?: Equity[];
+  capital?: number;
+};
+type Sector = Results & {
+  sector: string;
+  requested: number;
+  excluded: number;
+  start: string;
+  end: string;
+  exclusions: Record<string, number>;
+};
+type Report = {
+  status?: string;
+  message?: string;
+  run_id: string;
+  version: string;
+  created_at: string;
+  start: string;
+  end: string;
+  requested: number;
+  eligible: number;
+  excluded: number;
+  sectors: Sector[];
+  overall: Results;
+  vnindex: Stats;
+  costs: { fee: number; tax: number; slippage: number };
+  source: string;
+  basis: string;
+  methodology: string;
+  disclaimer: string;
+  exclusions: Record<string, number>;
+};
+type Stock = {
+  ticker: string;
+  name: string;
+  sector: string;
+  industry: string;
+  exchange: string;
+  status: string;
+  eligible: boolean;
+  reason: string;
+  start: string | null;
+  end: string | null;
+  results: Record<string, Stats>;
+};
+type StockPage = {
+  items: Stock[];
+  total: number;
+  has_more: boolean;
+  offset: number;
+};
+type Detail = {
+  summary: Stock;
+  backtest?: {
+    start: string;
+    end: string;
+    results: Record<string, Stats>;
+    vnindex: Stats;
+    note: string;
+    capital: number;
+  };
+  source?: string;
+  disclaimer: string;
+  message?: string;
+};
+const reasons: Record<string, string> = {
+  ready: "Đủ cùng kỳ",
+  no_data: "Chưa có giá",
+  failed: "Lỗi nguồn giá",
+  stale_price: "Thiếu phiên cuối",
+  insufficient_history: "Lịch sử ngắn",
+  insufficient_indicators: "Thiếu chỉ báo",
+  insufficient_data: "Chưa đủ dữ liệu",
+  calculation_failed: "Chưa tính được",
+};
+
+function StatsTable({
+  results,
+  benchmark,
+}: {
+  results: Record<string, Stats>;
+  benchmark?: Stats;
+}) {
+  const rows: [string, Stats][] = Object.entries(results);
+  if (benchmark) rows.push(["vnindex", benchmark]);
+  return (
+    <div className="backtest-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Phương án</th>
+            <th>Lợi suất</th>
+            <th>CAGR</th>
+            <th>Sharpe</th>
+            <th>Sụt giảm lớn nhất</th>
+            <th>GD hoàn tất</th>
+            <th>Tỷ lệ thắng</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([key, s]) => (
+            <tr key={key}>
+              <th scope="row">
+                {key === "rule_v1"
+                  ? "Quy tắc EMA / MACD / RSI"
+                  : key === "hold"
+                    ? "Mua và giữ sau chi phí"
+                    : "VN-Index · chỉ số giá"}
+              </th>
+              <td>{percent(s.return)}</td>
+              <td>{percent(s.cagr)}</td>
+              <td>{number(s.sharpe, 2)}</td>
+              <td>{percent(s.max_drawdown)}</td>
+              <td>{number(s.trades)}</td>
+              <td>{percent(s.win_rate)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function StockDetail({
+  ticker,
+  run,
+  close,
+}: {
+  ticker: string;
+  run: string;
+  close: () => void;
+}) {
+  useEffect(() => {
+    document.querySelector(".backtest-detail")?.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [ticker]);
+  const result = useApi<Detail>(
+    `/api/v1/backtests/rules/stocks/${encodeURIComponent(ticker)}?run_id=${run}`,
+  );
+  const d = result.data;
+  return (
+    <Panel className="backtest-detail">
+      <SectionTitle
+        title={`Backtest ${ticker}`}
+        action={
+          <button className="button" onClick={close}>
+            Đóng chi tiết
+          </button>
+        }
+      />
+      <State loading={result.loading} error={result.error} />
+      {d && (
+        <>
+          <p>
+            {d.summary.name} · {d.summary.sector}
+          </p>
+          <p className="footnote">
+            {date(d.backtest?.start)} – {date(d.backtest?.end)} · Vốn{" "}
+            {number((d.backtest?.capital ?? 1e8) / 1e6)} triệu VND
+          </p>
+          {d.message && <p className="notice">{d.message}</p>}
+          {d.backtest ? (
+            <StatsTable
+              results={d.backtest.results}
+              benchmark={d.backtest.vnindex}
+            />
+          ) : (
+            <p>Chưa đủ lịch sử để chạy backtest cho mã này.</p>
+          )}
+          <p className="footnote">{d.backtest?.note}</p>
+          <p className="footnote">
+            {d.source} · {d.disclaimer}
+          </p>
+          <Link
+            className="text-link"
+            href={`/stock/${ticker}?tab=recommendation`}
+          >
+            Mở phân tích và đánh giá vị thế {ticker}
+          </Link>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+export default function MarketBacktest() {
+  const report = useApi<Report>("/api/v1/backtests/rules");
+  const d = report.data;
+  const [sector, setSector] = useState("");
+  const [scope, setScope] = useState("all");
+  const [draft, setDraft] = useState("");
+  const [query, setQuery] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const run = d?.run_id;
+  const detail = useApi<Sector>(
+    run && sector
+      ? `/api/v1/backtests/rules/sector?name=${encodeURIComponent(sector)}&run_id=${run}`
+      : null,
+  );
+  const params = new URLSearchParams({
+    run_id: run || "",
+    sector,
+    q: query,
+    scope,
+    limit: "50",
+    offset: String(offset),
+  });
+  const stocks = useApi<StockPage>(
+    run ? `/api/v1/backtests/rules/stocks?${params}` : null,
+  );
+  const active = sector ? detail.data : d?.overall;
+  function chooseSector(value: string) {
+    setSector(value);
+    setOffset(0);
+    setSelected(null);
+  }
+  function search(event: FormEvent) {
+    event.preventDefault();
+    setQuery(draft.trim().toUpperCase());
+    setOffset(0);
+    setSelected(null);
+  }
+  return (
+    <div className="page-stack market-backtest">
+      <div className="page-heading">
+        <div>
+          <div className="breadcrumb">Nghiên cứu / Backtest</div>
+          <h1>Kiểm tra quy tắc trên các ngành.</h1>
+          <p>
+            EMA29/EMA50, MACD, RSI và thanh khoản. Xem kết quả từng mã và tổng
+            hợp các mã có đủ cùng kỳ.
+          </p>
+        </div>
+        <Badge tone="blue">Quy tắc cố định · Không dùng ML</Badge>
+      </div>
+      <State loading={report.loading} error={report.error} />
+      {d?.status === "pending" && (
+        <Panel>
+          <p>{d.message}</p>
+        </Panel>
+      )}
+      {d && run && (
+        <>
+          <Panel>
+            <div className="backtest-coverage">
+              <div>
+                <span>Mã trong danh mục</span>
+                <strong>{number(d.requested)}</strong>
+              </div>
+              <div>
+                <span>Đủ cùng kỳ so sánh</span>
+                <strong>{number(d.eligible)}</strong>
+              </div>
+              <div>
+                <span>Chưa đủ / bị loại</span>
+                <strong>{number(d.excluded)}</strong>
+              </div>
+              <div>
+                <span>Phiên kết thúc</span>
+                <strong>{date(d.end)}</strong>
+              </div>
+            </div>
+            <p className="footnote">
+              {date(d.start)} – {date(d.end)} · Tính {date(d.created_at)} ·{" "}
+              {d.source}
+            </p>
+            <p className="footnote">{d.basis}</p>
+            <p className="footnote">
+              Phí mỗi chiều {number(d.costs.fee * 100, 3)}%, thuế bán{" "}
+              {number(d.costs.tax * 100, 3)}%, trượt giá mỗi chiều{" "}
+              {number(d.costs.slippage * 100, 3)}%.
+            </p>
+            <p>{d.methodology}</p>
+            <details>
+              <summary>Xem lý do loại khỏi tổng hợp</summary>
+              <ul>
+                {Object.entries(d.exclusions).map(([key, n]) => (
+                  <li key={key}>
+                    {reasons[key] || key}: {number(n)} mã
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </Panel>
+          <Panel>
+            <div className="backtest-controls">
+              <label>
+                Ngành
+                <select
+                  value={sector}
+                  onChange={(e) => chooseSector(e.target.value)}
+                >
+                  <option value="">Toàn bộ ngành</option>
+                  {d.sectors.map((s) => (
+                    <option key={s.sector} value={s.sector}>
+                      {s.sector} ({s.count}/{s.requested})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Độ phủ danh sách
+                <select
+                  value={scope}
+                  onChange={(e) => {
+                    setScope(e.target.value);
+                    setOffset(0);
+                  }}
+                >
+                  <option value="all">Tất cả mã</option>
+                  <option value="eligible">Đủ cùng kỳ</option>
+                  <option value="excluded">Chưa đủ / bị loại</option>
+                </select>
+              </label>
+              <form onSubmit={search}>
+                <label>
+                  Tìm mã trong danh sách
+                  <input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Ví dụ: FPT"
+                    maxLength={20}
+                  />
+                </label>
+                <button className="button" type="submit">
+                  Tìm
+                </button>
+              </form>
+            </div>
+          </Panel>
+          <Panel>
+            <SectionTitle
+              title={sector ? `Tổng hợp ngành ${sector}` : "Tổng hợp các ngành"}
+              sub="Vốn ban đầu bằng nhau cho từng mã, không tái cân bằng"
+            />
+            {sector && <State loading={detail.loading} error={detail.error} />}
+            {active?.count ? (
+              <>
+                <StatsTable results={active.results} benchmark={d.vnindex} />
+                {!!active.equity?.length && (
+                  <div
+                    className="backtest-equity"
+                    role="img"
+                    aria-label="Đường vốn quy tắc và mua giữ, chuẩn hóa vốn ban đầu 100"
+                  >
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart
+                        data={active.equity}
+                        margin={{ top: 14, right: 12, left: 0, bottom: 8 }}
+                      >
+                        <CartesianGrid stroke="#e9eef5" vertical={false} />
+                        <XAxis
+                          dataKey="time"
+                          tickFormatter={(v) => date(String(v))}
+                          minTickGap={60}
+                          tick={{ fontSize: 11 }}
+                        />
+                        <YAxis
+                          width={54}
+                          domain={["auto", "auto"]}
+                          tick={{ fontSize: 11 }}
+                          tickFormatter={(v) => number(Number(v), 0)}
+                        />
+                        <Tooltip
+                          labelFormatter={(v) => date(String(v))}
+                          formatter={(v) => number(Number(v), 2)}
+                        />
+                        <Legend />
+                        <Line
+                          name="Quy tắc"
+                          type="linear"
+                          dataKey="rule_v1"
+                          stroke="#315be8"
+                          dot={false}
+                          strokeWidth={2}
+                          isAnimationActive={false}
+                        />
+                        <Line
+                          name="Mua và giữ"
+                          type="linear"
+                          dataKey="hold"
+                          stroke="#118575"
+                          dot={false}
+                          strokeWidth={2}
+                          isAnimationActive={false}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+                <p className="footnote">
+                  {active.count} mã · Vốn ban đầu{" "}
+                  {number((active.capital ?? 0) / 1e9, 2)} tỷ VND. Tỷ lệ thắng
+                  tính theo số giao dịch hoàn tất; drawdown tính từ đường vốn
+                  tổng hợp. Vị thế còn mở được định giá theo giá đóng cửa, chưa
+                  trừ chi phí thoát giả định.
+                </p>
+              </>
+            ) : (
+              active &&
+              !detail.loading && (
+                <p className="notice">
+                  Ngành này chưa có mã đủ dữ liệu cho kỳ so sánh chung.
+                </p>
+              )
+            )}
+          </Panel>
+          <Panel>
+            <SectionTitle
+              title="So sánh theo ngành"
+              sub="Cùng kỳ và cùng bộ quy tắc; các mã thiếu dữ liệu được công bố riêng"
+            />
+            <div className="backtest-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ngành</th>
+                    <th>Đủ / tổng</th>
+                    <th>Lợi suất quy tắc</th>
+                    <th>Mua và giữ</th>
+                    <th>Sụt giảm lớn nhất</th>
+                    <th>GD hoàn tất</th>
+                    <th>Tỷ lệ thắng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.sectors.map((s) => (
+                    <tr
+                      key={s.sector}
+                      className={s.sector === sector ? "selected" : ""}
+                    >
+                      <th scope="row">
+                        <button
+                          className="backtest-sector-link"
+                          onClick={() => chooseSector(s.sector)}
+                        >
+                          {s.sector}
+                        </button>
+                      </th>
+                      <td>
+                        {s.count}/{s.requested}
+                      </td>
+                      <td>{percent(s.results.rule_v1?.return)}</td>
+                      <td>{percent(s.results.hold?.return)}</td>
+                      <td>{percent(s.results.rule_v1?.max_drawdown)}</td>
+                      <td>{number(s.results.rule_v1?.trades)}</td>
+                      <td>{percent(s.results.rule_v1?.win_rate)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+          <Panel>
+            <SectionTitle
+              title="Kết quả từng cổ phiếu"
+              sub={
+                stocks.data
+                  ? `${number(stocks.data.total)} mã theo bộ lọc · 50 mã mỗi trang`
+                  : "Đang đọc kết quả đã tính"
+              }
+            />
+            <State loading={stocks.loading} error={stocks.error} />
+            <div className="backtest-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mã / doanh nghiệp</th>
+                    <th>Ngành</th>
+                    <th>Độ phủ</th>
+                    <th>Lợi suất</th>
+                    <th>Sụt giảm lớn nhất</th>
+                    <th>GD hoàn tất</th>
+                    <th>Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stocks.data?.items.map((s) => (
+                    <tr key={s.ticker}>
+                      <th scope="row">
+                        <Link href={`/stock/${s.ticker}?tab=recommendation`}>
+                          {s.ticker}
+                        </Link>
+                        <small>{s.name}</small>
+                      </th>
+                      <td>{s.sector}</td>
+                      <td>
+                        <span
+                          className={`backtest-state ${s.eligible ? "ready" : "excluded"}`}
+                        >
+                          {reasons[s.reason] || s.reason}
+                        </span>
+                      </td>
+                      <td>{percent(s.results.rule_v1?.return)}</td>
+                      <td>{percent(s.results.rule_v1?.max_drawdown)}</td>
+                      <td>{number(s.results.rule_v1?.trades)}</td>
+                      <td>
+                        <button
+                          className="button"
+                          onClick={() => setSelected(s.ticker)}
+                        >
+                          Xem {s.ticker}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {stocks.data?.items.length === 0 && <p>Không có mã khớp bộ lọc.</p>}
+            <div className="backtest-pagination">
+              <button
+                className="button"
+                disabled={offset === 0 || stocks.loading}
+                onClick={() => setOffset(Math.max(0, offset - 50))}
+              >
+                Trang trước
+              </button>
+              <span>Trang {Math.floor(offset / 50) + 1}</span>
+              <button
+                className="button"
+                disabled={!stocks.data?.has_more || stocks.loading}
+                onClick={() => setOffset(offset + 50)}
+              >
+                Trang sau
+              </button>
+            </div>
+          </Panel>
+          {selected && (
+            <StockDetail
+              key={`${run}:${selected}`}
+              ticker={selected}
+              run={run}
+              close={() => setSelected(null)}
+            />
+          )}
+          <p className="backtest-disclaimer">{d.disclaimer}</p>
+          <p className="footnote">
+            Lượt tính {run} · {d.version}. Kết quả là mô phỏng trên lịch sử,
+            chưa phải kiểm chứng ngoài mẫu độc lập. Không thay đổi bộ khuyến
+            nghị cơ bản MUA/BÁN hay giá mục tiêu.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
