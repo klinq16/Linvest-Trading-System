@@ -82,6 +82,8 @@ Bộ tính lưu kết quả xác định trước, sau đó AI chỉ biên tập
 
 Mỗi bản phân tích mới được đánh dấu đã thử trước khi gọi AI; tiến trình bị gián đoạn không tự gọi lại và tính phí lặp cho bản đó. Hash công thức/đầu vào ngăn tạo bản trùng. Đổi model hay bật AI không tự biên tập lại bản cũ; lần phân tích có đầu vào mới sẽ dùng cấu hình mới. Hai tab đọc cùng kết quả đã lưu, không gọi AI khi mở trang, đổi tab hoặc thử giả định. Lịch sử không dựng ngược quá khứ.
 
+Nếu bản mới nhất của một mã bị bỏ qua bước AI vì `disabled` hoặc `unconfigured`, chủ ứng dụng có thể chạy `python -m stock_platform.runtime.cli recommendations narrate --ticker VCB` để hoàn tất bước diễn giải đúng một lần sau khi đã cấu hình key. Lệnh chỉ bổ sung narrative của bản phân tích sẵn có; giữ nguyên ID, thời điểm phân tích, dữ liệu, điểm, giá mục tiêu và nhãn. Chỉ chọn bản mới nhất trong dataset active có trạng thái phân tích `ready`. Claim trạng thái `attempted` có điều kiện được commit trước khi gọi API, ngăn hai tiến trình gọi trùng. Không thử lại bản đã gọi AI, kể cả timeout, nội dung không hợp lệ hoặc tiến trình gián đoạn. Không có endpoint công khai gọi sinh nội dung. Nội dung lịch sử phân tích vẫn giữ nguyên; bước AI từng bị bỏ qua có thể được hoàn tất bằng lệnh chủ động này.
+
 ## API và kiểm tra
 
 - `GET /api/v1/stocks/{ticker}/fundamental-recommendation`: bản mới nhất, có kiểm tra stale khi đọc.

@@ -148,9 +148,9 @@ function NarrativeView({ d }: { d: Analysis }) {
   const n = d.narrative;
   const pending = ["pending", "attempted"].includes(n.status);
   const explanation: Record<string, string> = {
-    disabled: "AI đang tắt. Hệ thống hiển thị nhận xét bằng quy tắc.",
+    disabled: "AI chưa được bật khi tạo bản nhận định này. Bật kết nối không tự tạo lại nội dung đã lưu; hiện hiển thị nhận xét bằng quy tắc.",
     unconfigured:
-      "AI chưa được cấu hình đầy đủ. Nhận xét bằng quy tắc vẫn sẵn sàng.",
+      "Khi tạo bản nhận định này, AI chưa được cấu hình đầy đủ. Hiện hiển thị nhận xét bằng quy tắc đã lưu.",
     provider_error:
       "Dịch vụ AI chưa trả kết quả. Hệ thống dùng nhận xét bằng quy tắc.",
     invalid_output:

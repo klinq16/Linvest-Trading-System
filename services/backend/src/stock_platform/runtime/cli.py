@@ -21,6 +21,7 @@ def main():
         sub.add_argument('--force',action='store_true')
     recommendations = commands.add_parser('recommendations', help='Fundamental analysis and optional AI narrative')
     rec_commands = recommendations.add_subparsers(dest='recommendations_command', required=True)
+    rec_commands.add_parser('narrate', help='Complete a previously skipped AI narrative once').add_argument('--ticker', required=True)
     for command in ('sync', 'build', 'daily'):
         sub = rec_commands.add_parser(command)
         sub.add_argument('--ticker')

@@ -7,7 +7,8 @@ from pathlib import Path
 
 import httpx
 import pandas as pd
-from sqlalchemy import select
+from sqlalchemy import select, update
+
 from stock_platform.core.settings import PROJECT_ROOT, settings
 from stock_platform.integrations.ssi import ssi
 from stock_platform.modules.financials.service import active_dataset, company_type
@@ -19,6 +20,7 @@ from stock_platform.persistence.models import (
     FinancialQuarter,
     MarketSnapshot,
     PriceRevision,
+    ResearchAnalysis,
     Symbol,
 )
 
@@ -27,7 +29,7 @@ from .data.macro import INDICATORS
 from .data.vci_quarterly import (
     validate,
 )
-from .narrative import narrate
+from .narrative import configured, narrate
 from .service import KINDS, formula_version, load_context, persist
 
 ROOT = PROJECT_ROOT / "data" / "recommendations"
@@ -459,9 +461,66 @@ def build(ticker=None, limit=None):
     }
 
 
+def narrate_existing(ticker):
+    """Complete a skipped AI step once, without changing analytical history."""
+    _, model, key = configured()
+    if not settings.llm_enabled or not model or not key:
+        raise ValueError(
+            "AI must be enabled and configured before generating a narrative"
+        )
+    with Session() as db:
+        ds = active_dataset(db)
+        if not ds:
+            raise ValueError("No active dataset")
+        row = db.scalar(
+            select(ResearchAnalysis)
+            .where(
+                ResearchAnalysis.dataset_id == ds.id,
+                ResearchAnalysis.ticker == ticker.upper(),
+            )
+            .order_by(ResearchAnalysis.created_at.desc(), ResearchAnalysis.id.desc())
+            .limit(1)
+        )
+        if row is None:
+            raise ValueError("No existing analysis for ticker")
+        result = {"ticker": row.ticker, "id": row.id}
+        if row.payload.get("status") != "ready":
+            return {**result, "status": "skipped", "reason": "analysis_not_ready"}
+        claimed = db.execute(
+            update(ResearchAnalysis)
+            .where(
+                ResearchAnalysis.id == row.id,
+                ResearchAnalysis.narrative["status"]
+                .as_string()
+                .in_(("disabled", "unconfigured")),
+            )
+            .values(narrative={**row.narrative, "status": "attempted"})
+            .execution_options(synchronize_session=False)
+        ).rowcount
+        payload = row.payload
+        db.commit()  # Release the connection and claim before any paid request.
+        if not claimed:
+            return {**result, "status": "skipped", "reason": "already_attempted"}
+        completed = narrate(payload)
+        db.execute(
+            update(ResearchAnalysis)
+            .where(ResearchAnalysis.id == result["id"])
+            .values(narrative=completed)
+            .execution_options(synchronize_session=False)
+        )
+        db.commit()
+        return {**result, "status": completed["status"], "source": completed["source"]}
+
+
 def execute(args):
     # Shared collection lock coordinates SSI access with the existing ML task.
     with lock():
+        if args.recommendations_command == "narrate":
+            result = narrate_existing(args.ticker)
+            return {
+                "status": "ok" if result["status"] in ("ready", "skipped") else "partial",
+                "result": result,
+            }
         if args.recommendations_command == "sync":
             return sync(args.ticker, args.full, args.limit)
         if args.recommendations_command == "build":

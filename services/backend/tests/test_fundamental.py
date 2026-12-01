@@ -586,3 +586,50 @@ def test_ai_disabled_or_unconfigured_never_calls_provider(panel, monkeypatch):
     monkeypatch.setattr(settings, "llm_provider", "gemini")
     monkeypatch.setattr(settings, "gemini_model", "")
     assert narrative.narrate(payload)["status"] == "unconfigured"
+
+
+@pytest.mark.parametrize("initial", ["disabled", "unconfigured"])
+def test_complete_skipped_narrative_once_preserves_analysis(
+    panel, monkeypatch, initial
+):
+    row_id = jobs.build("FPT")["results"][0]["id"]
+    with panel() as db:
+        row = db.get(ResearchAnalysis, row_id)
+        row.narrative = {**row.narrative, "status": initial}
+        original = copy.deepcopy(
+            (row.payload, row.inputs, row.input_hash, row.created_at)
+        )
+        db.commit()
+    monkeypatch.setattr(settings, "llm_enabled", True)
+    monkeypatch.setattr(jobs, "configured", lambda: ("openai", "model", "fake"))
+    calls = []
+
+    def generate(payload):
+        with panel() as db:
+            assert db.get(ResearchAnalysis, row_id).narrative["status"] == "attempted"
+        calls.append(payload)
+        return {"source": "ai", "status": "ready", "text": "Nhận định đã diễn giải."}
+
+    monkeypatch.setattr(jobs, "narrate", generate)
+    assert jobs.narrate_existing("FPT")["status"] == "ready"
+    assert jobs.narrate_existing("FPT")["reason"] == "already_attempted"
+    assert len(calls) == 1
+    with panel() as db:
+        row = db.get(ResearchAnalysis, row_id)
+        assert (row.payload, row.inputs, row.input_hash, row.created_at) == original
+        assert db.scalar(select(func.count()).select_from(ResearchAnalysis)) == 1
+
+
+@pytest.mark.parametrize(
+    "initial", ["attempted", "provider_error", "invalid_output", "ready"]
+)
+def test_complete_narrative_does_not_retry_paid_attempt(panel, monkeypatch, initial):
+    row_id = jobs.build("FPT")["results"][0]["id"]
+    with panel() as db:
+        row = db.get(ResearchAnalysis, row_id)
+        row.narrative = {**row.narrative, "status": initial}
+        db.commit()
+    monkeypatch.setattr(settings, "llm_enabled", True)
+    monkeypatch.setattr(jobs, "configured", lambda: ("openai", "model", "fake"))
+    monkeypatch.setattr(jobs, "narrate", lambda *args: pytest.fail("must not call"))
+    assert jobs.narrate_existing("FPT")["reason"] == "already_attempted"
