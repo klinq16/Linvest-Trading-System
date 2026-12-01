@@ -95,3 +95,40 @@ export function Term({ k, children }: { k: string; children?: ReactNode }) {
 export function PagePurpose({ children }: { children: ReactNode }) {
   return <p className="page-purpose">{children}</p>;
 }
+
+// Up/down value with arrow, colour and a spoken label, so the direction never
+// depends on colour alone. `value` is a fraction (0.0123 = 1,23%) unless
+// `points` is set, in which case it is already in percent units.
+export function Change({
+  value,
+  points = false,
+  digits = 2,
+  pill = false,
+}: {
+  value: number | null | undefined;
+  points?: boolean;
+  digits?: number;
+  pill?: boolean;
+}) {
+  if (value == null || !Number.isFinite(value))
+    return <span className="change flat">—</span>;
+  const pct = points ? value : value * 100;
+  const dir = pct > 0.005 ? "up" : pct < -0.005 ? "down" : "flat";
+  const text = new Intl.NumberFormat("vi-VN", {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: Math.min(digits, 1),
+  }).format(Math.abs(pct));
+  const arrow = dir === "up" ? "▲" : dir === "down" ? "▼" : "■";
+  const word = dir === "up" ? "tăng" : dir === "down" ? "giảm" : "đứng giá";
+  return (
+    <span
+      className={`change ${dir}${pill ? " pill" : ""}`}
+      aria-label={`${word} ${text}%`}
+    >
+      <span aria-hidden="true">
+        {arrow} {dir === "down" ? "−" : dir === "up" ? "+" : ""}
+        {text}%
+      </span>
+    </span>
+  );
+}

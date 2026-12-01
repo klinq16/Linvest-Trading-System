@@ -3,7 +3,13 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApi } from "@/lib/api/client";
 import { number, date } from "@/lib/format";
-import { Panel, SectionTitle, State, Empty } from "@/components/ui/common";
+import {
+  Change,
+  Empty,
+  Panel,
+  SectionTitle,
+  State,
+} from "@/components/ui/common";
 
 type Tile = {
   name?: string;
@@ -341,18 +347,8 @@ export default function SectorHeatmap() {
                           {cap(item.value)}
                         </small>
                       </span>
-                      <strong
-                        className={
-                          item.performance == null
-                            ? "muted"
-                            : item.performance >= 0
-                              ? "positive"
-                              : "negative"
-                        }
-                      >
-                        {item.performance == null
-                          ? "—"
-                          : performance(item.performance)}
+                      <strong>
+                        <Change value={item.performance} points digits={1} />
                       </strong>
                     </button>
                   ))}

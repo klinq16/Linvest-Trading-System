@@ -15,6 +15,7 @@ import {
   SectionTitle,
   State,
   Empty,
+  Change,
 } from "@/components/ui/common";
 import { number, date } from "@/lib/format";
 
@@ -81,15 +82,11 @@ export default function SSIChart({ symbol = "VNINDEX" }: { symbol?: string }) {
         <>
           <div className="ssi-price">
             <strong>{number(index.data?.price ?? latest?.close, 2)}</strong>
-            <span
-              className={
-                (index.data?.change_percent ?? latest?.change_percent ?? 0) >= 0
-                  ? "positive"
-                  : "negative"
-              }
-            >
-              {number(index.data?.change_percent ?? latest?.change_percent, 2)}%
-            </span>
+            <Change
+              value={index.data?.change_percent ?? latest?.change_percent}
+              points
+              pill
+            />
             <span className="muted">Phiên {date(history.data.as_of)}</span>
           </div>
           {history.data.bars.length ? (

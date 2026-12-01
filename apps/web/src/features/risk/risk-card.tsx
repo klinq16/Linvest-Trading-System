@@ -2,7 +2,13 @@
 import { AlertTriangle } from "lucide-react";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
-import { Panel, SectionTitle, State, Term } from "@/components/ui/common";
+import {
+  Change,
+  Panel,
+  SectionTitle,
+  State,
+  Term,
+} from "@/components/ui/common";
 
 type Level = "low" | "medium" | "high" | null;
 type Drawdown = { value: number; peak: string; trough: string } | null;
@@ -172,21 +178,20 @@ export function PerformanceChips({ ticker }: { ticker: string }) {
   const r = useApi<Risk>(`/api/v1/stocks/${ticker}/risk`);
   const returns = r.data?.returns;
   if (!returns) return null;
-  const sign = (v: number | null) =>
-    v == null ? "—" : `${v >= 0 ? "+" : ""}${percent(v)}`;
   return (
     <div className="perf-chips" aria-label="Hiệu suất giá so với VN-Index">
       {Object.entries(returns).map(([key, v]) => (
-        <div key={key} className="perf-chip">
+        <div
+          key={key}
+          className={`perf-chip ${v.stock == null ? "" : v.stock >= 0 ? "trend-up" : "trend-down"}`}
+        >
           <span>{key}</span>
-          <strong
-            className={
-              v.stock == null ? "" : v.stock >= 0 ? "positive" : "negative"
-            }
-          >
-            {sign(v.stock)}
+          <strong>
+            <Change value={v.stock} digits={1} />
           </strong>
-          <small>VN-Index {sign(v.benchmark)}</small>
+          <small>
+            VN-Index <Change value={v.benchmark} digits={1} />
+          </small>
         </div>
       ))}
       <p className="footnote">

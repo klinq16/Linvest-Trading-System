@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Layers3 } from "lucide-react";
 import { useApi } from "@/lib/api/client";
-import { PagePurpose, State, Term } from "@/components/ui/common";
-import { date, number, percent } from "@/lib/format";
+import { Change, PagePurpose, State, Term } from "@/components/ui/common";
+import { date, number } from "@/lib/format";
 
 type Heatmap = {
   state: "ready" | "pending";
@@ -91,20 +91,14 @@ export default function SectorList() {
               {m && m.performance != null ? (
                 <p>
                   Trung vị giá {PERIODS.find((p) => p.id === period)?.name}:{" "}
-                  <b className={m.performance >= 0 ? "positive" : "negative"}>
-                    {m.performance >= 0 ? "+" : ""}
-                    {percent(m.performance / 100)}
-                  </b>{" "}
+                  <Change value={m.performance} points digits={1} pill />{" "}
                   · {number(m.comparable)} mã đủ dữ liệu · vốn hóa{" "}
                   {number(m.value / 1e12, 1)} nghìn tỷ
                   {m.weighted_performance != null && (
                     <>
                       <br />
                       Theo vốn hóa:{" "}
-                      <b className={m.weighted_performance >= 0 ? "positive" : "negative"}>
-                        {m.weighted_performance >= 0 ? "+" : ""}
-                        {percent(m.weighted_performance / 100)}
-                      </b>{" "}
+                      <Change value={m.weighted_performance} points digits={1} />{" "}
                       · đóng góp{" "}
                       {m.contribution != null
                         ? `${m.contribution >= 0 ? "+" : ""}${number(m.contribution, 2)} điểm %`

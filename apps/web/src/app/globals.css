@@ -2037,3 +2037,235 @@ tbody tr:hover th {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Up / down colours (WCAG AA on white and on the tinted pill) ---- */
+:root {
+  --up: #05734d;
+  --up-bg: #e3f5ec;
+  --down: #b3263b;
+  --down-bg: #fdeaed;
+  --flat: #8a6a14;
+  --flat-bg: #fbf3df;
+}
+.positive {
+  color: var(--up);
+  font-weight: 600;
+}
+.negative {
+  color: var(--down);
+  font-weight: 600;
+}
+.change {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.change.up {
+  color: var(--up);
+}
+.change.down {
+  color: var(--down);
+}
+.change.flat {
+  color: var(--flat);
+}
+.change.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.92em;
+}
+.change.pill.up {
+  background: var(--up-bg);
+}
+.change.pill.down {
+  background: var(--down-bg);
+}
+.change.pill.flat {
+  background: var(--flat-bg);
+}
+/* Left accent on cards whose headline value moved. */
+.trend-up {
+  box-shadow: inset 3px 0 0 var(--up);
+}
+.trend-down {
+  box-shadow: inset 3px 0 0 var(--down);
+}
+
+/* ---- Intro story (first visit) ---- */
+.intro-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-y: auto;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #dfe8ff 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, #e3f5ec 0%, transparent 55%),
+    #f7f9fc;
+  color: var(--ink);
+}
+.intro-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 28px 64px;
+}
+.intro-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.intro-kicker {
+  margin-top: 40px;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.intro-layer h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.15;
+  margin: 10px 0 34px;
+  font-weight: 700;
+}
+.intro-layer h1 em {
+  font-style: normal;
+  color: var(--down);
+  text-decoration: underline wavy #f2a9b5;
+  text-underline-offset: 6px;
+}
+.intro-scenes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.intro-scenes li,
+.intro-answer {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: intro-rise 0.6s ease forwards;
+}
+.intro-scenes li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgb(23 43 66 / 6%);
+}
+.intro-scenes li svg {
+  color: var(--down);
+}
+.intro-scenes h2 {
+  font-size: 16px;
+  margin: 10px 0 8px;
+}
+.intro-scenes blockquote {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--down);
+  background: var(--down-bg);
+  border-radius: 0 8px 8px 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+.intro-scenes p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+.intro-answer {
+  margin-top: 36px;
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+}
+.intro-answer h2 {
+  font-size: clamp(20px, 2.6vw, 26px);
+  margin-bottom: 18px;
+}
+.intro-questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.intro-questions > div {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 8%);
+}
+.intro-questions span {
+  display: block;
+  color: #9fb8ff;
+  font-weight: 700;
+  font-size: 20px;
+}
+.intro-questions strong {
+  display: block;
+  margin: 4px 0;
+  font-size: 15px;
+}
+.intro-questions p {
+  margin: 0;
+  color: #c9d4e3;
+  font-size: 13px;
+}
+.intro-note {
+  margin: 18px 0 0;
+  color: #c9d4e3;
+  font-size: 12px;
+}
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 22px;
+}
+.intro-cta {
+  font-size: 16px;
+  padding: 12px 22px;
+}
+.intro-cta:focus-visible,
+.intro-secondary:focus-visible {
+  outline: 3px solid #9fb8ff;
+  outline-offset: 3px;
+}
+.intro-secondary {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@keyframes intro-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-scenes li,
+  .intro-answer {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 900px) {
+  .intro-scenes,
+  .intro-questions {
+    grid-template-columns: 1fr;
+  }
+  .intro-inner {
+    padding: 28px 18px 48px;
+  }
+}

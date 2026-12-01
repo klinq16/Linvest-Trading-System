@@ -16,6 +16,7 @@ import { useSSIIndex } from "@/features/market/ssi-chart";
 import MarketIndices from "./indices";
 import MarketComparison from "./comparison";
 import SectorHeatmap from "./heatmap";
+import IntroStory, { useIntro } from "@/features/intro/intro-story";
 
 export default function Dashboard() {
   const market = useSSIIndex();
@@ -23,8 +24,10 @@ export default function Dashboard() {
     "/api/v1/market/overview",
   );
   const list = useApi<SymbolsResponse>("/api/v1/symbols?page_size=6");
+  const intro = useIntro();
   return (
     <div className="page-stack">
+      {intro.open && <IntroStory onClose={intro.close} />}
       <div className="page-heading">
         <div>
           <div className="breadcrumb">
@@ -40,9 +43,14 @@ export default function Dashboard() {
             →<span>Định giá</span>→<span>Rủi ro</span>→<span>Báo cáo</span>
           </div>
         </div>
-        <Link className="button" href="/bat-dau">
-          <Database size={16} /> Bắt đầu từ đâu?
-        </Link>
+        <div className="heading-actions">
+          <button type="button" className="button" onClick={intro.show}>
+            Xem câu chuyện
+          </button>
+          <Link className="button primary" href="/bat-dau">
+            <Database size={16} /> Bắt đầu từ đâu?
+          </Link>
+        </div>
       </div>
       <State loading={loading} error={error} />
       <div className="status-ribbon">

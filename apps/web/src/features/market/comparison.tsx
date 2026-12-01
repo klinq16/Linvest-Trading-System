@@ -18,6 +18,7 @@ import {
   Panel,
   SectionTitle,
   State,
+  Change,
 } from "@/components/ui/common";
 import { normalizeIndices, type IndexBar } from "./comparison-data";
 
@@ -205,9 +206,8 @@ export default function MarketComparison() {
                 >
                   <i style={{ background: s.color }} />
                   {s.name}
-                  <strong className={value >= 0 ? "positive" : "negative"}>
-                    {value > 0 ? "+" : ""}
-                    {number(value, 2)}%
+                  <strong>
+                    <Change value={value} points />
                   </strong>
                 </button>
               );

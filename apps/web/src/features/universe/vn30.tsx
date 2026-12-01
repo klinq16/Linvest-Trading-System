@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
 import { DISCLAIMER, RATING_HINT, ratingLabel } from "@/lib/rating";
-import { PagePurpose, Panel, State, Term } from "@/components/ui/common";
+import { Change, PagePurpose, Panel, State, Term } from "@/components/ui/common";
 
 type Row = {
   ticker: string;
@@ -38,8 +38,6 @@ type Summary = {
 type Key = keyof Row;
 
 const hasAnalysis = (r: Row) => r.status === "ready" || r.status === "stale";
-const signed = (v: number | null) =>
-  v == null ? "—" : `${v >= 0 ? "+" : ""}${percent(v)}`;
 
 const COLUMNS: { key: Key; label: React.ReactNode; numeric?: boolean }[] = [
   { key: "ticker", label: "Mã" },
@@ -172,15 +170,17 @@ export default function VN30() {
                     </td>
                     <td className="numeric">{number(x.price, 0)}</td>
                     <td className="numeric">{number(x.target_base, 0)}</td>
-                    <td className={`numeric ${x.upside == null ? "" : x.upside >= 0 ? "positive" : "negative"}`}>
-                      {signed(x.upside)}
+                    <td className="numeric">
+                      <Change value={x.upside} digits={1} pill />
                     </td>
                     <td>{x.confidence ? x.confidence.toLowerCase() : "—"}</td>
                     <td className="numeric">{percent(x.volatility)}</td>
                     <td className="numeric negative">{percent(x.max_drawdown)}</td>
-                    <td className={`numeric ${x.return_1m == null ? "" : x.return_1m >= 0 ? "positive" : "negative"}`}>
-                      {signed(x.return_1m)}
-                      <div className="vn30-name">VN-Index {signed(x.benchmark_1m)}</div>
+                    <td className="numeric">
+                      <Change value={x.return_1m} digits={1} />
+                      <div className="vn30-name">
+                        VN-Index <Change value={x.benchmark_1m} digits={1} />
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useApi } from "@/lib/api/client";
-import { date, number, percent } from "@/lib/format";
+import { date, number } from "@/lib/format";
 import { RATING_HINT, ratingLabel } from "@/lib/rating";
-import { Panel, State, Term } from "@/components/ui/common";
+import { Change, Panel, State, Term } from "@/components/ui/common";
 import type { Analysis } from "./fundamental";
 
 const money = (v: number | null | undefined) =>
@@ -42,12 +42,8 @@ export default function ValuationSnapshot({ ticker }: { ticker: string }) {
               <span>
                 <Term k="upside">Chênh lệch</Term>
               </span>
-              <strong
-                className={
-                  (d.valuation.upside ?? 0) >= 0 ? "positive" : "negative"
-                }
-              >
-                {percent(d.valuation.upside)}
+              <strong>
+                <Change value={d.valuation.upside} digits={1} pill />
               </strong>
             </div>
           </div>

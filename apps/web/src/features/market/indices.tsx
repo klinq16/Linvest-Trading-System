@@ -11,7 +11,13 @@ import {
 } from "recharts";
 import { useApi } from "@/lib/api/client";
 import { number, date } from "@/lib/format";
-import { Panel, SectionTitle, State, Empty } from "@/components/ui/common";
+import {
+  Change,
+  Empty,
+  Panel,
+  SectionTitle,
+  State,
+} from "@/components/ui/common";
 import type { SSIIndex } from "./ssi-chart";
 
 const indices = [
@@ -103,19 +109,7 @@ export default function MarketIndices() {
                 </span>
               </span>
               <strong>{number(q?.price ?? history.at(-1)?.close, 2)}</strong>
-              <span
-                className={
-                  q?.change_percent == null
-                    ? "muted"
-                    : q.change_percent >= 0
-                      ? "positive"
-                      : "negative"
-                }
-              >
-                {q?.change_percent != null && q.change_percent > 0 ? "+" : ""}
-                {number(q?.change_percent, 2)}
-                {q?.change_percent != null ? "%" : ""}
-              </span>
+              <Change value={q?.change_percent} points pill />
               {history.length > 1 ? (
                 <svg
                   viewBox="0 0 300 78"
@@ -151,15 +145,7 @@ export default function MarketIndices() {
             <h2>{config.name}</h2>
             <div className="ssi-price">
               <strong>{number(quote?.price ?? bars.at(-1)?.close, 2)}</strong>
-              <span
-                className={
-                  (quote?.change_percent ?? 0) >= 0 ? "positive" : "negative"
-                }
-              >
-                {quote?.change_percent != null
-                  ? `${quote.change_percent > 0 ? "+" : ""}${number(quote.change_percent, 2)}%`
-                  : "—"}
-              </span>
+              <Change value={quote?.change_percent} points pill />
             </div>
           </div>
           <div
