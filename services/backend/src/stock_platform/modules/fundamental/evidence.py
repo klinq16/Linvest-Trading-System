@@ -343,6 +343,7 @@ def packet(row):
         "wacc": "Chi phí vốn bình quân",
         "growth": "Tăng trưởng lợi nhuận giả định",
         "terminal_growth": "Tăng trưởng dài hạn",
+        "bank_ke": "Chi phí vốn ngân hàng (gồm phần bù rủi ro)",
         "bank_roe": "ROE ngân hàng dùng định giá",
         "bank_g": "Tăng trưởng dài hạn ngân hàng",
     }

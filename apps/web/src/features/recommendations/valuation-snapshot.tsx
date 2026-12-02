@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useApi } from "@/lib/api/client";
-import { date, number } from "@/lib/format";
+import { date, number, percent } from "@/lib/format";
 import { RATING_HINT, ratingLabel } from "@/lib/rating";
 import { Change, Panel, State, Term } from "@/components/ui/common";
 import type { Analysis } from "./fundamental";
@@ -15,6 +15,7 @@ export default function ValuationSnapshot({ ticker }: { ticker: string }) {
   const r = useApi<Analysis>(`/api/v1/stocks/${ticker}/fundamental-recommendation`);
   const d = r.data;
   const ready = d && (d.status === "ready" || d.status === "stale") && d.valuation;
+  const lowConfidence = ready && d.valuation.confidence === "THẤP";
   return (
     <Panel>
       <State error={r.error} loading={r.loading} />
@@ -43,10 +44,24 @@ export default function ValuationSnapshot({ ticker }: { ticker: string }) {
                 <Term k="upside">Chênh lệch</Term>
               </span>
               <strong>
-                <Change value={d.valuation.upside} digits={1} pill />
+                {lowConfidence ? (
+                  <span className="muted">Chưa đủ căn cứ</span>
+                ) : (
+                  <Change value={d.valuation.upside} digits={1} pill />
+                )}
               </strong>
             </div>
           </div>
+          {lowConfidence && (
+            <p className="footnote" role="note">
+              Độ tin cậy định giá thấp
+              {d.valuation.confidence_reason
+                ? ` (${d.valuation.confidence_reason})`
+                : ""}
+              . Mức chênh lệch {percent(d.valuation.upside)} chỉ để tham khảo,
+              không đủ để kết luận giá đắt hay rẻ.
+            </p>
+          )}
           <p className="footnote">
             Bi quan {money(d.valuation.target.bear)} · lạc quan{" "}
             {money(d.valuation.target.bull)} · độ tin cậy{" "}

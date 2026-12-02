@@ -224,7 +224,10 @@ def test_upstream_gordon_golden_and_method_exclusion():
         fin, "BANK", 10000, 1e7, compute_ratios(fin, "BANK"), {}, beta=1, rf=0.03
     )
     assert {m.key for m in val.methods} == {"justified_pb"}
-    assert val.methods[0].inputs["P/B hợp lý"] == pytest.approx(0.14 / 0.06)
+    # Ke floor 12% + 2% bank premium = 14%; g capped at 6%: (20% − 6%) / (14% − 6%).
+    assert val.assumptions["bank_ke"] == pytest.approx(0.14)
+    assert val.methods[0].inputs["Ke"] == pytest.approx(0.14)
+    assert val.methods[0].inputs["P/B hợp lý"] == pytest.approx(0.14 / 0.08)
     for kind in ("SECURITIES", "INSURANCE", "REAL_ESTATE"):
         result = value_company(
             fin,
@@ -238,6 +241,36 @@ def test_upstream_gordon_golden_and_method_exclusion():
         assert not {"justified_pb", "dcf_fcff", "ev_ebitda"} & {
             m.key for m in result.methods
         }
+
+
+def test_unmapped_balance_sheet_skips_ev_methods():
+    base = {
+        "net_income_parent": [50e9] * 5,
+        "equity": [400e9] * 5,
+        "pbt": [60e9] * 5,
+        "depreciation": [20e9] * 5,
+        "cfo": [70e9] * 5,
+        "capex": [-20e9] * 5,
+    }
+    quantiles = {"pe": (8, 10, 12), "pb": (1, 1.5, 2), "ev_ebitda": (6, 8, 10)}
+
+    def keys(extra):
+        frame = pd.DataFrame({**base, **extra}, index=range(2021, 2026))
+        fin = StandardFinancials("TST", frame, "fixture")
+        val = value_company(
+            fin, "NON_FINANCIAL", 10000, 1e8, compute_ratios(fin, "NON_FINANCIAL"),
+            quantiles, beta=1, rf=0.03,
+        )
+        return {m.key for m in val.methods}, val.skipped
+
+    # VPL-like: every net-debt line is zero, so EV methods must not assume zero debt.
+    zero = {f: [0.0] * 5 for f in ("cash", "short_investments", "short_debt", "long_debt")}
+    methods, skipped = keys(zero)
+    assert not {"ev_ebitda", "dcf_fcff"} & methods
+    assert any("thiếu dữ liệu" in s for s in skipped)
+    # A real balance sheet (some cash, no borrowings) keeps both.
+    methods, _ = keys({**zero, "cash": [30e9] * 5})
+    assert {"ev_ebitda", "dcf_fcff"} <= methods
 
 
 def test_mapping_never_uses_balance_parent_equity_as_income():

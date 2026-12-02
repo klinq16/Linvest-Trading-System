@@ -171,7 +171,17 @@ export default function VN30() {
                     <td className="numeric">{number(x.price, 0)}</td>
                     <td className="numeric">{number(x.target_base, 0)}</td>
                     <td className="numeric">
-                      <Change value={x.upside} digits={1} pill />
+                      {x.confidence === "THẤP" ? (
+                        <span
+                          className="muted"
+                          title="Độ tin cậy thấp: quá ít cách tính hợp lệ hoặc kết quả lệch xa giá. Không dùng để kết luận đắt hay rẻ."
+                        >
+                          Chưa đủ căn cứ
+                          <div className="vn30-name">({percent(x.upside)})</div>
+                        </span>
+                      ) : (
+                        <Change value={x.upside} digits={1} pill />
+                      )}
                     </td>
                     <td>{x.confidence ? x.confidence.toLowerCase() : "—"}</td>
                     <td className="numeric">{percent(x.volatility)}</td>

@@ -121,6 +121,7 @@ const ASSUMPTIONS: Record<string, string> = {
   wd: "Tỷ trọng nợ",
   growth: "Tăng trưởng lợi nhuận",
   terminal_growth: "Tăng trưởng dài hạn",
+  bank_ke: "Chi phí vốn ngân hàng (gồm phần bù rủi ro)",
   bank_roe: "ROE ngân hàng",
   bank_g: "Tăng trưởng dài hạn ngân hàng",
   fcff_base: "Dòng tiền FCFF cơ sở",
@@ -553,6 +554,7 @@ function AnalysisView({
                         "wd",
                         "growth",
                         "terminal_growth",
+                        "bank_ke",
                         "bank_roe",
                         "bank_g",
                       ].includes(k)

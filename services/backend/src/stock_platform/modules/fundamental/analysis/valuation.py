@@ -340,10 +340,20 @@ def value_company(
         )
 
     if company_type == "NON_FINANCIAL" and not is_special:
-        _ev_ebitda(fin, shares, sector_quantiles, methods, res)
-        _dcf(fin, shares, price, ke, gT, g, methods, res)
+        if balance_sheet_missing(fin):
+            res.skipped.append(
+                "EV/EBITDA và DCF: bảng cân đối không có tiền, đầu tư ngắn hạn hay nợ vay "
+                "(đều trống hoặc bằng 0) — thiếu dữ liệu, không coi là doanh nghiệp không nợ."
+            )
+        else:
+            _ev_ebitda(fin, shares, sector_quantiles, methods, res)
+            _dcf(fin, shares, price, ke, gT, g, methods, res)
     if company_type == "BANK":
-        _justified_pb(ratios, bvps, ke, methods, res)
+        # Market prices VN banks below Gordon P/B for asset-quality risk the
+        # formula ignores; add a bank premium to Ke for the justified P/B only.
+        bank_ke = ke + s.get("valuation.bank_risk_premium", 0.0)
+        res.assumptions["bank_ke"] = bank_ke
+        _justified_pb(ratios, bvps, bank_ke, methods, res)
 
     # ---- gop co trong so (chuan hoa tren phuong phap tinh duoc)
     weights = s.get(f"valuation.method_weights.{company_type}", {}) or {}
@@ -399,6 +409,18 @@ def value_company(
         reasons.append("tập đoàn đa ngành, không dùng bội số ngành")
     res.confidence_reason = "; ".join(reasons)
     return res
+
+
+NET_DEBT_FIELDS = ("cash", "short_investments", "short_debt", "long_debt")
+
+
+def balance_sheet_missing(fin) -> bool:
+    """True when every net-debt line is blank or zero.
+
+    A listed company always holds some cash, so all-zero means the balance sheet
+    was not mapped (e.g. VPL in the bundle), not that net debt is zero. Using 0
+    would push EV-based values far off."""
+    return all(not fin.get(f) for f in NET_DEBT_FIELDS)
 
 
 def _ev_ebitda(fin, shares, sector_q, methods, res):
