@@ -1,5 +1,7 @@
 "use client";
+import { ShieldCheck } from "lucide-react";
 import ValuationRange from "./valuation-range";
+import { RatingPill } from "@/components/ui/rating-pill";
 
 import { useState } from "react";
 import { useApi } from "@/lib/api/client";
@@ -370,6 +372,10 @@ function Sensitivity({ d }: { d: Analysis }) {
   );
 }
 
+// Gap to fair value with its sign; neutral colour (green/red is for price moves).
+const signedGap = (v: number | null | undefined) =>
+  v == null ? "—" : `${v >= 0 ? "+" : "−"}${percent(Math.abs(v))}`;
+
 function AnalysisView({
   d,
   narrativeOnly,
@@ -389,52 +395,82 @@ function AnalysisView({
         <>
           <Panel>
             <SectionTitle
-              title="Đánh giá cơ bản tổng hợp"
-              sub={`${d.financial_period} · Giá tham chiếu ngày ${date(d.session)}`}
-              action={<RatingBadge rating={d.rating} />}
+              title="Đánh giá cơ bản"
+              sub={`${d.financial_period} · Dữ liệu giá ${date(d.session)}`}
+              action={<RatingPill code={d.rating} />}
             />
-            <div className="research-summary">
-              <div>
+            <div className="val-metrics">
+              <div className="val-metric">
                 <span>Giá tham chiếu</span>
-                <strong>{money(d.price)}</strong>
-              </div>
-              <div>
-                <span>Mục tiêu cơ sở</span>
-                <strong>{money(d.valuation.target.base)}</strong>
-              </div>
-              <div>
-                <span>Chênh lệch cơ sở</span>
-                <strong>{percent(d.valuation.upside)}</strong>
-              </div>
-              <div>
-                <span>Điểm tổng hợp</span>
                 <strong>
-                  {d.total_score == null
-                    ? "—"
-                    : `${number(d.total_score, 0)}/100`}
+                  {number(d.price, 0)} <small>đ/cp</small>
                 </strong>
               </div>
-            </div>
-            <div className="research-scenarios">
-              <span>
-                Bi quan <b>{money(d.valuation.target.bear)}</b>
-              </span>
-              <span>
-                Cơ sở <b>{money(d.valuation.target.base)}</b>
-              </span>
-              <span>
-                Lạc quan <b>{money(d.valuation.target.bull)}</b>
-              </span>
+              <div className="val-metric">
+                <span>Giá trị hợp lý cơ sở</span>
+                <strong>
+                  {number(d.valuation.target.base, 0)} <small>đ/cp</small>
+                </strong>
+              </div>
+              <div className="val-metric">
+                <span>Chênh lệch so với giá tham chiếu</span>
+                <strong>{signedGap(d.valuation.upside)}</strong>
+                <small>Theo kịch bản cơ sở</small>
+              </div>
+              <div className="val-metric">
+                <span>Điểm cơ bản tổng hợp</span>
+                <strong>
+                  {d.total_score == null ? "—" : number(d.total_score, 0)}
+                  <small>/100</small>
+                </strong>
+                <progress
+                  max={100}
+                  value={d.total_score ?? 0}
+                  aria-label="Điểm cơ bản tổng hợp"
+                />
+              </div>
             </div>
             {d.valuation.confidence !== "THẤP" && (
-              <ValuationRange
-                price={d.price}
-                bear={d.valuation.target.bear}
-                base={d.valuation.target.base}
-                bull={d.valuation.target.bull}
-              />
+              <section className="val-zone" aria-label="Vùng giá trị hợp lý">
+                <h3>Vùng giá trị hợp lý</h3>
+                <ValuationRange
+                  price={d.price}
+                  bear={d.valuation.target.bear}
+                  base={d.valuation.target.base}
+                  bull={d.valuation.target.bull}
+                />
+                <ul className="val-scenarios">
+                  {(
+                    [
+                      ["Bi quan", d.valuation.target.bear, false],
+                      ["Cơ sở", d.valuation.target.base, true],
+                      ["Lạc quan", d.valuation.target.bull, false],
+                    ] as [string, number | null, boolean][]
+                  ).map(([name, value, base]) => (
+                    <li key={name} className={base ? "is-base" : ""}>
+                      <span>{name}</span>
+                      <b>{number(value, 0)}</b>
+                      <small>
+                        {value != null && d.price
+                          ? `${signedGap(value / d.price - 1)} so với giá`
+                          : "—"}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
-            <p>{relabelText(d.reason)}</p>
+            <div className="val-confidence">
+              <ShieldCheck size={20} aria-hidden="true" />
+              <div>
+                <b>Độ tin cậy định giá</b>
+                <p>{d.valuation.confidence_reason}. Đây không phải xác suất sinh lời.</p>
+              </div>
+              <span className={`conf-badge conf-${(d.valuation.confidence || "").toLowerCase().replace(/\s+/g, "-")}`}>
+                {d.valuation.confidence ? d.valuation.confidence.charAt(0) + d.valuation.confidence.slice(1).toLowerCase() : "—"}
+              </span>
+            </div>
+            <p className="val-reason">{relabelText(d.reason)}</p>
             {d.base_rating && d.base_rating !== d.rating && (
               <p className="footnote">
                 Mức ban đầu chỉ theo chênh lệch giá: {ratingLabel(d.base_rating)}
@@ -443,10 +479,6 @@ function AnalysisView({
             )}
             <p className="footnote">
               {RATING_HINT} {DISCLAIMER}
-            </p>
-            <p className="research-explanation">
-              <b>Độ tin cậy định giá: {d.valuation.confidence}.</b>{" "}
-              {d.valuation.confidence_reason}. Đây không phải xác suất sinh lời.
             </p>
           </Panel>
           <div className="research-columns">

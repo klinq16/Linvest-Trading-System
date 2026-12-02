@@ -25,3 +25,11 @@ test("summary chips count labels in display order and map tones", () => {
   assert.equal(ratingTone("BÁN"), "high");
   assert.equal(ratingTone(undefined), "none");
 });
+
+test("scenario labels are spread so they never overlap", async () => {
+  const { spreadLabels } = await import("../src/lib/ruler.ts");
+  const out = spreadLabels([300, 310, 320]);
+  assert.ok(out[1] - out[0] >= 96 && out[2] - out[1] >= 96);
+  assert.ok(out[0] >= 40 && out[2] <= 600);
+  assert.deepEqual(spreadLabels([100, 300, 500]), [100, 300, 500]);
+});

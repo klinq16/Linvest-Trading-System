@@ -28,3 +28,15 @@ export function rulerScale(
     bandEnd: at(Math.max(bull ?? base, base)),
   };
 }
+
+// Spread label centres so neighbours stay `min` apart and inside the frame,
+// keeping them as close as possible to their own tick.
+export function spreadLabels(xs: number[], min = 96, lo = 40, hi = 600) {
+  const out = [...xs];
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i], out[i - 1] + min);
+  out[out.length - 1] = Math.min(out[out.length - 1], hi);
+  for (let i = out.length - 2; i >= 0; i--) out[i] = Math.min(out[i], out[i + 1] - min);
+  out[0] = Math.max(out[0], lo);
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i], out[i - 1] + min);
+  return out;
+}
