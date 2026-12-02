@@ -352,7 +352,7 @@ function Sensitivity({ d }: { d: Analysis }) {
                 )}
               </strong>
               <span>
-                Upside{" "}
+                Chênh lệch{" "}
                 {percent(
                   d.price
                     ? (changed ? target : (d.valuation.target.base ?? target)) /
@@ -402,7 +402,7 @@ function AnalysisView({
                 <strong>{money(d.valuation.target.base)}</strong>
               </div>
               <div>
-                <span>Upside cơ sở</span>
+                <span>Chênh lệch cơ sở</span>
                 <strong>{percent(d.valuation.upside)}</strong>
               </div>
               <div>

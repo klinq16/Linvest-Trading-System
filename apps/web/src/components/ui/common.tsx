@@ -38,6 +38,14 @@ export function State({
   loading?: boolean;
   error?: string | null;
 }) {
+  // "Not found" is an answer, not a connection problem: no retry advice.
+  if (error && /không tìm thấy|not found/i.test(error))
+    return (
+      <div className="notice error" role="alert">
+        <AlertCircle size={18} />
+        <span>{error} Kiểm tra lại mã chứng khoán hoặc tìm theo tên doanh nghiệp.</span>
+      </div>
+    );
   if (error)
     return (
       <div className="notice error" role="alert">

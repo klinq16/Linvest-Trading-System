@@ -180,7 +180,7 @@ Xem [cấu hình PDF](docs/report-deployment.md) để thiết lập đường d
 - **Bản đồ nhiệt:** diện tích dựa trên vốn hóa niêm yết ước tính; màu dựa trên biến động giá của các mã đủ dữ liệu.
 - **Định giá:** kịch bản P/E, P/B phụ thuộc vào giả định bạn nhập. Đây là công cụ hỗ trợ nghiên cứu, không phải cam kết lợi nhuận hay khuyến nghị giao dịch cá nhân.
 
-Các chức năng phụ thuộc nguồn dữ liệu sẽ hiển thị trạng thái khi thiếu đầu vào. Dữ liệu vĩ mô và nhận định AI chưa được cung cấp trong phiên bản hiện tại.
+Các chức năng phụ thuộc nguồn dữ liệu sẽ hiển thị trạng thái khi thiếu đầu vào. Bối cảnh vĩ mô lấy từ World Bank và FRED (nhóm điểm vĩ mô 10%); nhận định AI là tùy chọn và đang tắt trên bản demo, khi đó trang dùng nhận xét theo quy tắc.
 
 ## Kiến trúc
 

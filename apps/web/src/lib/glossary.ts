@@ -66,7 +66,7 @@ export const GLOSSARY: Record<string, { term: string; text: string }> = {
     text: "Biên độ dao động trung bình mỗi phiên tính bằng đồng. Dùng để đặt mức dừng lỗ phù hợp với độ biến động của mã.",
   },
   upside: {
-    term: "Upside",
+    term: "Chênh lệch so với giá hợp lý (upside)",
     text: "Khoảng cách từ giá hiện tại đến giá hợp lý ước tính ở kịch bản cơ sở. Phụ thuộc giả định định giá, không phải lợi nhuận chắc chắn.",
   },
   backtest: {

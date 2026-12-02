@@ -182,7 +182,7 @@ export default function ResearchDocument({
           <strong>{number(s.target, 0)} đ/cp</strong>
         </div>
         <div>
-          <span>Upside cơ sở</span>
+          <span>Chênh lệch cơ sở</span>
           <strong
             className={s.upside != null && s.upside < 0 ? "deep-negative" : ""}
           >

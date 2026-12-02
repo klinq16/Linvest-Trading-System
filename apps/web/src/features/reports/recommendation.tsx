@@ -59,7 +59,7 @@ export default function ReportRecommendation({
           <strong>{money(v?.target.base)}</strong>
         </div>
         <div>
-          <span>Upside cơ sở</span>
+          <span>Chênh lệch cơ sở</span>
           <strong>{percent(v?.upside)}</strong>
         </div>
       </div>
