@@ -334,6 +334,8 @@ function MLRecommendationPanel({ ticker }: { ticker: string }) {
   );
 }
 
+const SHOW_ML = process.env.NEXT_PUBLIC_SHOW_ML === "1";
+
 export default function RecommendationPanel({ ticker }: { ticker: string }) {
   return (
     <>
@@ -347,10 +349,13 @@ export default function RecommendationPanel({ ticker }: { ticker: string }) {
         </p>
         <RuleRecommendations ticker={ticker} />
       </details>
-      <details className="rule-ml-details">
-        <summary>Xem nghiên cứu model ML (độc lập với quy tắc)</summary>
-        <MLRecommendationPanel ticker={ticker} />
-      </details>
+      {/* The ML study has no promoted model; it stays a local research view. */}
+      {SHOW_ML && (
+        <details className="rule-ml-details">
+          <summary>Xem nghiên cứu model ML (độc lập với quy tắc)</summary>
+          <MLRecommendationPanel ticker={ticker} />
+        </details>
+      )}
     </>
   );
 }

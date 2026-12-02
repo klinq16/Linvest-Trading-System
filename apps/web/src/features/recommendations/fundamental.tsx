@@ -116,6 +116,8 @@ const ASSUMPTIONS: Record<string, string> = {
   beta_used: "Beta sử dụng",
   beta_raw: "Beta ước tính",
   ke: "Chi phí vốn chủ sở hữu",
+  ke_capm: "Chi phí vốn theo CAPM (trước mức sàn)",
+  ke_floor: "Mức sàn chi phí vốn đang áp dụng",
   wacc: "Chi phí vốn bình quân",
   kd: "Chi phí nợ",
   wd: "Tỷ trọng nợ",
@@ -549,6 +551,8 @@ function AnalysisView({
                         "rf",
                         "erp",
                         "ke",
+                        "ke_capm",
+                        "ke_floor",
                         "wacc",
                         "kd",
                         "wd",
@@ -570,6 +574,15 @@ function AnalysisView({
                 ))}
               </ul>
             </details>
+            {d.valuation.assumptions.ke_floor != null && (
+              <p className="footnote">
+                Chi phí vốn đang dùng mức sàn{" "}
+                {percent(d.valuation.assumptions.ke_floor)} vì công thức CAPM
+                chỉ cho {percent(d.valuation.assumptions.ke_capm)}. Mức sàn
+                giữ định giá thận trọng khi beta thấp; đây là giả định của hệ
+                thống.
+              </p>
+            )}
             <p className="footnote">
               Mã so sánh:{" "}
               {d.peer_comparison.peer_symbols.join(", ") || "Chưa đủ dữ liệu"}.

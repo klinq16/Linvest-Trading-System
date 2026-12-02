@@ -2010,6 +2010,83 @@ tbody tr:hover th {
   max-width: 210px;
   white-space: normal;
 }
+.vn30-cards {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 760px) {
+  .table-scroll:has(.vn30-table) {
+    display: none;
+  }
+  .vn30-cards {
+    display: grid;
+    gap: 10px;
+  }
+}
+.vn30-card {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.vn30-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+.vn30-card-head .muted {
+  font-size: 12px;
+  text-align: right;
+}
+.vn30-card .vn30-name {
+  max-width: none;
+}
+.vn30-card-rating {
+  margin: 6px 0 8px;
+  font-weight: 600;
+}
+.vn30-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+.vn30-card dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+.vn30-card dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Loading placeholder ---- */
+.skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 6px 0;
+}
+.skeleton-line {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line { animation: none; }
+}
 .sort-button {
   border: 0;
   background: none;

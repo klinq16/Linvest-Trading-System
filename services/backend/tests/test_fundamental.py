@@ -209,6 +209,36 @@ def test_upgrade_downgrade_and_watch_precedence():
     )
 
 
+def test_rating_reason_uses_plain_wording():
+    reasons = [
+        combine({"quality": 70, "growth": 70, "sector": 70}, 0.15, "CAO").rating_reason,
+        combine({"quality": 50, "growth": 50, "sector": 50}, 0.15, "CAO").rating_reason,
+        combine({"quality": 99, "growth": 99, "sector": 99}, 0.5, "THẤP").rating_reason,
+        combine({"quality": 80, "growth": 80, "sector": 80}, -0.4, "CAO").rating_reason,
+    ]
+    for text in reasons:
+        assert text
+        assert "upside" not in text.lower()
+        assert "khuyến nghị" not in text.lower()
+
+
+def test_cost_of_equity_floor_is_recorded():
+    from stock_platform.modules.fundamental.analysis.valuation import cost_of_equity
+
+    ke, beta = cost_of_equity(0.6, 0.03, 0.08)  # CAPM 7,8% < sàn 12%
+    assert ke == pytest.approx(0.12) and beta == 0.6
+    empty = SimpleNamespace(empty=True)
+
+    def run(b):
+        return value_company(empty, "NON_FINANCIAL", 0, 0, pd.DataFrame(), {}, b, 0.03)
+
+    res = run(0.6)
+    assert res.assumptions["ke_floor"] == pytest.approx(0.12)
+    assert res.assumptions["ke_capm"] == pytest.approx(0.078)
+    high = run(1.8)
+    assert "ke_floor" not in high.assumptions  # CAPM 17,4% > sàn
+
+
 def test_upstream_gordon_golden_and_method_exclusion():
     frame = pd.DataFrame(
         {

@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
 import { DISCLAIMER, RATING_HINT, ratingLabel } from "@/lib/rating";
-import { Change, PagePurpose, Panel, State, Term } from "@/components/ui/common";
+import { Change, PagePurpose, Panel, Skeleton, State, Term } from "@/components/ui/common";
 
 type Row = {
   ticker: string;
@@ -118,7 +118,12 @@ export default function VN30() {
         {DISCLAIMER} Nhãn đánh giá là bản tóm tắt có giải thích, không phải lời
         khuyên mua/bán.
       </div>
-      <State error={r.error} loading={r.loading} />
+      <State error={r.error} />
+      {r.loading && !d && (
+        <Panel>
+          <Skeleton rows={8} label="Đang tải rổ VN30…" />
+        </Panel>
+      )}
       {d && (
         <Panel>
           <p className="footnote">
@@ -197,6 +202,59 @@ export default function VN30() {
               </tbody>
             </table>
           </div>
+          {/* Phones: one card per stock instead of a 10-column table. */}
+          <ul className="vn30-cards">
+            {rows.map((x) => (
+              <li key={x.ticker}>
+                <Link href={`/stock/${x.ticker}`} className="vn30-card">
+                  <div className="vn30-card-head">
+                    <strong>{x.ticker}</strong>
+                    <span className="muted">{x.sector ?? "—"}</span>
+                  </div>
+                  <div className="vn30-name">{x.name}</div>
+                  <div className="vn30-card-rating">
+                    {hasAnalysis(x) ? ratingLabel(x.rating) : <span className="muted">Chưa có đánh giá</span>}
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>Giá / hợp lý</dt>
+                      <dd>
+                        {number(x.price, 0)} / {number(x.target_base, 0)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Chênh lệch</dt>
+                      <dd>
+                        {x.confidence === "THẤP" ? (
+                          <span className="muted">Chưa đủ căn cứ</span>
+                        ) : (
+                          <Change value={x.upside} digits={1} />
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Độ tin cậy</dt>
+                      <dd>{x.confidence ? x.confidence.toLowerCase() : "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>Biến động/năm</dt>
+                      <dd>{percent(x.volatility)}</dd>
+                    </div>
+                    <div>
+                      <dt>Giảm sâu nhất</dt>
+                      <dd className="negative">{percent(x.max_drawdown)}</dd>
+                    </div>
+                    <div>
+                      <dt>1 tháng</dt>
+                      <dd>
+                        <Change value={x.return_1m} digits={1} />
+                      </dd>
+                    </div>
+                  </dl>
+                </Link>
+              </li>
+            ))}
+          </ul>
           <p className="footnote">
             {d.note} Giá đến {date(d.rows.find((x) => x.prices_as_of)?.prices_as_of)}. Xem{" "}
             <Link href="/cach-tinh">cách tính</Link>.

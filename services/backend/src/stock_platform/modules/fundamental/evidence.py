@@ -340,6 +340,8 @@ def packet(row):
         )
     assumption_names = {
         "ke": "Chi phí vốn chủ sở hữu",
+        "ke_capm": "Chi phí vốn theo CAPM (trước mức sàn)",
+        "ke_floor": "Mức sàn chi phí vốn đang áp dụng",
         "wacc": "Chi phí vốn bình quân",
         "growth": "Tăng trưởng lợi nhuận giả định",
         "terminal_growth": "Tăng trưởng dài hạn",

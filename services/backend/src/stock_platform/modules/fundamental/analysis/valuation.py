@@ -136,6 +136,11 @@ def value_company(
         "ke": ke,
         "terminal_growth": gT,
     }
+    # Record when the floor, not CAPM, sets Ke, so readers see it is an assumption.
+    ke_capm = rf + beta_used * erp
+    if ke > ke_capm + 1e-12:
+        res.assumptions["ke_capm"] = ke_capm
+        res.assumptions["ke_floor"] = ke
 
     if fin.empty or not shares or not price:
         res.skipped.append(

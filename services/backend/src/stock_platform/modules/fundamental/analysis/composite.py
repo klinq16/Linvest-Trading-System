@@ -145,30 +145,30 @@ def combine(
         ):
             rating = RATING_ORDER[idx + 1]
             res.rating_reason = (
-                f"Upside xếp hạng '{res.base_rating}', nâng 1 bậc do điểm tổng "
-                f"hợp cao ({res.total:.0f}/100)."
+                f"Theo chênh lệch giá, mức ban đầu là {res.base_rating}; nâng 1 bậc "
+                f"vì điểm tổng hợp cao ({res.total:.0f}/100)."
             )
         elif res.total < s.get("composite.downgrade_score", 40) and idx > 0:
             rating = RATING_ORDER[idx - 1]
             res.rating_reason = (
-                f"Upside xếp hạng '{res.base_rating}', hạ 1 bậc do điểm tổng "
-                f"hợp thấp ({res.total:.0f}/100)."
+                f"Theo chênh lệch giá, mức ban đầu là {res.base_rating}; hạ 1 bậc "
+                f"vì điểm tổng hợp thấp ({res.total:.0f}/100)."
             )
         else:
             res.rating_reason = (
-                f"Xếp hạng theo upside của giá mục tiêu; điểm tổng hợp "
-                f"{res.total:.0f}/100 không đổi bậc."
+                f"Dựa trên chênh lệch giữa giá hiện tại và giá hợp lý cơ sở; điểm "
+                f"tổng hợp {res.total:.0f}/100 không làm thay đổi mức này."
             )
     if valuation_confidence == "THẤP":
         res.base_rating = None
         rating = "THEO DÕI"
         res.rating_reason = (
-            "THEO DÕI – định giá chưa đủ tin cậy: " + valuation_confidence_reason
+            "Định giá chưa đủ tin cậy để kết luận: " + valuation_confidence_reason
             if valuation_confidence_reason
-            else "THEO DÕI – định giá chưa đủ tin cậy theo số phương pháp hợp lệ, độ phân tán hoặc upside."
+            else "Định giá chưa đủ tin cậy để kết luận (số phương pháp hợp lệ, độ phân tán hoặc chênh lệch giá bất thường)."
         )
     if rating == "BÁN" and sum(v > 65 for v in res.scores.values()) >= 3:
-        res.rating_reason += " Các nhóm điểm cơ bản đang tích cực nhưng khuyến nghị BÁN vẫn dựa trên upside định giá; cần cân nhắc xung đột tín hiệu này."
+        res.rating_reason += " Các nhóm điểm cơ bản đang tích cực, còn mức BÁN chỉ phản ánh giá hiện tại cao hơn giá hợp lý ước tính; nên xem cả hai mặt."
     res.rating = rating
     return res
 

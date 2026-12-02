@@ -46,11 +46,26 @@ export function State({
     );
   if (loading)
     return (
-      <div className="loading" role="status">
-        <LoaderCircle className="spinner" size={20} /> Đang tải dữ liệu…
+      <div className="loading-block">
+        <div className="loading" role="status">
+          <LoaderCircle className="spinner" size={20} /> Đang tải dữ liệu…
+        </div>
+        <div aria-hidden="true">
+          <Skeleton rows={3} />
+        </div>
       </div>
     );
   return null;
+}
+// Placeholder rows shown while a slow API call (cold start) is in flight.
+export function Skeleton({ rows = 6, label = "Đang tải dữ liệu…" }: { rows?: number; label?: string }) {
+  return (
+    <div className="skeleton" role="status" aria-label={label}>
+      {Array.from({ length: rows }, (_, i) => (
+        <span key={i} className="skeleton-line" style={{ width: `${92 - (i % 3) * 14}%` }} />
+      ))}
+    </div>
+  );
 }
 export function Empty({
   title,
