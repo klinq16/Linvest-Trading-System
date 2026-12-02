@@ -65,3 +65,23 @@ test("market breadth and movers use only stocks traded in the latest session", a
   assert.equal(windowBars(bars, "1w").length, 2);
   assert.equal(windowBars(bars, "ytd").length, 4);
 });
+
+test("VN30 buckets, filters and sorting", async () => {
+  const { bucketOf, filterRows, sortRows } = await import("../src/lib/vn30.ts");
+  const r = (ticker, rating, conf, upside, extra = {}) => ({
+    ticker, name: ticker, sector: "Ngân hàng", status: "ready", rating, confidence: conf,
+    upside, total_score: 60, price: 1, liquidity: 1, volatility: 0.3, ...extra,
+  });
+  const rows = [
+    r("AAA", "MUA", "CAO", 0.3), r("BBB", "NẮM GIỮ", "CAO", 0.02),
+    r("CCC", "BÁN", "TRUNG BÌNH", -0.2, { sector: "Bán lẻ" }), r("DDD", "MUA", "THẤP", 0.9),
+    r("EEE", null, null, null, { status: "pending" }),
+  ];
+  assert.deepEqual(rows.map(bucketOf), ["low", "fair", "high", "none", "none"]);
+  const f = { q: "", sector: "", bucket: "", confidence: "" };
+  assert.deepEqual(filterRows(rows, { ...f, bucket: "none" }).map((x) => x.ticker), ["DDD", "EEE"]);
+  assert.deepEqual(filterRows(rows, { ...f, sector: "Bán lẻ" }).map((x) => x.ticker), ["CCC"]);
+  assert.deepEqual(filterRows(rows, { ...f, q: "aaa" }).map((x) => x.ticker), ["AAA"]);
+  assert.deepEqual(sortRows(rows, "gap").map((x) => x.ticker), ["AAA", "BBB", "CCC", "DDD", "EEE"],
+    "low-confidence and missing gaps sink");
+});

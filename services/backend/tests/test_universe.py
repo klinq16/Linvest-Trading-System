@@ -54,6 +54,8 @@ def test_universe_summary_reads_stored_results_only():
     # Level-2 industry is shown, and the scenario range fields exist for the ruler.
     assert vcb["sector"] == "Ngân hàng"
     assert {"target_bear", "target_bull"} <= vcb.keys() and vcb["target_bear"] is None
+    # Matrix and confidence popover fields exist even before an analysis.
+    assert {"total_score", "confidence_reason"} <= vcb.keys() and vcb["total_score"] is None
     assert d["announced"] == "2026-07-15"
 
 

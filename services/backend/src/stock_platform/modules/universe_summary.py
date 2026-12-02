@@ -50,6 +50,8 @@ def universe_summary(db, name: str) -> dict:
                 "target_bull": (valuation.get("target") or {}).get("bull"),
                 "upside": valuation.get("upside"),
                 "confidence": valuation.get("confidence"),
+                "confidence_reason": valuation.get("confidence_reason"),
+                "total_score": analysis.get("total_score"),
                 "volatility": one.get("volatility"),
                 "max_drawdown": (one.get("max_drawdown") or {}).get("value"),
                 "return_1m": month.get("stock"),
