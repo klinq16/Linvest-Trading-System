@@ -168,6 +168,10 @@ def apply_default_multiples(options: ReportOptions, defaults: dict):
     return options.model_copy(update=filled), sorted(filled), warnings
 
 
+# Same threshold as the valuation confidence cap and the web's * marker.
+LARGE_GAP = 0.4
+
+
 def default_warnings(defaulted, defaults, rec_valuation) -> list[str]:
     """Caveats a beginner needs when scenarios use the saved valuation's multiples."""
     if not defaulted:
@@ -197,7 +201,7 @@ def default_warnings(defaulted, defaults, rec_valuation) -> list[str]:
         None,
     )
     upside = rec_valuation.get("upside")
-    if justified and upside is not None and upside >= 0.5:
+    if justified and upside is not None and upside > LARGE_GAP:
         roe = justified.get("ROE bq 3 năm")
         warnings.append(
             "Phần lớn chênh lệch đến từ công thức P/B hợp lý = (ROE − g) / (Ke − g)"
@@ -206,7 +210,7 @@ def default_warnings(defaulted, defaults, rec_valuation) -> list[str]:
         )
     elif (
         upside is not None
-        and abs(upside) >= 0.5
+        and abs(upside) > LARGE_GAP
         and rec_valuation.get("confidence") != "THẤP"
     ):
         warnings.append(

@@ -13,6 +13,7 @@
     "dcf_years": 5,
     "bank_risk_premium": 0.02,
     "min_peers": 3,
+    "large_gap_cap": 0.4,
     "method_weights": {
       "NON_FINANCIAL": {
         "pe_relative": 0.35,

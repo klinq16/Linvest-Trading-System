@@ -235,6 +235,17 @@ def test_collect_prices_batches_new_rows_and_records_revisions(store, monkeypatc
             jobs.collect_prices(db, "AAA")
 
 
+def test_large_gap_caps_confidence_at_medium():
+    from stock_platform.modules.fundamental.analysis.valuation import confidence_level
+
+    assert confidence_level(3, 1.4, 0.30) == ("CAO", False)
+    assert confidence_level(3, 1.4, 0.44) == ("TRUNG BÌNH", True)   # MBB-like
+    assert confidence_level(3, 1.4, -0.47) == ("TRUNG BÌNH", True)  # STB-like
+    assert confidence_level(2, 1.4, 0.44) == ("TRUNG BÌNH", False)
+    assert confidence_level(3, 1.4, -0.6) == ("THẤP", False)
+    assert confidence_level(1, None, 0.1) == ("THẤP", False)
+
+
 def test_rating_reason_uses_plain_wording():
     reasons = [
         combine({"quality": 70, "growth": 70, "sector": 70}, 0.15, "CAO").rating_reason,

@@ -21,7 +21,7 @@ CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull
 | `test_research_commentary.py` | 11 | Nhận định chỉ dùng số đã tính, kiểm tra placeholder |
 | `test_news.py` | 10 | Thu tin, gộp trùng, phân loại khớp nguyên từ, mã dễ nhầm |
 | `test_risk.py` | 9 | Biến động × √250, sụt giảm lớn nhất, thanh khoản, beta, phiên vượt biên độ |
-| `test_reports.py` | 9 | Báo cáo, cảnh báo cho mặc định lịch sử, P/B hợp lý và chênh lệch ≥ 50% |
+| `test_reports.py` | 9 | Báo cáo, cảnh báo cho mặc định lịch sử, P/B hợp lý và chênh lệch trên 40% |
 | `test_market_backtests.py` | 9 | Tổng hợp NAV, tỷ lệ thắng, phân trang, SHA cache, công bố nguyên tử |
 | `test_rule_recommendations.py` | 8 | Quy tắc kỹ thuật, chống nhìn trước dữ liệu |
 | `test_foundation.py` | 8 | Nhập bundle, catalog, API nền |
@@ -61,5 +61,5 @@ CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull
 | API chậm hoặc treo | Sau 8 giây hiện dòng “máy chủ đang khởi động”; sau 30 giây dừng chờ, báo lỗi và có nút **Thử lại** |
 | Mã không tồn tại, không có giá, BCTC rỗng, phiên thiếu | Thông báo riêng từng trường hợp, không để trang trống |
 | Độ tin cậy định giá thấp | Hiện “Chưa đủ căn cứ” thay vì con số chênh lệch nổi bật |
-| Chênh lệch ≥ 50% | Dấu `*` và ghi chú rằng con số phản ánh giả định; báo cáo PDF có cảnh báo riêng |
+| Chênh lệch trên 40% | Độ tin cậy tối đa TRUNG BÌNH, dấu `*` và ghi chú rằng con số phản ánh giả định; báo cáo PDF có cảnh báo riêng |
 | Workflow chưa có secret | Ghi thông báo và bỏ qua, không báo lỗi |

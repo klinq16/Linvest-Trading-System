@@ -19,10 +19,10 @@ test("narrative text is relabelled without partial matches", () => {
   assert.equal(relabelText("MUA."), "Định giá thấp rõ rệt.");
 });
 
-test("large valuation gaps are flagged from 50% either way", async () => {
+test("valuation gaps above 40% either way are flagged", async () => {
   const { isLargeGap } = await import("../src/lib/rating.ts");
-  assert.equal(isLargeGap(0.5), true);
+  assert.equal(isLargeGap(0.439), true);
   assert.equal(isLargeGap(-0.69), true);
-  assert.equal(isLargeGap(0.499), false);
+  assert.equal(isLargeGap(0.4), false);
   assert.equal(isLargeGap(null), false);
 });

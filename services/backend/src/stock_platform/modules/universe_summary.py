@@ -38,7 +38,9 @@ def universe_summary(db, name: str) -> dict:
             {
                 "ticker": ticker,
                 "name": symbol.name if symbol else ticker,
-                "sector": symbol.sector if symbol else None,
+                # Level-2 industry: the level-1 group files real estate under
+                # "Tài chính", which confuses readers (Vinhomes is not a bank).
+                "sector": (symbol.industry or symbol.sector) if symbol else None,
                 "status": analysis.get("status"),
                 "rating": analysis.get("rating"),
                 "price": analysis.get("price"),
@@ -58,6 +60,7 @@ def universe_summary(db, name: str) -> dict:
         "key": name.upper(),
         "review": meta["review"],
         "effective_from": meta["effective_from"],
+        "announced": meta.get("announced"),
         "verified": meta["verified"],
         "source": meta["source"],
         "rows": rows,

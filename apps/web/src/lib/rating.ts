@@ -18,12 +18,12 @@ export const DISCLAIMER =
 
 // Gaps this large usually come from an assumption (target multiple, ROE, cost of
 // equity) rather than a reliable opportunity; beginners should read them so.
-export const LARGE_GAP = 0.5;
+export const LARGE_GAP = 0.4;
 export const LARGE_GAP_NOTE =
-  "Chênh lệch từ 50% trở lên thường phản ánh giả định (bội số mục tiêu, ROE, chi phí vốn) hơn là cơ hội chắc chắn; xem mục Giả định trước khi dựa vào con số này.";
+  "Chênh lệch trên 40% thường phản ánh giả định (bội số mục tiêu, ROE, chi phí vốn) hơn là cơ hội chắc chắn; xem mục Giả định trước khi dựa vào con số này.";
 
 export function isLargeGap(upside?: number | null) {
-  return upside != null && Math.abs(upside) >= LARGE_GAP;
+  return upside != null && Math.abs(upside) > LARGE_GAP;
 }
 
 export function ratingLabel(code?: string | null) {

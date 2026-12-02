@@ -395,25 +395,38 @@ def value_company(
     ]
     if len(base_values) >= 2:
         dispersion = max(base_values) / min(base_values)
-    if (
-        len(usable) <= 1
-        or (dispersion is not None and dispersion > 2.5)
-        or (res.upside is not None and not -0.5 <= res.upside <= 1.0)
-    ):
-        res.confidence = "THẤP"
-    elif len(usable) == 2:
-        res.confidence = "TRUNG BÌNH"
-    else:
-        res.confidence = "CAO"
+    res.confidence, capped = confidence_level(
+        len(usable), dispersion, res.upside, s.get("valuation.large_gap_cap", 0.4)
+    )
     reasons = [f"{len(usable)} phương pháp hợp lệ"]
     if dispersion is not None:
         reasons.append(f"phân tán tối đa/tối thiểu {dispersion:.2f}x")
     if res.upside is not None and not -0.5 <= res.upside <= 1.0:
-        reasons.append("upside ngoài dải −50% đến +100%")
+        reasons.append("chênh lệch ngoài dải −50% đến +100%")
+    if capped:
+        reasons.append(
+            "chênh lệch trên 40% nên độ tin cậy tối đa là TRUNG BÌNH: ước tính nhạy với giả định, nên kiểm tra lại"
+        )
     if is_special:
         reasons.append("tập đoàn đa ngành, không dùng bội số ngành")
     res.confidence_reason = "; ".join(reasons)
     return res
+
+
+def confidence_level(methods, dispersion, upside, gap_cap=0.4):
+    """(level, capped). A gap beyond gap_cap either way never reads as CAO:
+    such a result usually reflects an assumption more than a sure mispricing."""
+    if (
+        methods <= 1
+        or (dispersion is not None and dispersion > 2.5)
+        or (upside is not None and not -0.5 <= upside <= 1.0)
+    ):
+        return "THẤP", False
+    if methods == 2:
+        return "TRUNG BÌNH", False
+    if upside is not None and abs(upside) > gap_cap:
+        return "TRUNG BÌNH", True
+    return "CAO", False
 
 
 NET_DEBT_FIELDS = ("cash", "short_investments", "short_debt", "long_debt")

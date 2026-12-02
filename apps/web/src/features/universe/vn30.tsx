@@ -30,6 +30,7 @@ type Summary = {
   key: string;
   review: string;
   effective_from: string;
+  announced?: string | null;
   verified: boolean;
   source: string;
   analysed: number;
@@ -136,7 +137,8 @@ export default function VN30() {
         <Panel>
           <p className="footnote">
             Rổ {d.review}, hiệu lực từ {d.effective_from.split("-").reverse().join("/")}
-            {d.verified ? "" : " · danh sách suy ra, cần đối chiếu HOSE"} ·{" "}
+            {d.announced ? ` · theo thông báo HOSE ngày ${d.announced.split("-").reverse().join("/")}` : ""}
+            {d.announced && !d.verified ? " (trích qua báo chí)" : ""} ·{" "}
             {d.analysed}/{d.rows.length} mã đã có bản đánh giá.
           </p>
           <div className="table-scroll">
