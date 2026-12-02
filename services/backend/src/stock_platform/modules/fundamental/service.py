@@ -48,10 +48,15 @@ def missing_reason(key, news, sentiment, valuation) -> str:
     if key == "sentiment":
         if not news:
             return "Không có tin trong 30 ngày gần nhất."
+        toned = (
+            "không tiêu đề nào"
+            if not sentiment.n_scored
+            else f"chỉ {sentiment.n_scored} tiêu đề"
+        )
         return (
-            f"Có {len(news)} tin trong 30 ngày nhưng chỉ {sentiment.n_scored} tiêu đề "
-            f"mang sắc thái tích cực/tiêu cực (cần ít nhất {MIN_SCORED_NEWS}); phần lớn là "
-            "công bố thông tin trung tính, nên nhóm tin tức không được chấm điểm."
+            f"Có {len(news)} tin trong 30 ngày nhưng {toned} mang sắc thái tích cực/tiêu cực "
+            f"(cần ít nhất {MIN_SCORED_NEWS}); phần lớn là công bố thông tin trung tính, "
+            "nên nhóm tin tức không được chấm điểm."
         )
     if key == "valuation" and getattr(valuation, "confidence", None) == "THẤP":
         return "Độ tin cậy định giá thấp nên không dùng để chấm điểm."

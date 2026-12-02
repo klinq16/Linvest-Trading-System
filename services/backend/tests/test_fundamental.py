@@ -243,7 +243,7 @@ def test_missing_news_score_explains_neutral_headlines():
         {"title": "MWG: Nghị quyết HĐQT", "published_at": "2026-11-21"},
     ]
     text = service.missing_reason("sentiment", news, analyze_news(news), None)
-    assert "Có 2 tin" in text and "chỉ 0 tiêu đề" in text and "trung tính" in text
+    assert "Có 2 tin" in text and "không tiêu đề nào" in text and "trung tính" in text
     assert service.missing_reason("sentiment", [], analyze_news([]), None).startswith("Không có tin")
     low = SimpleNamespace(confidence="THẤP")
     assert "Độ tin cậy định giá thấp" in service.missing_reason("valuation", [], None, low)
