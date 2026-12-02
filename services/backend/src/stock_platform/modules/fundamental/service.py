@@ -416,6 +416,27 @@ def macro_for(payload, kind, sector_name):
     return result
 
 
+def peer_group(candidates, symbol, min_peers=3, count=None):
+    """Narrowest ICB level (icb4 → industry → sector) with enough peers.
+
+    Comparability beats sample size: requiring 5 peers sent MWG to the broad
+    consumer-services sector, so a retailer was valued against airlines and
+    hotels (P/E median 34x) instead of its 3 retail peers. `count(peers)` is
+    the number actually used for the multiples (after the market-cap filter);
+    a median of 2 was too fragile (HPG vs two steelmakers at trough earnings).
+    Falls back to the broadest classified level when none qualifies."""
+    count = count or (lambda p: int(p.liquidity_flag.sum()))
+    peers, level, name = candidates.iloc[0:0], "sector", symbol.sector
+    for attr in ("icb4", "industry", "sector"):
+        value = getattr(symbol, attr)
+        if value and value != "Chưa phân loại":
+            peers = candidates[candidates[attr] == value]
+            level, name = attr, value
+            if count(peers) >= min_peers:
+                break
+    return peers, level, name
+
+
 def analyze(db, ctx, symbol):
     ticker = symbol.ticker
     fin, p = ctx["financials"][ticker], ctx["prices"][ticker]
@@ -433,15 +454,17 @@ def analyze(db, ctx, symbol):
         & (candidates.ni_period == own["ni_period"])
         & (candidates.equity_period == own["equity_period"])
     ]
-    peers, level, name = candidates.iloc[0:0], "sector", symbol.sector
-    for attr in ("icb4", "industry", "sector"):
-        value = getattr(symbol, attr)
-        if value and value != "Chưa phân loại":
-            peers = candidates[candidates[attr] == value]
-            level, name = attr, value
-            if int(peers.liquidity_flag.sum()) >= 5:
-                break
-    quant, audit = sector.valuation_comparison(peers, ticker, clean(own["market_cap"]))
+    from .config import get_settings
+
+    target_cap = clean(own["market_cap"])
+
+    def used(group):
+        return sector.valuation_comparison(group, ticker, target_cap)[1]["peer_count"]
+
+    peers, level, name = peer_group(
+        candidates, symbol, get_settings().get("valuation.min_peers", 3), used
+    )
+    quant, audit = sector.valuation_comparison(peers, ticker, target_cap)
     ev = peers.loc[peers.liquidity_flag, "ev_ebitda"].dropna()
     ev = ev[(ev > 0) & (ev < 50)]
     if len(ev) >= 3:
@@ -449,8 +472,6 @@ def analyze(db, ctx, symbol):
     regression = None
     liquid = peers.loc[peers.liquidity_flag, ["pb", "roe"]].dropna()
     liquid = liquid[(liquid.pb > 0) & (liquid.pb <= 20) & liquid.roe.between(-0.2, 0.6)]
-    from .config import get_settings
-
     special = ticker in get_settings().get("valuation.special_cases", {})
     if (
         not special

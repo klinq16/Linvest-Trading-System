@@ -666,3 +666,24 @@ def test_complete_narrative_does_not_retry_paid_attempt(panel, monkeypatch, init
     monkeypatch.setattr(jobs, "configured", lambda: ("openai", "model", "fake"))
     monkeypatch.setattr(jobs, "narrate", lambda *args: pytest.fail("must not call"))
     assert jobs.narrate_existing("FPT")["reason"] == "already_attempted"
+
+
+def test_peer_group_prefers_narrow_level_with_three_peers():
+    from types import SimpleNamespace
+
+    from stock_platform.modules.fundamental.service import peer_group
+
+    rows = [("DGW", "Bán lẻ CD", "Bán lẻ"), ("FRT", "Bán lẻ CD", "Bán lẻ"),
+            ("PET", "Bán lẻ CD", "Bán lẻ"), ("VJC", "Hàng không", "Du lịch"),
+            ("HVN", "Hàng không", "Du lịch"), ("VPL", "Giải trí", "Du lịch")]
+    candidates = pd.DataFrame(
+        [{"symbol": s, "icb4": i4, "industry": ind, "sector": "Dịch vụ Tiêu dùng",
+          "liquidity_flag": True} for s, i4, ind in rows]
+    )
+    mwg = SimpleNamespace(icb4="Bán lẻ CD", industry="Bán lẻ", sector="Dịch vụ Tiêu dùng")
+    peers, level, _ = peer_group(candidates, mwg, 3)
+    assert level == "icb4" and set(peers.symbol) == {"DGW", "FRT", "PET"}
+    # Too few at every narrow level: widen to the sector.
+    vjc = SimpleNamespace(icb4="Hàng không", industry="Du lịch", sector="Dịch vụ Tiêu dùng")
+    peers, level, _ = peer_group(candidates, vjc, 4)
+    assert level == "sector" and len(peers) == 6

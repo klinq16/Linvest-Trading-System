@@ -12,6 +12,7 @@
     "tax_rate": 0.2,
     "dcf_years": 5,
     "bank_risk_premium": 0.02,
+    "min_peers": 3,
     "method_weights": {
       "NON_FINANCIAL": {
         "pe_relative": 0.35,
