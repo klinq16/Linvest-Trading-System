@@ -14,6 +14,12 @@ demo at another database without migrating and preparing its dataset first.
 
 ## Configuration
 
+The API function runs in `sin1` (Singapore, `services/backend/vercel.json`), next
+to the Neon database in `ap-southeast-1`. Running it in the default US region added
+about 200 ms per query and made the VN30 summary take over 30 seconds uncached.
+Read endpoints also send `s-maxage=300, stale-while-revalidate=86400`, so the CDN
+serves repeat visits without starting the function.
+
 The web production environment has `NEXT_PUBLIC_API_BASE_URL` set to the public
 API URL. API environment variables are configured on Vercel; credentials are
 sensitive variables. Local `.env` files and `.vercel` metadata are excluded from

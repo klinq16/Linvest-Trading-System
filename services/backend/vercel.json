@@ -1,4 +1,5 @@
 {
+  "regions": ["sin1"],
   "functions": {
     "app.py": { "maxDuration": 120 }
   }
