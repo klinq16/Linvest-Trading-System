@@ -8,6 +8,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ChartTooltip } from "@/components/ui/chart-parts";
+import { CHART, axisProps } from "@/lib/chart-theme";
 import type { SummaryPoint } from "@/lib/api/types";
 import { billion, number } from "@/lib/format";
 
@@ -29,38 +31,26 @@ export default function FinancialChart({ rows }: { rows: SummaryPoint[] }) {
           margin={{ top: 12, right: 0, left: 0, bottom: 0 }}
           barGap={5}
         >
-          <CartesianGrid vertical={false} stroke="#e9eef5" />
-          <XAxis
-            dataKey="year"
-            axisLine={false}
-            tickLine={false}
-            tick={{ fill: "#738195", fontSize: 12 }}
-            dy={8}
-          />
+          <CartesianGrid vertical={false} stroke={CHART.grid} />
+          <XAxis dataKey="year" {...axisProps} dy={8} />
           <YAxis
-            axisLine={false}
-            tickLine={false}
-            tick={{ fill: "#738195", fontSize: 11 }}
+            {...axisProps}
             width={62}
-            tickFormatter={(v) => number(Number(v))}
+            tickFormatter={(v) => `${number(Number(v))} tỷ`}
           />
           <Tooltip
-            formatter={(value) => number(Number(value), 1) + " tỷ"}
-            contentStyle={{
-              border: "1px solid #e5ebf3",
-              borderRadius: 8,
-              fontSize: 12,
-            }}
+            cursor={{ fill: "#f3f6fa" }}
+            content={<ChartTooltip digits={1} unit=" tỷ" labelFormat={(l) => `Năm ${l}`} />}
           />
           <Bar
             dataKey="Doanh thu"
-            fill="#315be8"
+            fill={CHART.stock}
             radius={[4, 4, 0, 0]}
             maxBarSize={30}
           />
           <Bar
             dataKey="Lợi nhuận"
-            fill="#b6c6fa"
+            fill={CHART.secondary}
             radius={[4, 4, 0, 0]}
             maxBarSize={30}
           />

@@ -4,14 +4,16 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { ChartTooltip, endLabel } from "@/components/ui/chart-parts";
+import { CHART, axisDate, axisProps, spanDays } from "@/lib/chart-theme";
 import { Badge, Empty, Panel, SectionTitle, State } from "@/components/ui/common";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
@@ -163,6 +165,7 @@ function StatsTable({
 }
 
 function EquityChart({ rows }: { rows: Equity[] }) {
+  const span = spanDays(rows[0]?.time, rows.at(-1)?.time);
   return (
     <div
       className="backtest-equity"
@@ -170,42 +173,43 @@ function EquityChart({ rows }: { rows: Equity[] }) {
       aria-label="Đường vốn quy tắc và mua giữ, chuẩn hóa vốn ban đầu 100"
     >
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 14, right: 12, left: 0, bottom: 8 }}>
-          <CartesianGrid stroke="#e9eef5" vertical={false} />
+        <LineChart data={rows} margin={{ top: 14, right: 118, left: 0, bottom: 8 }}>
+          <CartesianGrid stroke={CHART.grid} vertical={false} />
           <XAxis
             dataKey="time"
-            tickFormatter={(v) => date(String(v))}
-            minTickGap={60}
-            tick={{ fontSize: 11 }}
+            {...axisProps}
+            tickFormatter={axisDate(span)}
+            minTickGap={48}
           />
           <YAxis
-            width={54}
+            width={48}
             domain={["auto", "auto"]}
-            tick={{ fontSize: 11 }}
+            {...axisProps}
             tickFormatter={(v) => number(Number(v), 0)}
           />
+          <ReferenceLine y={100} stroke={CHART.reference} strokeDasharray="4 4" />
           <Tooltip
-            labelFormatter={(v) => date(String(v))}
-            formatter={(v) => number(Number(v), 2)}
+            content={<ChartTooltip against="hold" againstLabel="mua và giữ" />}
           />
-          <Legend />
           <Line
             name="Quy tắc"
             type="linear"
             dataKey="rule_v1"
-            stroke="#315be8"
+            stroke={CHART.rule}
             dot={false}
-            strokeWidth={2}
+            strokeWidth={2.2}
             isAnimationActive={false}
+            label={endLabel("Quy tắc", CHART.rule, rows.length)}
           />
           <Line
             name="Mua và giữ"
             type="linear"
             dataKey="hold"
-            stroke="#118575"
+            stroke={CHART.hold}
             dot={false}
             strokeWidth={2}
             isAnimationActive={false}
+            label={endLabel("Mua và giữ", CHART.hold, rows.length)}
           />
         </LineChart>
       </ResponsiveContainer>

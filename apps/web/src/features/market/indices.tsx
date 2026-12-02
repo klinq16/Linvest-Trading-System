@@ -9,6 +9,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ChartTooltip } from "@/components/ui/chart-parts";
+import { CHART, axisDate, axisProps, spanDays } from "@/lib/chart-theme";
 import { useApi } from "@/lib/api/client";
 import { number, date } from "@/lib/format";
 import {
@@ -182,25 +184,20 @@ export default function MarketIndices() {
                   data={bars}
                   margin={{ top: 16, right: 12, left: 0, bottom: 5 }}
                 >
-                  <CartesianGrid vertical={false} stroke="#e7edf4" />
+                  <CartesianGrid vertical={false} stroke={CHART.grid} />
                   <XAxis
                     dataKey="time"
-                    tickFormatter={(v) => date(String(v)).slice(0, 5)}
+                    {...axisProps}
+                    tickFormatter={axisDate(spanDays(bars[0]?.time, bars.at(-1)?.time))}
                     minTickGap={35}
-                    tickLine={false}
-                    axisLine={false}
                   />
                   <YAxis
                     domain={["auto", "auto"]}
-                    width={65}
+                    width={58}
+                    {...axisProps}
                     tickFormatter={(v) => number(Number(v))}
-                    axisLine={false}
-                    tickLine={false}
                   />
-                  <Tooltip
-                    labelFormatter={(v) => date(String(v))}
-                    formatter={(v) => [number(Number(v), 2), "Điểm"]}
-                  />
+                  <Tooltip content={<ChartTooltip />} />
                   <Area
                     type="linear"
                     dataKey="close"

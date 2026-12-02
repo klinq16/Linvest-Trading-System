@@ -108,7 +108,7 @@ def technical(ticker: str, db: Db):
         payload = {
             "bars": stored,
             "source": STORED_SOURCE,
-            "basis": "Giá ngày SSI đã lưu; chưa xác minh basis điều chỉnh cổ tức/chia tách.",
+            "basis": "Giá ngày SSI đã lưu; đã điều chỉnh chia tách/cổ tức cổ phiếu (đối chiếu mẫu VN30, xem docs/market-rule-backtests.md).",
             "stale": False,
         }
     else:
@@ -142,7 +142,7 @@ def risk(ticker: str, db: Db):
             return {
                 "bars": stored,
                 "source": STORED_SOURCE,
-                "basis": "Giá ngày SSI đã lưu; chưa xác minh basis điều chỉnh cổ tức/chia tách.",
+                "basis": "Giá ngày SSI đã lưu; đã điều chỉnh chia tách/cổ tức cổ phiếu (đối chiếu mẫu VN30, xem docs/market-rule-backtests.md).",
                 "stale": False,
             }
         return ssi.prices(code, 1100)

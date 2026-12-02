@@ -99,7 +99,7 @@ def sync_market(workers=4):
         "dataset_id": dataset_id,
         "as_of": max(dated),
         "source": "SSI FastConnect v3 REST",
-        "basis": "Giá SSI chưa xác minh điều chỉnh quyền; vốn hóa niêm yết ước tính = giá đóng cửa × listedShare hiện tại.",
+        "basis": "Giá SSI đã điều chỉnh quyền (đối chiếu mẫu VN30); vốn hóa niêm yết ước tính = giá đóng cửa × listedShare hiện tại.",
     }
     with Session.begin() as db:
         row = db.get(MarketSnapshot, "heatmap")

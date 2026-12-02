@@ -67,28 +67,29 @@
   font-size: 0.9rem;
 }
 .deep-rating.buy {
-  color: #087c45;
-  background: #eaf7ef;
+  color: var(--val-deep);
+  background: var(--val-deep-bg, transparent);
 }
 .deep-rating.favorable {
-  color: #087e8b;
-  background: #e8f6f8;
+  color: var(--val-below);
+  background: var(--val-below-bg, transparent);
 }
 .deep-rating.hold {
-  color: #315be8;
-  background: #edf2ff;
+  color: var(--val-fair);
+  background: var(--val-fair-bg, transparent);
 }
 .deep-rating.unfavorable {
-  color: #9a6508;
-  background: #fff6df;
+  color: var(--val-above);
+  background: var(--val-above-bg, transparent);
 }
 .deep-rating.sell {
-  color: #b7324c;
-  background: #fff0f3;
+  color: var(--val-high);
+  background: var(--val-high-bg, transparent);
 }
 .deep-rating.watch {
-  color: #7650a8;
-  background: #f3edfa;
+  color: var(--val-none);
+  background: transparent;
+  border-style: dashed;
 }
 .deep-negative {
   color: #b1374e;

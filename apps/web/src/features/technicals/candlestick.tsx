@@ -109,13 +109,13 @@ export default function Candlestick({
       autoSize: true,
       height: chartHeight,
       layout: {
-        textColor: "#63758c",
+        textColor: "#5f6f84",
         background: { color: "#ffffff" },
         attributionLogo: true,
       },
       grid: {
-        vertLines: { color: "#f1f4f8" },
-        horzLines: { color: "#edf1f6" },
+        vertLines: { color: "#eef2f7" },
+        horzLines: { color: "#eef2f7" },
       },
       rightPriceScale: { scaleMargins: { top: 0.08, bottom: 0.24 } },
       timeScale: { borderColor: "#dfe6ef", rightOffset: 3 },

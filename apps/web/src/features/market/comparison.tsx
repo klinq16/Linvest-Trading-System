@@ -11,6 +11,8 @@ import {
   YAxis,
 } from "recharts";
 import { useApi } from "@/lib/api/client";
+import { ChartTooltip, endLabel } from "@/components/ui/chart-parts";
+import { CHART, axisDate, axisProps, spanDays } from "@/lib/chart-theme";
 import { date, number } from "@/lib/format";
 import {
   Badge,
@@ -29,9 +31,9 @@ type History = {
   as_of: string | null;
 };
 const series = [
-  { symbol: "VNINDEX", name: "VN-Index", color: "#4c95ff" },
-  { symbol: "HNXINDEX", name: "HNX-Index", color: "#5fbf7c" },
-  { symbol: "UPCOMINDEX", name: "UPCoM-Index", color: "#f58a52" },
+  { symbol: "VNINDEX", name: "VN-Index", color: CHART.stock },
+  { symbol: "HNXINDEX", name: "HNX-Index", color: CHART.hnx },
+  { symbol: "UPCOMINDEX", name: "UPCoM-Index", color: CHART.upcom },
 ];
 const ranges = {
   "1m": { label: "1 tháng", days: 30 },
@@ -132,36 +134,30 @@ export default function MarketComparison() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={points}
-                margin={{ top: 18, right: 20, left: 0, bottom: 8 }}
+                margin={{ top: 18, right: 104, left: 0, bottom: 8 }}
               >
-                <CartesianGrid
-                  vertical={false}
-                  stroke="#e7edf4"
-                  strokeDasharray="4 5"
-                />
+                <CartesianGrid vertical={false} stroke={CHART.grid} />
                 <XAxis
                   dataKey="time"
-                  tickFormatter={(v) => date(String(v)).slice(0, 5)}
+                  {...axisProps}
+                  tickFormatter={axisDate(spanDays(points[0]?.time, points.at(-1)?.time))}
                   minTickGap={40}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#65768c" }}
                 />
                 <YAxis
                   domain={["auto", "auto"]}
+                  {...axisProps}
                   tickFormatter={(v) => number(Number(v), 1)}
-                  axisLine={false}
-                  tickLine={false}
-                  width={55}
-                  tick={{ fontSize: 12, fill: "#65768c" }}
+                  width={48}
                 />
-                <ReferenceLine y={100} stroke="#a8b7cd" strokeDasharray="4 4" />
+                <ReferenceLine y={100} stroke={CHART.reference} strokeDasharray="4 4" />
                 <Tooltip
-                  labelFormatter={(v) => date(String(v))}
-                  formatter={(value, name) => [
-                    `${number(Number(value), 2)} (${Number(value) >= 100 ? "+" : ""}${number(Number(value) - 100, 2)}%)`,
-                    series.find((s) => s.symbol === name)?.name ?? String(name),
-                  ]}
+                  content={
+                    visible.VNINDEX ? (
+                      <ChartTooltip against="VNINDEX" againstLabel="VN-Index" />
+                    ) : (
+                      <ChartTooltip />
+                    )
+                  }
                 />
                 {series
                   .filter((s) => visible[s.symbol])
@@ -170,9 +166,10 @@ export default function MarketComparison() {
                       key={s.symbol}
                       type="linear"
                       dataKey={s.symbol}
-                      name={s.symbol}
+                      name={s.name}
                       stroke={s.color}
-                      strokeWidth={2.5}
+                      strokeWidth={s.symbol === "VNINDEX" ? 2.6 : 2}
+                      label={endLabel(s.name, s.color, points.length)}
                       dot={false}
                       activeDot={{ r: 5, stroke: "white", strokeWidth: 2 }}
                       connectNulls={false}

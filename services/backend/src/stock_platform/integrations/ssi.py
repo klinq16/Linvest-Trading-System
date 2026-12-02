@@ -248,7 +248,7 @@ class SSIClient:
                 "as_of": ordered[-1]["time"] if ordered else None,
                 "basis": "Chỉ số thị trường theo SSI securitiesSummary."
                 if symbol in INDICES
-                else "Giá ngày từ SSI securitiesSummary; chưa xác minh basis điều chỉnh cổ tức/chia tách.",
+                else "Giá ngày từ SSI securitiesSummary; đã điều chỉnh chia tách/cổ tức cổ phiếu (đối chiếu mẫu VN30: không có phiên giảm vượt biên độ sàn).",
             }
 
         return self.cached((symbol, days), load, ttl=60)

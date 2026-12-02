@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
-import { LARGE_GAP_NOTE, RATING_HINT, isLargeGap, ratingLabel } from "@/lib/rating";
-import { Change, Panel, State, Term } from "@/components/ui/common";
+import { LARGE_GAP_NOTE, isLargeGap } from "@/lib/rating";
+import { RatingPill } from "@/components/ui/rating-pill";
+import ValuationRange from "./valuation-range";
+import { Panel, State, Term } from "@/components/ui/common";
 import type { Analysis } from "./fundamental";
 
 const money = (v: number | null | undefined) =>
@@ -29,7 +31,9 @@ export default function ValuationSnapshot({ ticker }: { ticker: string }) {
           <div className="research-summary">
             <div>
               <span>Tóm tắt</span>
-              <strong title={RATING_HINT}>{ratingLabel(d.rating)}</strong>
+              <strong>
+                <RatingPill code={d.rating} />
+              </strong>
             </div>
             <div>
               <span>Giá tham chiếu</span>
@@ -47,7 +51,11 @@ export default function ValuationSnapshot({ ticker }: { ticker: string }) {
                 {lowConfidence ? (
                   <span className="muted">Chưa đủ căn cứ</span>
                 ) : (
-                  <Change value={d.valuation.upside} digits={1} pill />
+                  <span className="gap-value">
+                    {d.valuation.upside == null
+                      ? "—"
+                      : `${d.valuation.upside >= 0 ? "+" : "−"}${percent(Math.abs(d.valuation.upside))}`}
+                  </span>
                 )}
               </strong>
             </div>
@@ -62,14 +70,21 @@ export default function ValuationSnapshot({ ticker }: { ticker: string }) {
               không đủ để kết luận giá đắt hay rẻ.
             </p>
           )}
+          {!lowConfidence && (
+            <ValuationRange
+              price={d.price}
+              bear={d.valuation.target.bear}
+              base={d.valuation.target.base}
+              bull={d.valuation.target.bull}
+            />
+          )}
           {!lowConfidence && isLargeGap(d.valuation.upside) && (
             <p className="footnote" role="note">
               {LARGE_GAP_NOTE}
             </p>
           )}
           <p className="footnote">
-            Bi quan {money(d.valuation.target.bear)} · lạc quan{" "}
-            {money(d.valuation.target.bull)} · độ tin cậy{" "}
+            Độ tin cậy{" "}
             {d.valuation.confidence?.toLowerCase() || "—"} ·{" "}
             {d.financial_period} · giá ngày {date(d.session)}
             {d.status === "stale" ? " · dữ liệu cũ" : ""}.{" "}

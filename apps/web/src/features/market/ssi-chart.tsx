@@ -8,6 +8,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ChartTooltip } from "@/components/ui/chart-parts";
+import { CHART, axisDate, axisProps, spanDays } from "@/lib/chart-theme";
 import { useApi } from "@/lib/api/client";
 import {
   Badge,
@@ -101,32 +103,25 @@ export default function SSIChart({ symbol = "VNINDEX" }: { symbol?: string }) {
                     data={history.data.bars}
                     margin={{ top: 15, left: 0, right: 10, bottom: 0 }}
                   >
-                    <CartesianGrid vertical={false} stroke="#e7edf4" />
+                    <CartesianGrid vertical={false} stroke={CHART.grid} />
                     <XAxis
                       dataKey="time"
-                      axisLine={false}
-                      tickLine={false}
+                      {...axisProps}
                       minTickGap={35}
-                      tickFormatter={(v) => date(String(v)).slice(0, 5)}
-                      tick={{ fontSize: 12, fill: "#65768c" }}
+                      tickFormatter={axisDate(spanDays(history.data.bars[0]?.time, history.data.bars.at(-1)?.time))}
                     />
                     <YAxis
                       domain={["auto", "auto"]}
-                      axisLine={false}
-                      tickLine={false}
-                      width={65}
+                      {...axisProps}
+                      width={58}
                       tickFormatter={(v) => number(Number(v))}
-                      tick={{ fontSize: 12, fill: "#65768c" }}
                     />
-                    <Tooltip
-                      labelFormatter={(v) => date(String(v))}
-                      formatter={(v) => number(Number(v), 2)}
-                    />
+                    <Tooltip content={<ChartTooltip digits={symbol === "VNINDEX" ? 2 : 0} />} />
                     <Area
                       type="monotone"
                       dataKey="close"
                       name={symbol === "VNINDEX" ? "Điểm" : "VND"}
-                      stroke="#315be8"
+                      stroke={CHART.stock}
                       fill="#edf2ff"
                       strokeWidth={2}
                       isAnimationActive={false}

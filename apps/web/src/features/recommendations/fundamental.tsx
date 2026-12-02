@@ -1,4 +1,5 @@
 "use client";
+import ValuationRange from "./valuation-range";
 
 import { useState } from "react";
 import { useApi } from "@/lib/api/client";
@@ -425,6 +426,14 @@ function AnalysisView({
                 Lạc quan <b>{money(d.valuation.target.bull)}</b>
               </span>
             </div>
+            {d.valuation.confidence !== "THẤP" && (
+              <ValuationRange
+                price={d.price}
+                bear={d.valuation.target.bear}
+                base={d.valuation.target.base}
+                bull={d.valuation.target.bull}
+              />
+            )}
             <p>{relabelText(d.reason)}</p>
             {d.base_rating && d.base_rating !== d.rating && (
               <p className="footnote">

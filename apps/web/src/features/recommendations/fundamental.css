@@ -14,28 +14,29 @@
   font-weight: 700;
 }
 .research-rating.buy {
-  color: #087c45;
-  background: #eaf7ef;
+  color: var(--val-deep);
+  background: var(--val-deep-bg, transparent);
 }
 .research-rating.favorable {
-  color: #087e8b;
-  background: #e8f6f8;
+  color: var(--val-below);
+  background: var(--val-below-bg, transparent);
 }
 .research-rating.hold {
-  color: #315be8;
-  background: #edf2ff;
+  color: var(--val-fair);
+  background: var(--val-fair-bg, transparent);
 }
 .research-rating.unfavorable {
-  color: #a85a08;
-  background: #fff4e5;
+  color: var(--val-above);
+  background: var(--val-above-bg, transparent);
 }
 .research-rating.sell {
-  color: #bc3347;
-  background: #fdedf0;
+  color: var(--val-high);
+  background: var(--val-high-bg, transparent);
 }
 .research-rating.watch {
-  color: #7150a3;
-  background: #f2edfa;
+  color: var(--val-none);
+  background: transparent;
+  border-style: dashed;
 }
 .research-rating.compact {
   padding: 0.3rem 0.55rem;
