@@ -32,6 +32,8 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
       - run: npm run typecheck
+      - name: Unit tests (ratings, indicators, report charts, PDF policy)
+        run: node --test --experimental-strip-types tests/*.mjs tests/*.cjs
       - run: npm run build
   backend:
     runs-on: ubuntu-latest

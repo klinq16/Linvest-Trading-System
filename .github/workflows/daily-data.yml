@@ -48,6 +48,9 @@ jobs:
           python-version: '3.12'
       - if: steps.config.outputs.ready == 'true'
         run: uv sync --frozen --extra recommendations
+      - name: Refresh market heatmap (all listed symbols, last 100 sessions)
+        if: steps.config.outputs.ready == 'true'
+        run: uv run linvest sync-market
       - name: Collect prices and rebuild VN30
         if: steps.config.outputs.ready == 'true'
         # The CLI prints only counts and exception types, never credentials.

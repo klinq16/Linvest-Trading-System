@@ -6,7 +6,7 @@ Linvest là nền tảng nghiên cứu cổ phiếu Việt Nam, giúp bạn theo
 
 Từ tổng quan VN-Index đến số liệu của từng doanh nghiệp, Linvest hiển thị nguồn và kỳ dữ liệu để bạn có thể đối chiếu trước khi đưa ra quyết định.
 
-> **Bản demo:** https://linvest-demo-web.vercel.app/ — dữ liệu demo có thể cũ hơn bản chạy trên máy. Muốn chạy đầy đủ, tự triển khai theo hướng dẫn bên dưới; dữ liệu tài chính và thông tin truy cập nguồn dữ liệu cần được chuẩn bị riêng.
+> **Bản demo:** https://linvest-demo-web.vercel.app/ — mỗi trang ghi rõ phiên giá đang dùng; giá và định giá VN30 được làm mới sau mỗi phiên bởi workflow `daily-data.yml` khi đã cấu hình secret. Muốn chạy đầy đủ, tự triển khai theo hướng dẫn bên dưới; dữ liệu tài chính và thông tin truy cập nguồn dữ liệu cần được chuẩn bị riêng.
 >
 > Công cụ phân tích học thuật, không phải khuyến nghị đầu tư.
 
@@ -182,6 +182,23 @@ Xem [cấu hình PDF](docs/report-deployment.md) để thiết lập đường d
 
 Các chức năng phụ thuộc nguồn dữ liệu sẽ hiển thị trạng thái khi thiếu đầu vào. Dữ liệu vĩ mô và nhận định AI chưa được cung cấp trong phiên bản hiện tại.
 
+## Kiến trúc
+
+![Sơ đồ kiến trúc Linvest](docs/assets/architecture.png)
+
+```mermaid
+flowchart LR
+  SSI[SSI FastConnect v3<br/>chỉ số, số CP, giá ngày] --> CLI
+  BCTC[BCTC năm<br/>vn-annual-report-miner] --> CLI
+  NEWS[Tin công khai] --> CLI
+  CLI[CLI thu thập & phân tích<br/>GitHub Actions 16:30 T2–T6] --> DB[(PostgreSQL Neon<br/>/ SQLite)]
+  DB --> API[FastAPI /api/v1<br/>chỉ đọc, cache CDN]
+  API --> WEB[Next.js<br/>Đọc nhanh · VN30 · biểu đồ · backtest]
+  WEB --> PDF[Báo cáo PDF / Excel]
+```
+
+Thu thập và tính toán chạy ngoài web (CLI hoặc workflow theo lịch); API và web chỉ đọc kết quả đã lưu, nên khóa SSI không bao giờ ra trình duyệt. Trên Vercel, API chạy ở Singapore cạnh database. Chi tiết: [triển khai demo](docs/vercel-demo.md), [backtest và kiểm chứng giá](docs/market-rule-backtests.md), [bằng chứng kiểm thử](docs/test-evidence.md), [dữ liệu mẫu](data_sample/README.md).
+
 ## Dành cho người phát triển
 
 Linvest sử dụng **Next.js, React, TypeScript** cho giao diện và **FastAPI, Python, SQLAlchemy, Alembic** cho backend. Database hỗ trợ SQLite và PostgreSQL; dịch vụ PDF sử dụng Chromium qua Puppeteer.
@@ -201,9 +218,13 @@ Kiểm tra mã nguồn từ thư mục gốc repository:
 ```powershell
 npm.cmd run typecheck
 npm.cmd run build
-cd services/backend
+cd apps/web
+node --test --experimental-strip-types tests/*.mjs tests/*.cjs
+cd ../../services/backend
 .venv/Scripts/python.exe -m pytest -q
 ```
+
+Kết quả gần nhất và các kiểm chứng trên dữ liệu thật: [docs/test-evidence.md](docs/test-evidence.md).
 
 Để tự triển khai, xem [hướng dẫn triển khai](docs/deployment.md) và [cấu hình PDF](docs/report-deployment.md). Trên môi trường công khai, cấu hình `APP_ENV=production`, HTTPS, CORS và thông tin truy cập nguồn dữ liệu ở phía máy chủ.
 
