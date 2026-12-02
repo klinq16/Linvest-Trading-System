@@ -55,7 +55,7 @@ gian thực của lượt tuần tự; so sánh dựa trên hai lượt chạy t
 
 ## Kiểm chứng và giới hạn
 
-- 26 kiểm thử backend đạt; có test giới hạn số thread, các worker thực sự
+- 26 kiểm thử backend đạt (số tại thời điểm viết mục này; kết quả hiện tại xem [bằng chứng kiểm thử](test-evidence.md)); có test giới hạn số thread, các worker thực sự
   chồng thời gian, RSS dùng chung, mã lỗi không chặn mã khác, mẫu tái lập và
   báo cáo đo không chứa nội dung exception nhạy cảm.
 - Khi đo ban đầu phát hiện FIT nhận nhầm tham số `fit=crop` trong URL ảnh RSS.

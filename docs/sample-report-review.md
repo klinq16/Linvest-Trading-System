@@ -40,7 +40,7 @@ Vĩ mô nội địa/quốc tế tự động, valuation Gordon/DCF, dữ liệu
 
 ## Kiểm tra
 
-- Backend: 20 tests pass, Ruff F pass; có kiểm tra RSI theo chuỗi giá tham chiếu, warmup, EMA/ATR/Bollinger, ngày chung benchmark, giả định định giá, lỗi SSI, zero/null, bản chụp và thời hạn.
+- Backend: 20 tests pass (số tại thời điểm viết mục này; kết quả hiện tại xem [bằng chứng kiểm thử](test-evidence.md)), Ruff F pass; có kiểm tra RSI theo chuỗi giá tham chiếu, warmup, EMA/ATR/Bollinger, ngày chung benchmark, giả định định giá, lỗi SSI, zero/null, bản chụp và thời hạn.
 - Renderer: kiểm tra URL chỉ cho phép đúng report snapshot tại origin cấu hình; Node syntax check pass.
 - Web: production build pass; Playwright kiểm tra trang ở desktop và chiều rộng 390px, không tràn ngang toàn trang. Bảng tài chính cuộn riêng trên mobile.
 - Xuất PDF thật, đọc lại bằng PyMuPDF, kiểm tra A4, văn bản tiếng Việt, số trang, nội dung và xem ảnh trang mẫu. Docker chưa chạy được trên máy hiện tại.

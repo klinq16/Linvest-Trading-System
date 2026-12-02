@@ -102,7 +102,7 @@ changed the range from 3 months (62 candles) to 6 months (125 candles), and
 downloaded the file through the web button. The new PDF has 11 pages. Inspected
 the cover, financial chart and candle page for Vietnamese fonts, values and
 layout. The report's recommendation exactly matches the web endpoint. Mobile
-width 390px has no horizontal overflow. Backend: 102 tests pass. Chart data and
+width 390px has no horizontal overflow. Backend: 102 tests pass (số tại thời điểm viết mục này; kết quả hiện tại xem [bằng chứng kiểm thử](test-evidence.md)). Chart data and
 renderer URL/authorization policy: 5 tests pass.
 
 Vercel agent setup: CLI 68.0.0 authenticated as `klinq16`; official Vercel plugin

@@ -52,7 +52,7 @@ Trên database, dùng bảng `market_snapshots` hiện có, không cần migrati
 
 ## Kiểm tra
 
-109 kiểm thử backend đạt, gồm tổng hợp NAV/tỷ lệ thắng, phân trang/lọc, mã ngoài ngân hàng, mã thiếu giá, giá tương lai/không hợp lệ, SHA cache, dataset isolation và công bố nguyên tử. Frontend typecheck và production build đạt.
+109 kiểm thử backend đạt (số tại thời điểm viết mục này; kết quả hiện tại xem [bằng chứng kiểm thử](test-evidence.md)), gồm tổng hợp NAV/tỷ lệ thắng, phân trang/lọc, mã ngoài ngân hàng, mã thiếu giá, giá tương lai/không hợp lệ, SHA cache, dataset isolation và công bố nguyên tử. Frontend typecheck và production build đạt.
 
 Lượt thực tế `a7bb1b1715b7f358`, công bố 01/12/2026 trên database demo: 1.563 mã thuộc 12 nhóm (gồm Chưa phân loại), kỳ 30/11/2023–30/11/2026. Có 466 mã đủ cùng kỳ; 661 thiếu phiên cuối, 63 lịch sử ngắn, 338 thiếu chỉ báo và 35 không có giá. Không có lỗi tính toán. Bộ quy tắc có 2.581 lượt giao dịch hoàn tất trong tập tổng hợp; không tối ưu ngưỡng sau khi xem kết quả. Sáu file nguồn của thuật toán được kiểm tra SHA và lưu cùng thư mục run, cùng bản sao 1.529 file giá (gồm VNINDEX) trong `raw_prices`, để tái lập. Khi thu dữ liệu mới, cần giữ các đầu vào đã ghi trong manifest nếu muốn tái lập lượt cũ.
 

@@ -57,5 +57,5 @@ Hiện triển khai local trên nhánh Neon thử nghiệm `dev-ml-recommendatio
 - Đồng bộ thành công nến đóng cửa đến 30/11 cho 28 ngân hàng và VNINDEX. Quy tắc có kết quả cho 27 ngân hàng; PCB chưa đủ 200 phiên. Tác vụ `ml daily` đã cập nhật quy tắc mà không cần kích hoạt model ML, hoàn tất 71,85 giây gồm thu giá và backtest.
 - VCB phiên 30/11: close 49.700 VND, đạt 1/7 điều kiện, trạng thái Chờ. Nhập mua 23/11 giá 52.000 VND cho tín hiệu bán có lý do; không hiển thị như lệnh khớp thực tế.
 - Backtest VCB 21/09/2021–30/11/2026: quy tắc +1,3%, 23 giao dịch hoàn tất, tỷ lệ thắng 39,1%, drawdown −24,8%; mua–giữ +16,4%, VNINDEX +23,3%. Công bố nguyên kết quả, không tối ưu ngưỡng sau khi xem.
-- Build production frontend đạt. 61 kiểm thử backend đạt, gồm 8 kiểm thử quy tắc mới; Ruff module thay đổi và diff whitespace đạt. Ba cảnh báo Alembic legacy đã có từ trước.
+- Build production frontend đạt. 61 kiểm thử backend đạt (số tại thời điểm viết mục này; kết quả hiện tại xem [bằng chứng kiểm thử](test-evidence.md)), gồm 8 kiểm thử quy tắc mới; Ruff module thay đổi và diff whitespace đạt. Ba cảnh báo Alembic legacy đã có từ trước.
 - Playwright đã mở bảng điều kiện, backtest thật và nhập vị thế bán; không lỗi JavaScript, không tràn ngang ở 390px. Các API kiểm tra thiếu/sai đầu vào, ngoài phạm vi, dữ liệu cũ và không có model ML đều đạt.

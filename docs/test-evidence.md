@@ -6,11 +6,21 @@ Cập nhật 02/12/2026, trên commit đang ở `main`. Bốn lớp kiểm thử
 
 | Lệnh (thư mục) | Kết quả |
 |---|---|
-| `pytest -q` (`services/backend`) | **157 passed, 5 skipped** (bỏ qua khi thiếu thư viện tùy chọn) |
+| `pytest -q` (`services/backend`) | **162 test, 0 fail**. Máy chỉ cài gói cơ bản: 157 passed, 5 skipped |
 | `ruff check src tests --select F` | sạch |
 | `alembic upgrade head` trên SQLite mới | thành công (CI) |
-| `node --test --experimental-strip-types tests/*.mjs tests/*.cjs` (`apps/web`) | **17 pass, 0 fail** |
+| `node --test --experimental-strip-types tests/*.mjs tests/*.cjs` (`apps/web`) | **20 pass, 0 fail** |
 | `tsc --noEmit`, `next build` (`apps/web`) | sạch, build production thành công |
+
+**Vì sao số "skipped" khác nhau giữa các máy.** Tổng luôn là 162 test backend. 5 test chỉ chạy khi có thư viện tùy chọn, nếu thiếu thì pytest bỏ qua thay vì báo lỗi:
+
+| Test | Cần thư viện |
+|---|---|
+| `test_ai_config.py:136`, `test_fundamental.py:547` | `google-genai` (extra `recommendations`) |
+| `test_ml.py:150` | `joblib` |
+| `test_ml.py:332`, `test_ml.py:416` | `scikit-learn` |
+
+Vì vậy kết quả hợp lệ có thể là 157/5 (gói cơ bản), 160/2 (có `google-genai` và `joblib`) hoặc 162/0 (đủ thư viện ML). Số passed cộng skipped luôn bằng 162 và không có test nào fail.
 
 CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull request: pytest, ruff, migration, typecheck, test web, build web, kiểm tra dịch vụ PDF.
 
@@ -31,7 +41,8 @@ CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull
 | `test_universe.py` | 4 | Rổ VN30, nhóm cùng ngành, cache CDN chỉ cho endpoint đọc |
 | Còn lại (`company_type`, `report_storage`, `report_content`, `peer_table`) | 11 | Phân loại doanh nghiệp, lưu báo cáo, nội dung PDF |
 | Web: `technical-chart.test.cjs` | 9 | RSI/MACD/Bollinger ở trình duyệt khớp backend tới 1e-9 |
-| Web: `rating`, `report-charts`, `pdf-policy` | 8 | Đổi mã nhãn sang nhãn hiển thị, cờ chênh lệch lớn, biểu đồ báo cáo, chính sách URL của trình kết xuất PDF |
+| Web: `rating`, `report-charts`, `pdf-policy` | 8 | Đổi mã nhãn sang nhãn hiển thị, cờ chênh lệch trên 40%, biểu đồ báo cáo, chính sách URL của trình kết xuất PDF |
+| Web: `ui-helpers` | 3 | Thước giá (bi quan–lạc quan, giá hợp lý, giá hiện tại cùng một trục), đếm nhãn cho chip tóm tắt VN30, giãn nhãn ba kịch bản không chồng nhau |
 
 ## 2. Đối chiếu số liệu
 
