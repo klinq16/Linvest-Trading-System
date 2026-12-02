@@ -300,7 +300,7 @@ export function TopMovers({ heatmap }: { heatmap: ReturnType<typeof useHeatmap> 
         </div>
       )}
       <p className="footnote">
-        Phiên {date(heatmap.data?.as_of)}. Tăng/giảm: mã có vốn hóa từ 1.000 tỷ đồng để loại mã quá nhỏ chạm trần/sàn.
+        Phiên {date(heatmap.data?.as_of)}. Tăng/giảm: mã có vốn hóa từ 1.000 tỷ đồng và giao dịch bình quân từ 1 tỷ đồng/phiên, để loại mã ít giao dịch.
         Thanh khoản: giá trị giao dịch bình quân 20 phiên. Không phải gợi ý mua bán.
       </p>
     </Panel>

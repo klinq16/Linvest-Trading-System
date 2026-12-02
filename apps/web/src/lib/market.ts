@@ -46,10 +46,13 @@ export function breadth(stocks: HeatStock[], exchange?: Exchange) {
   return out;
 }
 
-// Top movers among companies worth at least `minCap` (default 1.000 tỷ đồng),
-// so thinly traded micro caps hitting their daily limit do not fill the list.
-export function movers(stocks: HeatStock[], n = 5, minCap = 1e12) {
-  const eligible = sessionStocks(stocks).filter((s) => (s.market_cap ?? 0) >= minCap);
+// Top movers among companies worth at least `minCap` (1.000 tỷ đồng) that
+// trade at least `minValue` (1 tỷ đồng) a session on average: in thin stocks
+// the "1-day" move can span several days without trades and exceed any limit.
+export function movers(stocks: HeatStock[], n = 5, minCap = 1e12, minValue = 1e9) {
+  const eligible = sessionStocks(stocks).filter(
+    (s) => (s.market_cap ?? 0) >= minCap && (s.value_20d == null || s.value_20d >= minValue),
+  );
   const by = (sign: 1 | -1) =>
     [...eligible]
       .filter((s) => sign * s.returns!["1d"]! > 0.05)
