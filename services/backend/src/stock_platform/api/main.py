@@ -351,6 +351,27 @@ def sectors(db: DbSession = Depends(get_session), ds=Depends(dataset)):
     }
 
 
+@app.get("/api/v1/sectors/overview")
+def sectors_overview(db: DbSession = Depends(get_session), ds=Depends(dataset)):
+    from stock_platform.modules.sectors import overview as sector_overview
+
+    return sector_overview(db, ds)
+
+
+@app.get("/api/v1/sectors/detail")
+def sector_detail(
+    slug: str = Query(..., pattern="^[a-z0-9-]{1,80}$"),
+    db: DbSession = Depends(get_session),
+    ds=Depends(dataset),
+):
+    from stock_platform.modules.sectors import detail
+
+    result = detail(db, ds, slug)
+    if result is None:
+        raise HTTPException(404, "Không tìm thấy ngành.")
+    return result
+
+
 @app.get("/api/v1/stocks/{ticker}/overview")
 def stock(ticker: str, db: DbSession = Depends(get_session), ds=Depends(dataset)):
     symbol = ticker_or_404(ticker, db, ds)

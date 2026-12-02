@@ -6,13 +6,13 @@ Cập nhật 02/12/2026, trên commit đang ở `main`. Bốn lớp kiểm thử
 
 | Lệnh (thư mục) | Kết quả |
 |---|---|
-| `pytest -q` (`services/backend`) | **162 test, 0 fail**. Máy chỉ cài gói cơ bản: 157 passed, 5 skipped |
+| `pytest -q` (`services/backend`) | **163 test, 0 fail**. Máy chỉ cài gói cơ bản: 158 passed, 5 skipped |
 | `ruff check src tests --select F` | sạch |
 | `alembic upgrade head` trên SQLite mới | thành công (CI) |
 | `node --test --experimental-strip-types tests/*.mjs tests/*.cjs` (`apps/web`) | **23 pass, 0 fail** |
 | `tsc --noEmit`, `next build` (`apps/web`) | sạch, build production thành công |
 
-**Vì sao số "skipped" khác nhau giữa các máy.** Tổng luôn là 162 test backend. 5 test chỉ chạy khi có thư viện tùy chọn, nếu thiếu thì pytest bỏ qua thay vì báo lỗi:
+**Vì sao số "skipped" khác nhau giữa các máy.** Tổng luôn là 163 test backend. 5 test chỉ chạy khi có thư viện tùy chọn, nếu thiếu thì pytest bỏ qua thay vì báo lỗi:
 
 | Test | Cần thư viện |
 |---|---|
@@ -20,7 +20,7 @@ Cập nhật 02/12/2026, trên commit đang ở `main`. Bốn lớp kiểm thử
 | `test_ml.py:150` | `joblib` |
 | `test_ml.py:332`, `test_ml.py:416` | `scikit-learn` |
 
-Vì vậy kết quả hợp lệ có thể là 157/5 (gói cơ bản), 160/2 (có `google-genai` và `joblib`) hoặc 162/0 (đủ thư viện ML). Số passed cộng skipped luôn bằng 162 và không có test nào fail.
+Vì vậy kết quả hợp lệ có thể là 158/5 (gói cơ bản), 161/2 (có `google-genai` và `joblib`) hoặc 163/0 (đủ thư viện ML). Số passed cộng skipped luôn bằng 163 và không có test nào fail.
 
 CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull request: pytest, ruff, migration, typecheck, test web, build web, kiểm tra dịch vụ PDF.
 
@@ -39,7 +39,7 @@ CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull
 | `test_ai_config.py` | 6 | Cấu hình AI, ẩn khóa ở môi trường production |
 | `test_market_dashboard.py` | 5 | Bản đồ nhiệt, phiên cũ |
 | `test_universe.py` | 4 | Rổ VN30, nhóm cùng ngành, cache CDN chỉ cho endpoint đọc |
-| Còn lại (`company_type`, `report_storage`, `report_content`, `peer_table`) | 11 | Phân loại doanh nghiệp, lưu báo cáo, nội dung PDF |
+| Còn lại (`company_type`, `report_storage`, `report_content`, `peer_table`, `sectors`) | 12 | Phân loại doanh nghiệp, lưu báo cáo, nội dung PDF, thống kê ngành (trung vị bỏ ROE = 0 khi thiếu BCTC, lợi nhuận cùng mẫu, chỉ số ngành theo vốn hóa) |
 | Web: `technical-chart.test.cjs` | 9 | RSI/MACD/Bollinger ở trình duyệt khớp backend tới 1e-9 |
 | Web: `rating`, `report-charts`, `pdf-policy` | 8 | Đổi mã nhãn sang nhãn hiển thị, cờ chênh lệch trên 40%, biểu đồ báo cáo, chính sách URL của trình kết xuất PDF |
 | Web: `ui-helpers` | 6 | Thước giá (bi quan–lạc quan, giá hợp lý, giá hiện tại cùng một trục), đếm nhãn cho chip tóm tắt VN30, giãn nhãn ba kịch bản không chồng nhau, tìm từ điển không dấu và lọc theo nhóm, độ rộng thị trường và cổ phiếu nổi bật chỉ tính mã có phiên mới nhất, nhóm định giá/lọc/sắp xếp của trang VN30 |
