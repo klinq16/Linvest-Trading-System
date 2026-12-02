@@ -49,7 +49,7 @@ CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull
 | Kiểm tra | Kết quả |
 |---|---|
 | Giá đã điều chỉnh cổ tức/chia tách | 30 mã VN30, 30/11/2023–30/11/2026, trên SSI và nguồn backtest: không có phiên giảm vượt biên độ sàn; hai nguồn khớp. 197 mã VN30 và nhóm cùng ngành: HOSE/HNX sạch; 39 mã UPCoM ít giao dịch chưa kết luận ([chi tiết](market-rule-backtests.md)) |
-| VN-Index so với rổ backtest | VN-Index +51,0%; VN30 tỷ trọng bằng nhau +85,5%; rổ 466 mã tỷ trọng bằng nhau −0,4%: chênh lệch do cách tính tỷ trọng |
+| VN-Index so với rổ backtest | VN-Index +51,0%; VN30 tỷ trọng bằng nhau +85,5%; rổ 562 mã tỷ trọng bằng nhau −2,4%: chênh lệch do cách tính tỷ trọng |
 | Chỉ báo trình duyệt và backend | Khớp tới 1e-9 (test tự động) |
 | Danh sách VN30 | Thay đổi kỳ 7/2026 (thêm MCH, TCX; loại TPB, PLX) khớp nhiều nguồn báo chí trích HOSE ngày 15/07/2026 |
 

@@ -53,9 +53,9 @@ run fetches about 30 sessions per symbol; only rows inside that window are read,
 and new sessions are written in one batched insert.
 
 Market-wide rule backtests are available at `/backtest`, computed offline and
-published to the existing database. The 01/12/2026 run covers 1,563 requested
-symbols in 12 groups for 30/11/2023–30/11/2026; 466 meet the common-period criteria.
-The remaining 1,097 have explicit data exclusion reasons. The page supports sector
+published to the existing database. The 02/12/2026 run covers 1,563 requested
+symbols in 12 groups for 30/11/2023–30/11/2026; 562 meet the common-period criteria.
+The remaining 1,001 have explicit data exclusion reasons. The page supports sector
 filters, stock search, pagination, stock details and aggregated NAV. No ML model
 is required. See [market rule backtests](market-rule-backtests.md).
 
