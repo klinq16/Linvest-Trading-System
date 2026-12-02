@@ -66,10 +66,18 @@ def sync_market(workers=4):
         if not bars:
             return {**s, "as_of": None, "market_cap": None, "returns": {}}
         count = shares.get(s["ticker"])
+        # Average traded value of the last 20 sessions (close × matched volume),
+        # used for the "most liquid" list; None when SSI has no volume.
+        traded = [
+            b["close"] * b["volume"]
+            for b in bars[-20:]
+            if b.get("volume") and b.get("close")
+        ]
         return {
             **s,
             "as_of": bars[-1]["time"],
             "price": bars[-1]["close"],
+            "value_20d": sum(traded) / len(traded) if traded else None,
             "listed_shares": count,
             "market_cap": bars[-1]["close"] * count if count and count > 0 else None,
             "returns": {p: performance(bars, p) for p in ["1d", "1m", "3m"]},

@@ -22,7 +22,7 @@ import {
   State,
   Change,
 } from "@/components/ui/common";
-import { normalizeIndices, type IndexBar } from "./comparison-data";
+import { normalizeIndices, type ComparisonPoint, type IndexBar } from "./comparison-data";
 
 type History = {
   bars: IndexBar[];
@@ -36,6 +36,7 @@ const series = [
   { symbol: "UPCOMINDEX", name: "UPCoM-Index", color: CHART.upcom },
 ];
 const ranges = {
+  "1w": { label: "1 tuần", days: 7 },
   "1m": { label: "1 tháng", days: 30 },
   "3m": { label: "3 tháng", days: 90 },
   "6m": { label: "6 tháng", days: 180 },
@@ -77,6 +78,17 @@ export default function MarketComparison() {
     UPCOMINDEX: true,
   });
   const ready = !loading && !error && points.length >= 2;
+  // Two readings of the same rebased series: growth in % from the first
+  // common session, or the index level rebased to 100.
+  const [mode, setMode] = useState<"growth" | "base">("growth");
+  const shown =
+    mode === "growth"
+      ? points.map((p) => {
+          const q: ComparisonPoint = { time: p.time };
+          for (const s of series) q[s.symbol] = Number(p[s.symbol]) - 100;
+          return q;
+        })
+      : points;
   return (
     <Panel className="market-comparison">
       <SectionTitle
@@ -90,6 +102,14 @@ export default function MarketComparison() {
           </Badge>
         }
       />
+      <div className="seg small comparison-mode" role="group" aria-label="Cách hiển thị">
+        <button type="button" aria-pressed={mode === "growth"} onClick={() => setMode("growth")}>
+          Tăng trưởng (%)
+        </button>
+        <button type="button" aria-pressed={mode === "base"} onClick={() => setMode("base")}>
+          Chuẩn hóa 100
+        </button>
+      </div>
       <div className="comparison-toolbar">
         <span>
           {ready
@@ -133,8 +153,8 @@ export default function MarketComparison() {
           >
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
-                data={points}
-                margin={{ top: 18, right: 104, left: 0, bottom: 8 }}
+                data={shown}
+                margin={{ top: 18, right: 92, left: 0, bottom: 8 }}
               >
                 <CartesianGrid vertical={false} stroke={CHART.grid} />
                 <XAxis
@@ -146,14 +166,14 @@ export default function MarketComparison() {
                 <YAxis
                   domain={["auto", "auto"]}
                   {...axisProps}
-                  tickFormatter={(v) => number(Number(v), 1)}
+                  tickFormatter={(v) => (mode === "growth" ? `${number(Number(v), 0)}%` : number(Number(v), 1))}
                   width={48}
                 />
-                <ReferenceLine y={100} stroke={CHART.reference} strokeDasharray="4 4" />
+                <ReferenceLine y={mode === "growth" ? 0 : 100} stroke={CHART.reference} strokeDasharray="4 4" />
                 <Tooltip
                   content={
                     visible.VNINDEX ? (
-                      <ChartTooltip against="VNINDEX" againstLabel="VN-Index" />
+                      <ChartTooltip against="VNINDEX" againstLabel="VN-Index" unit={mode === "growth" ? "%" : ""} />
                     ) : (
                       <ChartTooltip />
                     )
@@ -169,7 +189,7 @@ export default function MarketComparison() {
                       name={s.name}
                       stroke={s.color}
                       strokeWidth={s.symbol === "VNINDEX" ? 2.6 : 2}
-                      label={endLabel(s.name, s.color, points.length)}
+                      label={endLabel(s.name.replace("-Index", ""), s.color, shown.length)}
                       dot={false}
                       activeDot={{ r: 5, stroke: "white", strokeWidth: 2 }}
                       connectNulls={false}

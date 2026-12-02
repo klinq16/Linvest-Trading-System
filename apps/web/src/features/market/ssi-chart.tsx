@@ -28,6 +28,7 @@ export type SSIIndex = {
   change_percent: number | null;
   as_of: string;
   value: number | null;
+  volume?: number | null;
   advances: number | null;
   declines: number | null;
   unchanged: number | null;

@@ -42,3 +42,25 @@ test("glossary search ignores accents and filters by group", async () => {
   assert.ok(keys("return on", "co-ban").includes("roe"), "English name is searchable");
   assert.equal(keys("khong-co-thuat-ngu-nay").length, 0);
 });
+
+test("market breadth and movers use only stocks traded in the latest session", async () => {
+  const { breadth, movers, windowBars } = await import("../src/lib/market.ts");
+  const s = (ticker, r, cap = 2e12, extra = {}) => ({
+    ticker, name: ticker, sector: "X", exchange: "HOSE", market_cap: cap,
+    returns: { "1d": r }, ...extra,
+  });
+  const stocks = [
+    s("AAA", 2.5), s("BBB", -1.2), s("CCC", 0.02), s("DDD", 6.9, 5e10),
+    s("EEE", -3, 2e12, { stale_price: true }), s("FFF", 1.1, 3e12, { exchange: "HNX", value_20d: 9e11 }),
+    s("GGG", 0.4, 3e12, { value_20d: 2e12 }),
+  ];
+  assert.deepEqual(breadth(stocks), { up: 4, flat: 1, down: 1, total: 6 });
+  assert.deepEqual(breadth(stocks, "HNX"), { up: 1, flat: 0, down: 0, total: 1 });
+  const m = movers(stocks);
+  assert.deepEqual(m.gainers.map((x) => x.ticker), ["AAA", "FFF", "GGG"], "micro cap DDD excluded");
+  assert.deepEqual(m.losers.map((x) => x.ticker), ["BBB"], "stale EEE excluded");
+  assert.deepEqual(m.liquid.map((x) => x.ticker), ["GGG", "FFF"]);
+  const bars = ["2026-01-02", "2026-06-01", "2026-11-25", "2026-12-02"].map((time) => ({ time, close: 1 }));
+  assert.equal(windowBars(bars, "1w").length, 2);
+  assert.equal(windowBars(bars, "ytd").length, 4);
+});
