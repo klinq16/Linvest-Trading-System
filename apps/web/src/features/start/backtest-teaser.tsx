@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, FlaskConical, Info } from "lucide-react";
-import { Line, LineChart, ResponsiveContainer } from "recharts";
+import { Line, LineChart, ReferenceLine, ResponsiveContainer, YAxis } from "recharts";
 import { useApi } from "@/lib/api/client";
 import { CHART } from "@/lib/chart-theme";
 import { number, percent } from "@/lib/format";
@@ -53,6 +53,9 @@ export default function BacktestTeaser() {
           <div className="teaser-plot" role="img" aria-label={`Quy tắc ${signed(o?.results.rule_v1?.return)}, mua và giữ cùng rổ ${signed(o?.results.hold?.return)} sau phí và thuế`}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={curve} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
+                {/* Hidden axis fitted to the data: around 100 the moves are a few percent. */}
+                <YAxis hide domain={["dataMin - 2", "dataMax + 2"]} />
+                <ReferenceLine y={100} stroke={CHART.reference} strokeDasharray="3 4" />
                 <Line dataKey="hold" stroke={CHART.hold} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
                 <Line dataKey="rule_v1" stroke={CHART.rule} strokeWidth={2.4} dot={false} isAnimationActive={false} />
               </LineChart>
