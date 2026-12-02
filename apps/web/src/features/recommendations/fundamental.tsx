@@ -1,6 +1,7 @@
 "use client";
 import { ShieldCheck } from "lucide-react";
 import ValuationRange from "./valuation-range";
+import { MethodsTable, RangeCompare, Simulator } from "./valuation-methods";
 import { RatingPill } from "@/components/ui/rating-pill";
 
 import { useState } from "react";
@@ -221,157 +222,6 @@ function NarrativeView({ d }: { d: Analysis }) {
   );
 }
 
-function Sensitivity({ d }: { d: Analysis }) {
-  const methods = d.valuation.methods.filter((m) => m.weight > 0);
-  const pe = methods.find((m) => m.key === "pe_relative");
-  const pb = methods.find((m) => m.key === "pb_relative");
-  const gordon = methods.find((m) => m.key === "justified_pb");
-  const defaults = {
-    pe: Number(pe?.inputs["P/E mục tiêu"] ?? 10),
-    pb: Number(pb?.inputs["P/B mục tiêu"] ?? 1.5),
-    ke: Number(gordon?.inputs.Ke ?? 0.12),
-    g: Number(gordon?.inputs["g bền vững"] ?? 0.05),
-  };
-  const [values, setValues] = useState(defaults);
-  const invalid = !!gordon && values.ke - values.g < 0.04 - 1e-9;
-  const changed = Object.keys(defaults).some(
-    (k) =>
-      values[k as keyof typeof values] !== defaults[k as keyof typeof defaults],
-  );
-  const target = methods.reduce((sum, m) => {
-    let value = m.values.base ?? 0;
-    if (m.key === "pe_relative")
-      value = Number(m.inputs["EPS dự phóng"]) * values.pe;
-    if (m.key === "pb_relative") value = Number(m.inputs.BVPS) * values.pb;
-    if (m.key === "justified_pb" && !invalid)
-      value =
-        Number(m.inputs.BVPS) *
-        Math.min(
-          4,
-          Math.max(
-            0.3,
-            (Number(m.inputs["ROE bq 3 năm"]) - values.g) /
-              (values.ke - values.g),
-          ),
-        );
-    return sum + value * m.weight;
-  }, 0);
-  function slider(
-    key: keyof typeof values,
-    label: string,
-    min: number,
-    max: number,
-    step: number,
-    ratio = false,
-  ) {
-    return (
-      <label className="research-slider" key={key}>
-        <span>
-          {label}{" "}
-          <strong>
-            {ratio ? percent(values[key]) : `${number(values[key], 2)}×`}
-          </strong>
-        </span>
-        <input
-          aria-label={label}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={values[key]}
-          onChange={(e) =>
-            setValues((v) => ({ ...v, [key]: Number(e.target.value) }))
-          }
-        />
-      </label>
-    );
-  }
-  if (!methods.length) return null;
-  return (
-    <Panel>
-      <SectionTitle
-        title="Thử giả định định giá"
-        sub="Mô phỏng trên bản đang xem; không thay bản đánh giá hoặc ghi lịch sử."
-        action={
-          <button className="button" onClick={() => setValues(defaults)}>
-            Về giả định gốc
-          </button>
-        }
-      />
-      <div className="research-sensitivity">
-        <div>
-          {pe &&
-            slider(
-              "pe",
-              "P/E mục tiêu",
-              Math.min(3, defaults.pe),
-              Math.max(30, defaults.pe),
-              0.1,
-            )}
-          {pb &&
-            slider(
-              "pb",
-              "P/B mục tiêu",
-              Math.min(0.3, defaults.pb),
-              Math.max(5, defaults.pb),
-              0.05,
-            )}
-          {gordon && (
-            <>
-              {slider(
-                "ke",
-                "Chi phí vốn chủ sở hữu Ke",
-                0.08,
-                0.2,
-                0.0025,
-                true,
-              )}
-              {slider("g", "Tăng trưởng dài hạn g", 0, 0.06, 0.0025, true)}
-            </>
-          )}
-          {!pe && !pb && !gordon && (
-            <p>
-              Chưa có tham số tương tác cho các phương pháp hợp lệ của mã này.
-            </p>
-          )}
-          <p className="footnote">
-            DCF và EV/EBITDA giữ giá trị máy chủ. Trọng số phương pháp giữ
-            nguyên. Gordon yêu cầu Ke cao hơn g ít nhất 4 điểm phần trăm.
-          </p>
-        </div>
-        <div className="research-trial" aria-live="polite">
-          {invalid ? (
-            <p role="alert">
-              Giả định chưa hợp lệ: Ke − g cần từ 4 điểm phần trăm.
-            </p>
-          ) : (
-            <>
-              <span>Giá theo giả định thử</span>
-              <strong>
-                {money(
-                  changed
-                    ? Math.round(target / 100) * 100
-                    : d.valuation.target.base,
-                )}
-              </strong>
-              <span>
-                Chênh lệch{" "}
-                {percent(
-                  d.price
-                    ? (changed ? target : (d.valuation.target.base ?? target)) /
-                        d.price -
-                        1
-                    : null,
-                )}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
-    </Panel>
-  );
-}
-
 // Gap to fair value with its sign; neutral colour (green/red is for price moves).
 const signedGap = (v: number | null | undefined) =>
   v == null ? "—" : `${v >= 0 ? "+" : "−"}${percent(Math.abs(v))}`;
@@ -538,51 +388,17 @@ function AnalysisView({
               title="Phương pháp định giá"
               sub={`${d.peer_comparison.name || "Chưa có nhóm so sánh"} · ${d.peer_comparison.peer_count} mã so sánh; loại chính mã đang xem.`}
             />
-            <div className="research-table-wrap">
-              <table className="research-table">
-                <thead>
-                  <tr>
-                    <th>Phương pháp</th>
-                    <th>Bi quan</th>
-                    <th>Cơ sở</th>
-                    <th>Lạc quan</th>
-                    <th>Trọng số</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.valuation.methods.map((m) => (
-                    <tr key={m.key}>
-                      <th>
-                        {m.label}
-                        {m.note && <small>{m.note}</small>}
-                        <details>
-                          <summary>Đầu vào</summary>
-                          <dl>
-                            {Object.entries(m.inputs).map(([k, v]) => (
-                              <div key={k}>
-                                <dt>{k}</dt>
-                                <dd>
-                                  {typeof v === "number" ? number(v, 4) : v}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-                        </details>
-                      </th>
-                      <td>{money(m.values.bear)}</td>
-                      <td>{money(m.values.base)}</td>
-                      <td>{money(m.values.bull)}</td>
-                      <td>{percent(m.weight)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <MethodsTable d={d} />
             {!d.valuation.methods.length && (
               <p className="empty-note">Chưa có phương pháp định giá nào đủ dữ liệu cho mã này (thường do thiếu BCTC hoặc giá). Xem mục “Giả định và lý do bỏ qua” bên dưới.</p>
             )}
+          </Panel>
+          <RangeCompare d={d} />
+          <Simulator d={d} />
+          <Panel>
+            <SectionTitle title="Giả định và lý do bỏ qua" />
             <details>
-              <summary>Giả định và lý do bỏ qua</summary>
+              <summary>Xem chi tiết giả định</summary>
               <dl className="research-assumptions">
                 {Object.entries(d.valuation.assumptions).map(([k, v]) => (
                   <div key={k}>
@@ -630,7 +446,6 @@ function AnalysisView({
               Bội số sử dụng cùng cơ sở FY/TTM.
             </p>
           </Panel>
-          <Sensitivity d={d} />
           <Panel>
             <SectionTitle title="Kiểm tra dữ liệu và nguồn" />
             {d.checks.map((c, i) => (
