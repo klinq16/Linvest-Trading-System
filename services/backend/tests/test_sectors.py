@@ -4,7 +4,13 @@ from sqlalchemy.pool import StaticPool
 
 from stock_platform.modules import sectors
 from stock_platform.persistence.database import Base
-from stock_platform.persistence.models import Annual, DailyPrice, Dataset, MarketSnapshot, Symbol
+from stock_platform.persistence.models import (
+    Annual,
+    DailyPrice,
+    Dataset,
+    MarketSnapshot,
+    Symbol,
+)
 
 
 def build(db):

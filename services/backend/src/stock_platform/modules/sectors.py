@@ -187,7 +187,6 @@ def sector_stats(db, ds):
         for c in items:
             industries[c["industry"]] = industries.get(c["industry"], 0) + 1
         cap = sum(c["market_cap"] or 0 for c in items)
-        positive = lambda k: [c[k] for c in items if c[k] is not None and c[k] > 0]  # noqa: E731
         sectors.append(
             {
                 "name": name,
@@ -198,8 +197,8 @@ def sector_stats(db, ds):
                 "cap_share": cap / total_cap if total_cap else None,
                 "bank": name == "Ngân hàng",
                 "medians": {
-                    "pe": _median(positive("pe")),
-                    "pb": _median(positive("pb")),
+                    "pe": _median([c["pe"] for c in items if c["pe"] and c["pe"] > 0]),
+                    "pb": _median([c["pb"] for c in items if c["pb"] and c["pb"] > 0]),
                     **{k: _median([c[k] for c in items]) for k in RATIOS},
                 },
                 "performance": _performance(items, market_start),
