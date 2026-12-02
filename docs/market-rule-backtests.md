@@ -14,7 +14,16 @@ Collector dùng Vietcap public gap-chart, cùng nguồn đã được dự án t
 
 Mặc định so sánh 3 năm theo các phiên VN-Index thực có. Mã đưa vào tổng hợp phải có đủ 200 phiên làm nóng trước đầu kỳ, các chỉ báo cần thiết và giá đến đúng cuối kỳ. Mã thiếu giá, thiếu lịch sử, chỉ báo hoặc phiên cuối vẫn được công bố cùng lý do. Backtest riêng có thể dùng kỳ ngắn hơn nhưng bị loại khỏi tổng hợp cùng kỳ. Mọi bộ lọc mã chỉ lọc danh sách; biểu đồ tổng hợp phụ thuộc ngành đã chọn.
 
-Phân ngành và danh mục theo dataset hiện tại, có thiên lệch sống sót; không có đầy đủ lịch sử hủy niêm yết/thay đổi ngành. Basis điều chỉnh cổ tức/chia tách của nguồn chưa được kiểm chứng. Kết quả là mô phỏng ngưỡng cố định, chưa phải kiểm định ngoài mẫu và không bảo đảm lợi nhuận. Không tối ưu ngưỡng sau khi xem kết quả.
+Phân ngành và danh mục theo dataset hiện tại, có thiên lệch sống sót; không có đầy đủ lịch sử hủy niêm yết/thay đổi ngành. Kết quả là mô phỏng ngưỡng cố định, chưa phải kiểm định ngoài mẫu và không bảo đảm lợi nhuận. Không tối ưu ngưỡng sau khi xem kết quả.
+
+### Kiểm tra điều chỉnh cổ tức/chia tách (02/12/2026)
+
+Giá chưa điều chỉnh để lại bước giảm vượt biên độ sàn vào ngày không hưởng quyền. Kiểm tra kỳ 30/11/2023–30/11/2026:
+
+- **VN30, nguồn Vietcap gap-chart (nguồn của backtest) và SSI FastConnect:** không mã nào có bước giảm vượt biên độ sàn của sàn niêm yết tại thời điểm đó. MCH có −12,1% (03/04/2025) và −14,1% (08/04/2025) khi còn trên UPCoM (±15%); hai nguồn khớp nhau. Các đợt cổ tức cổ phiếu trong kỳ (ví dụ FPT 2024) không để lại bước giảm, tức giá đã điều chỉnh.
+- **197 mã VN30 và nhóm cùng ngành, nguồn SSI:** không có bước giảm vượt biên độ trên HOSE/HNX. 39 mã UPCoM thanh khoản thấp có bước giảm quá 15%, chưa kết luận được vì giá tham chiếu UPCoM là bình quân, phiên đầu sau thời gian không giao dịch có biên độ ±40% và giữa hai phiên có thể có nhiều ngày không khớp lệnh. Hướng tiếp theo: đối chiếu lịch quyền và loại các bước giảm này khỏi chuỗi lợi suất.
+
+Đối chiếu bối cảnh cùng kỳ: VN-Index +51,0% (theo vốn hóa); VN30 tỷ trọng bằng nhau +85,5%, trung vị +43% (VIC +1.002%, MCH +239%, VHM +193%). Mức tăng tập trung ở nhóm vốn hóa lớn, nên rổ 466 mã tỷ trọng bằng nhau đi ngang không mâu thuẫn với VN-Index.
 
 ## Chạy tác vụ
 
@@ -27,7 +36,7 @@ Từ `services/backend`:
 .venv/Scripts/python.exe -m stock_platform.runtime.cli backtest daily --workers 4 --history 1200 --years 3
 ```
 
-`--force` tải lại cache; số năm hợp lệ 1–5, lịch sử 300–3.000 phiên. Kỳ dài cần đủ dữ liệu nguồn và warm-up trước đầu kỳ. Tác vụ chạy ngoài Vercel; trang web chỉ đọc kết quả đã lưu. Chưa cài lịch tự động.
+`--force` tải lại cache; số năm hợp lệ 1–5, lịch sử 300–3.000 phiên. Kỳ dài cần đủ dữ liệu nguồn và warm-up trước đầu kỳ. Tác vụ chạy ngoài Vercel; trang web chỉ đọc kết quả đã lưu. Backtest chưa có lịch tự động; giá và định giá VN30 được làm mới hằng ngày bởi workflow `daily-data.yml` (xem `docs/vercel-demo.md`).
 
 Giá và manifest nằm ở `data/backtests/prices` và `data/backtests/sync-manifest.json`. Mỗi lượt tính có hash từ dataset, danh mục, nội dung giá, mã nguồn, quy tắc, chi phí và kỳ so sánh. Lưu manifest, kết quả chi tiết và đường vốn đầy đủ tại `data/backtests/runs/RUN_ID`; không đưa raw data vào Git. Có thể chạy lại sau khi tác vụ bị ngắt để dùng phần cache hợp lệ.
 
