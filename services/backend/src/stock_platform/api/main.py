@@ -44,6 +44,31 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+# Read endpoints serve results that change once per trading day, so the Vercel
+# CDN may keep them briefly; this hides serverless cold starts on repeat visits.
+# Configuration, integrations, reports and anything that sets its own policy
+# (for example `no-store`) are left alone.
+EDGE_CACHE = "public, max-age=0, s-maxage=300, stale-while-revalidate=86400"
+NO_EDGE_CACHE = ("/integrations", "/config", "/reports", "/research-commentary", "/export", "/status")
+
+
+@app.middleware("http")
+async def edge_cache(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if (
+        request.method == "GET"
+        and response.status_code == 200
+        and path.startswith("/api/v1/")
+        and not any(part in path for part in NO_EDGE_CACHE)
+        and "cache-control" not in response.headers
+    ):
+        response.headers["Cache-Control"] = EDGE_CACHE
+        response.headers["Vary"] = "Origin"
+    return response
+
+
 app.include_router(ssi_router)
 app.include_router(reports_router)
 app.include_router(recommendations_router)

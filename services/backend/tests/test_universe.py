@@ -51,3 +51,18 @@ def test_universe_summary_reads_stored_results_only():
     vcb = next(r for r in d["rows"] if r["ticker"] == "VCB")
     assert vcb["name"] == "Vietcombank" and vcb["status"] == "pending"
     assert vcb["volatility"] is None  # no stored prices -> no risk numbers invented
+
+
+def test_read_endpoints_allow_short_edge_cache():
+    from fastapi.testclient import TestClient
+
+    from stock_platform.api.main import app
+
+    client = TestClient(app)
+    response = client.get("/api/v1/universes")
+    assert response.status_code == 200
+    assert "s-maxage=300" in response.headers["cache-control"]
+    # Configuration and status routes never get the shared cache policy.
+    status = client.get("/api/v1/integrations/ssi/status")
+    assert "s-maxage" not in status.headers.get("cache-control", "")
+    assert "s-maxage" not in client.get("/health").headers.get("cache-control", "")
