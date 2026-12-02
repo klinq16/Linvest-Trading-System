@@ -33,3 +33,12 @@ test("scenario labels are spread so they never overlap", async () => {
   assert.ok(out[0] >= 40 && out[2] <= 600);
   assert.deepEqual(spreadLabels([100, 300, 500]), [100, 300, 500]);
 });
+
+test("glossary search ignores accents and filters by group", async () => {
+  const { filterGlossary } = await import("../src/lib/glossary.ts");
+  const keys = (q, c) => filterGlossary(q, c).map(([k]) => k);
+  assert.ok(keys("sut giam").includes("drawdown"), "no-accent query finds Sụt giảm");
+  assert.deepEqual(keys("", "thi-truong"), ["breadth"]);
+  assert.ok(keys("return on", "co-ban").includes("roe"), "English name is searchable");
+  assert.equal(keys("khong-co-thuat-ngu-nay").length, 0);
+});
