@@ -1,19 +1,22 @@
 "use client";
 import Link from "next/link";
-import StockSearch from "./search";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  X,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { API, useApi } from "@/lib/api/client";
 import type { MarketOverview, SymbolsResponse } from "@/lib/api/types";
-import { number } from "@/lib/format";
-import { Badge, Empty, Panel, State } from "@/components/ui/common";
+import { date, number } from "@/lib/format";
+import { readRecent, type Recent } from "@/lib/recent";
+import { Change, Empty, Panel, Skeleton, State } from "@/components/ui/common";
+import { useHeatmap } from "@/features/market/market-pulse";
+
+const PAGE_SIZE = 20;
+const EXCHANGES = [
+  { id: "", label: "Tất cả" },
+  { id: "HOSE", label: "HOSE" },
+  { id: "HNX", label: "HNX" },
+  { id: "UPCOM", label: "UPCoM" },
+];
 
 export default function Explorer() {
   const params = useSearchParams();
@@ -26,27 +29,39 @@ export default function Explorer() {
   const universe = params.get("universe") || "";
   const [draft, setDraft] = useState(query);
   const [exporting, setExporting] = useState(false);
+  const [recent, setRecent] = useState<Recent[]>([]);
   const filtered = Boolean(query || exchange || sector || universe);
   useEffect(() => setDraft(query), [query]);
+  useEffect(() => setRecent(readRecent()), []);
   const data = useApi<SymbolsResponse>(
-    `/api/v1/symbols?${new URLSearchParams({ q: query, page: String(page), page_size: "30", exchange, sector, universe })}`,
+    `/api/v1/symbols?${new URLSearchParams({ q: query, page: String(page), page_size: String(PAGE_SIZE), exchange, sector, universe })}`,
+    0,
+    true,
   );
-  const vn30 = useApi<{
-    items: { key: string; count: number; review: string; effective_from: string; verified: boolean }[];
-  }>("/api/v1/universes");
-  const vn30Info = vn30.data?.items.find((u) => u.key === "VN30");
   const market = useApi<MarketOverview>("/api/v1/market/overview");
-  function update(key: string, value: string) {
+  // Latest close and 1-session change per ticker from the market snapshot.
+  const heat = useHeatmap("1d");
+  const quotes = useMemo(() => {
+    const m = new Map<string, { price?: number | null; r1d?: number | null; stale?: boolean }>();
+    for (const s of heat.data?.sectors ?? [])
+      for (const c of s.children ?? []) m.set(c.ticker, { price: c.price, r1d: c.returns?.["1d"], stale: c.stale_price });
+    return m;
+  }, [heat.data]);
+
+  function update(patch: Record<string, string>) {
     const p = new URLSearchParams(params);
-    value ? p.set(key, value) : p.delete(key);
-    if (key !== "page") p.delete("page");
-    router.push(`${pathname}?${p}`);
+    for (const [k, v] of Object.entries(patch)) v ? p.set(k, v) : p.delete(k);
+    if (!("page" in patch)) p.delete("page");
+    router.push(`${pathname}?${p}`, { scroll: false });
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    update({ q: draft.trim() });
   }
   function clearFilters() {
     setDraft("");
-    router.push(pathname);
+    router.push(pathname, { scroll: false });
   }
-  // Export every row matching the current filters (pages of 100), not just this page.
   async function exportCsv() {
     setExporting(true);
     try {
@@ -62,14 +77,15 @@ export default function Explorer() {
       }
       const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const csv = [
-        ["Mã", "Doanh nghiệp", "Sàn", "VN30", "Ngành cấp 1", "Ngành cấp 2", "Phân ngành"],
-        ...rows.map((s) => [s.ticker, s.name, s.exchange, s.vn30 ? "Có" : "", s.sector, s.industry, s.icb4]),
+        ["Mã", "Doanh nghiệp", "Sàn", "VN30", "Ngành cấp 1", "Ngành cấp 2", "Phân ngành", "Giá", "1 phiên (%)"],
+        ...rows.map((s) => {
+          const q = quotes.get(s.ticker);
+          return [s.ticker, s.name, s.exchange, s.vn30 ? "Có" : "", s.sector, s.industry, s.icb4, q?.price, q?.r1d];
+        }),
       ]
         .map((r) => r.map(cell).join(","))
         .join("\r\n");
-      const url = URL.createObjectURL(
-        new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }),
-      );
+      const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
       const a = document.createElement("a");
       a.href = url;
       a.download = `linvest-co-phieu${universe ? "-" + universe.toLowerCase() : ""}.csv`;
@@ -79,176 +95,195 @@ export default function Explorer() {
       setExporting(false);
     }
   }
+
+  const total = data.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const from = total ? (page - 1) * PAGE_SIZE + 1 : 0;
+  const to = Math.min(total, page * PAGE_SIZE);
+  const counts = market.data?.exchanges ?? {};
+  const all = market.data?.symbols;
+  const pageList = Array.from(new Set([1, page - 1, page, page + 1, pages]))
+    .filter((n) => n >= 1 && n <= pages)
+    .sort((a, b) => a - b);
+
   return (
-    <div className="page-stack">
+    <div className="page-stack explore-page">
       <div className="page-heading">
         <div>
           <div className="breadcrumb">Khám phá / Danh mục cổ phiếu</div>
-          <h1>Tìm doanh nghiệp bạn muốn hiểu.</h1>
-          <p>Tra cứu theo mã, tên, sàn và nhóm ngành trong bộ dữ liệu.</p>
+          <h1>Khám phá cổ phiếu</h1>
+          <p>Tìm doanh nghiệp theo mã, tên, sàn và ngành, rồi mở hồ sơ để bắt đầu nghiên cứu.</p>
         </div>
+        <button className="button" type="button" onClick={exportCsv} disabled={exporting || !total}>
+          <Download size={15} aria-hidden="true" /> {exporting ? "Đang xuất…" : "Tải CSV"}
+        </button>
       </div>
-      <Panel>
-        <div className="universe-chips" role="group" aria-label="Phạm vi">
-          {[
-            { key: "", label: "Toàn thị trường" },
-            {
-              key: "VN30",
-              label: `VN30${vn30Info ? ` (${vn30Info.count})` : ""}`,
-            },
-          ].map((u) => (
-            <button
-              key={u.key || "all"}
-              type="button"
-              className={universe === u.key ? "selected" : ""}
-              aria-pressed={universe === u.key}
-              onClick={() => update("universe", u.key)}
-            >
-              {u.label}
+
+      <Panel className="explore-filters">
+        <form className="explore-search" onSubmit={submit} role="search">
+          <Search size={18} aria-hidden="true" />
+          <label className="sr-only" htmlFor="explore-q">
+            Mã hoặc tên doanh nghiệp
+          </label>
+          <input
+            id="explore-q"
+            type="search"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Nhập mã hoặc tên doanh nghiệp, ví dụ VCB, Hòa Phát…"
+          />
+          <button type="submit" className="start-cta">
+            Tìm
+          </button>
+        </form>
+        <div className="explore-row">
+          <div className="seg" role="group" aria-label="Sàn">
+            {EXCHANGES.map((e) => {
+              const n = e.id ? counts[e.id] : all;
+              return (
+                <button key={e.id || "all"} type="button" aria-pressed={exchange === e.id} onClick={() => update({ exchange: e.id })}>
+                  {e.label}
+                  {n != null && <span className="seg-count"> ({number(n)})</span>}
+                </button>
+              );
+            })}
+          </div>
+          <label className="explore-select">
+            <span className="sr-only">Ngành</span>
+            <select value={sector} onChange={(e) => update({ sector: e.target.value })}>
+              <option value="">Tất cả ngành</option>
+              {(market.data?.sectors ?? []).map((s) => (
+                <option key={s.name} value={s.name}>
+                  {s.name} ({s.count})
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="explore-toggle" aria-pressed={universe === "VN30"} onClick={() => update({ universe: universe ? "" : "VN30" })}>
+            Chỉ VN30
+          </button>
+        </div>
+        <div className="explore-status">
+          <span role="status">
+            {data.loading && !data.data ? "Đang tìm…" : `${number(total)} doanh nghiệp phù hợp`}
+            {data.refreshing ? " · đang tải…" : ""}
+          </span>
+          {filtered && (
+            <button type="button" className="text-button" onClick={clearFilters}>
+              Xóa bộ lọc
             </button>
-          ))}
-          {universe === "VN30" && vn30Info && (
-            <span className="universe-note">
-              Rổ {vn30Info.review}, hiệu lực từ{" "}
-              {vn30Info.effective_from.split("-").reverse().join("/")}
-              {vn30Info.verified ? "" : " · danh sách suy ra, cần đối chiếu HOSE"}
-            </span>
           )}
         </div>
-        <div className="filter-row">
-          <StockSearch
-            id="stock-search"
-            value={draft}
-            onQueryChange={setDraft}
-            onSearch={(value) => update("q", value)}
-            variant="filter"
-          />
+      </Panel>
 
-          <label className="select-label">
-            Sàn
-            <select
-              value={exchange}
-              onChange={(e) => update("exchange", e.target.value)}
-            >
-              <option value="">Tất cả sàn</option>
-              {["HOSE", "HNX", "UPCOM"].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-          <label className="select-label">
-            Ngành
-            <select
-              value={sector}
-              onChange={(e) => update("sector", e.target.value)}
-            >
-              <option value="">Tất cả ngành</option>
-              {market.data?.sectors.map((s) => (
-                <option key={s.name}>{s.name}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <State error={data.error} loading={data.loading} />
-        {data.data && (
-          <>
-            <div className="table-meta table-actions">
-              <span>
-                {number(data.data.total)} doanh nghiệp · Trang {page}
-              </span>
-              <span>
-                {filtered && (
-                  <button className="button" type="button" onClick={clearFilters}>
-                    <X size={15} aria-hidden="true" /> Xóa bộ lọc
-                  </button>
-                )}
-                <button
-                  className="button"
-                  type="button"
-                  onClick={exportCsv}
-                  disabled={exporting || !data.data.total}
-                >
-                  <Download size={15} aria-hidden="true" />
-                  {exporting ? "Đang xuất…" : "Tải CSV"}
-                </button>
-              </span>
-            </div>
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mã</th>
-                    <th>Doanh nghiệp</th>
-                    <th>Sàn</th>
-                    <th>Ngành cấp 2</th>
-                    <th>Phân ngành</th>
-                    <th>
-                      <span className="sr-only">Hồ sơ</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.data.items.map((s) => (
+      {recent.length > 0 && (
+        <Panel className="explore-recent">
+          <h2>Doanh nghiệp xem gần đây</h2>
+          <ul>
+            {recent.map((r) => (
+              <li key={r.ticker}>
+                <Link href={`/stock/${r.ticker}`}>
+                  <b>{r.ticker}</b>
+                  <span>{r.name}</span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      <Panel className="explore-list">
+        <h2>Danh mục doanh nghiệp</h2>
+        <State error={data.error} />
+        {data.loading && !data.data ? (
+          <Skeleton rows={8} label="Đang tải danh mục" />
+        ) : data.data?.items.length ? (
+          <div className={`table-scroll explore-table${data.refreshing ? " is-refreshing" : ""}`}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Doanh nghiệp</th>
+                  <th scope="col">Ngành</th>
+                  <th scope="col">Sàn</th>
+                  <th scope="col" className="numeric">Giá</th>
+                  <th scope="col" className="numeric">1 phiên</th>
+                  <th scope="col">Dữ liệu giá</th>
+                  <th scope="col">
+                    <span className="sr-only">Mở hồ sơ</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.data.items.map((s) => {
+                  const q = quotes.get(s.ticker);
+                  return (
                     <tr key={s.ticker}>
-                      <td>
-                        <Link
-                          className="ticker-link"
-                          href={`/stock/${s.ticker}`}
-                        >
-                          {s.ticker}
-                        </Link>
-                        {s.vn30 && (
-                          <span className="vn30-tag" title="Thuộc rổ VN30">
-                            VN30
+                      <th scope="row">
+                        <Link href={`/stock/${s.ticker}`} className="explore-company">
+                          <span className="ticker-badge" aria-hidden="true">
+                            {s.ticker}
                           </span>
-                        )}
-                      </td>
-                      <td className="company-cell">{s.name}</td>
+                          <span>
+                            <b>{s.ticker}</b>
+                            {s.vn30 && <span className="vn30-tag">VN30</span>}
+                            <small>{s.name}</small>
+                          </span>
+                        </Link>
+                      </th>
                       <td>
-                        <Badge>{s.exchange}</Badge>
+                        {s.industry}
+                        <small className="explore-sub">{s.icb4}</small>
                       </td>
-                      <td className="muted">{s.industry}</td>
-                      <td className="muted">{s.icb4}</td>
+                      <td>{s.exchange === "UPCOM" ? "UPCoM" : s.exchange}</td>
+                      <td className="numeric">{q?.price == null ? "—" : number(q.price, 0)}</td>
+                      <td className="numeric">{q?.stale || q?.r1d == null ? "—" : <Change value={q.r1d} points />}</td>
                       <td>
-                        <Link
-                          className="icon-link"
-                          href={`/stock/${s.ticker}`}
-                          aria-label={`Mở hồ sơ ${s.ticker}`}
-                        >
-                          <ArrowUpRight size={18} />
+                        <span className={`data-dot ${q?.price == null ? "none" : q.stale ? "stale" : "ok"}`} aria-hidden="true" />
+                        {q?.price == null ? "Chưa có giá" : q.stale ? "Phiên cũ" : `Phiên ${date(heat.data?.as_of).slice(0, 5)}`}
+                      </td>
+                      <td>
+                        <Link className="explore-open" href={`/stock/${s.ticker}`} aria-label={`Phân tích ${s.ticker}`}>
+                          Phân tích <ChevronRight size={15} aria-hidden="true" />
                         </Link>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {!data.data.total && (
-              <Empty title="Chưa tìm thấy doanh nghiệp">
-                Thử mã khác, tên không dấu hoặc bỏ bộ lọc ngành/sàn.
-              </Empty>
-            )}
-            <div className="pagination">
-              <span>{number(data.data.total)} kết quả</span>
-              <button
-                className="button"
-                disabled={page <= 1}
-                onClick={() => update("page", String(page - 1))}
-              >
-                <ChevronLeft size={16} />
-                Trước
-              </button>
-              <button
-                className="button"
-                disabled={page * 30 >= data.data.total}
-                onClick={() => update("page", String(page + 1))}
-              >
-                Tiếp
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Empty title="Chưa tìm thấy doanh nghiệp">
+            Thử viết không dấu, dùng mã (ví dụ VCB) hoặc bỏ bớt bộ lọc sàn, ngành.
+          </Empty>
         )}
+        {total > 0 && (
+          <nav className="explore-pager pager" aria-label="Phân trang">
+            <span>
+              Hiển thị {number(from)}–{number(to)} / {number(total)}
+            </span>
+            <span className="explore-pages">
+              <button type="button" className="button" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })} aria-label="Trang trước">
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              {pageList.map((n, i) => (
+                <span key={n}>
+                  {i > 0 && n - pageList[i - 1] > 1 && <span className="muted">…</span>}
+                  <button type="button" className="button" aria-current={n === page ? "page" : undefined} onClick={() => update({ page: String(n) })}>
+                    {n}
+                  </button>
+                </span>
+              ))}
+              <button type="button" className="button" disabled={page >= pages} onClick={() => update({ page: String(page + 1) })} aria-label="Trang sau">
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </span>
+          </nav>
+        )}
+        <p className="footnote">
+          Giá và biến động 1 phiên từ SSI FastConnect (phiên {date(heat.data?.as_of)}). “Phiên cũ”: mã không giao dịch ở phiên gần nhất.
+        </p>
       </Panel>
     </div>
   );

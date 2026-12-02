@@ -32,6 +32,71 @@ type PeerTable = {
   }[];
 };
 
+const RANK_METRICS = [
+  { key: "roe", label: "ROE", pct: true, better: "cao" },
+  { key: "roa", label: "ROA", pct: true, better: "cao" },
+  { key: "pb", label: "P/B", pct: false, better: "thấp" },
+  { key: "pe", label: "P/E", pct: false, better: "thấp" },
+] as const;
+
+// Where this company stands among its largest same-type peers, one metric at a time.
+function PeerRanking({ ticker }: { ticker: string }) {
+  const r = useApi<PeerTable>(`/api/v1/stocks/${ticker}/peer-table`);
+  const [metric, setMetric] = useState<(typeof RANK_METRICS)[number]["key"]>("roe");
+  const m = RANK_METRICS.find((x) => x.key === metric)!;
+  const d = r.data;
+  const rows = (d?.rows ?? [])
+    .filter((x) => x[metric] != null && Number.isFinite(x[metric] as number) && (m.pct || (x[metric] as number) > 0))
+    .slice(0, 8)
+    .sort((a, b) => (b[metric] as number) - (a[metric] as number));
+  const median = d?.medians?.[metric] ?? null;
+  const max = Math.max(1e-9, ...rows.map((x) => Math.abs(x[metric] as number)), Math.abs(median ?? 0));
+  const show = (v: number | null) => (v == null ? "—" : m.pct ? percent(v) : `${number(v, 1)}x`);
+  if (!d || !d.rows.length) return null;
+  return (
+    <Panel>
+      <SectionTitle
+        title={`Vị thế trong nhóm ${d.name ?? "cùng ngành"}`}
+        sub={`FY${d.year ?? "—"} · ${rows.length} doanh nghiệp lớn nhất theo vốn hóa`}
+        action={
+          <div className="seg small" role="group" aria-label="Chỉ số so sánh">
+            {RANK_METRICS.map((x) => (
+              <button key={x.key} type="button" aria-pressed={metric === x.key} onClick={() => setMetric(x.key)}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
+      <ul className="peer-rank">
+        {rows.map((x) => (
+          <li key={x.ticker} className={x.own ? "own" : ""}>
+            <span className="peer-rank-name">
+              {x.own ? <b>{x.ticker}</b> : <Link href={`/stock/${x.ticker}?tab=peers`}>{x.ticker}</Link>}
+            </span>
+            <span className="peer-rank-track" aria-hidden="true">
+              <span style={{ width: `${(Math.abs(x[metric] as number) / max) * 100}%` }} />
+            </span>
+            <span className="numeric">{show(x[metric])}</span>
+          </li>
+        ))}
+        {median != null && (
+          <li className="median">
+            <span className="peer-rank-name">Trung vị ngành</span>
+            <span className="peer-rank-track" aria-hidden="true">
+              <span style={{ width: `${(Math.abs(median) / max) * 100}%` }} />
+            </span>
+            <span className="numeric">{show(median)}</span>
+          </li>
+        )}
+      </ul>
+      <p className="footnote">
+        {m.label} {m.better === "cao" ? "càng cao càng sinh lời tốt hơn" : "thấp hơn nghĩa là giá rẻ hơn so với lợi nhuận/giá trị sổ sách"}; so trong cùng loại doanh nghiệp mới có ý nghĩa. Trung vị không gồm {ticker}.
+      </p>
+    </Panel>
+  );
+}
+
 // Valuation multiples next to profitability for the largest same-type peers.
 function PeerMultiples({ ticker }: { ticker: string }) {
   const r = useApi<PeerTable>(`/api/v1/stocks/${ticker}/peer-table`);
@@ -129,6 +194,7 @@ export default function Peers({
   };
   return (
     <>
+    <PeerRanking ticker={ticker} />
     <PeerMultiples ticker={ticker} />
     <Panel>
       <SectionTitle

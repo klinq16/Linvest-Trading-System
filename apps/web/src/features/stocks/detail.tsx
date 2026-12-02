@@ -26,6 +26,9 @@ import EventTimeline from "@/features/news/event-timeline";
 import ValuationSnapshot from "@/features/recommendations/valuation-snapshot";
 import QuickRead from "./quick-read";
 import SectionNav from "./section-nav";
+import KeyMetrics from "./key-metrics";
+import { useEffect } from "react";
+import { pushRecent } from "@/lib/recent";
 
 const tabs = [
   { id: "overview", name: "Tổng quan" },
@@ -59,6 +62,10 @@ export default function StockDetail({ ticker }: { ticker: string }) {
   const resource = useApi<StockOverview>(`/api/v1/stocks/${ticker}/overview`);
   const d = resource.data;
   const last = d?.series.at(-1);
+  // Remember this stock for "Doanh nghiệp xem gần đây" on the explorer page.
+  useEffect(() => {
+    if (d?.profile.name) pushRecent({ ticker, name: d.profile.name });
+  }, [ticker, d?.profile.name]);
   function setTab(id: string) {
     const p = new URLSearchParams(query);
     p.set("tab", id);
@@ -67,7 +74,12 @@ export default function StockDetail({ ticker }: { ticker: string }) {
   return (
     <div className="page-stack">
       <div className="breadcrumb">
-        <Link href="/thi-truong">Cổ phiếu</Link> /{" "}
+        <Link href="/thi-truong">Khám phá cổ phiếu</Link> /{" "}
+        {d?.profile.industry && (
+          <>
+            <Link href={`/thi-truong?sector=${encodeURIComponent(d.profile.sector)}`}>{d.profile.industry}</Link> /{" "}
+          </>
+        )}
         <span translate="no">{ticker}</span>
       </div>
       <State error={resource.error} loading={resource.loading} />
@@ -105,6 +117,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
               </Link>
             </div>
           </div>
+          <KeyMetrics ticker={ticker} />
           <div id="doc-nhanh" className="anchor-target">
             <QuickRead ticker={ticker} overview={d} />
           </div>
@@ -250,7 +263,17 @@ export default function StockDetail({ ticker }: { ticker: string }) {
               <EventTimeline ticker={ticker} />
             </>
           )}
-          {tab === "financials" && <Financials ticker={ticker} />}{" "}
+          {tab === "financials" && (
+            <>
+              {d.series.length > 0 && (
+                <Panel>
+                  <SectionTitle title="Kết quả kinh doanh qua các năm" sub="Doanh thu và lợi nhuận sau thuế, tỷ đồng · bảng chi tiết bên dưới" />
+                  <FinancialChart rows={d.series} />
+                </Panel>
+              )}
+              <Financials ticker={ticker} />
+            </>
+          )}{" "}
           {tab === "ratios" && <Ratios ticker={ticker} />}{" "}
           {tab === "peers" && <Peers ticker={ticker} own={last} />}{" "}
           {tab === "news" && <News key={ticker} ticker={ticker} />}{" "}
