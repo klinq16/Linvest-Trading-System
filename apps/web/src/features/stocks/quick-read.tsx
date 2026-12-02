@@ -46,7 +46,7 @@ export default function QuickRead({
 
   const one = risk.data?.windows?.["1y"];
   const riskText = one
-    ? `Một năm qua giá dao động ${percent(one.volatility)}/năm (rủi ro ${LEVEL[one.volatility_level ?? ""] ?? "—"}), từng giảm ${percent(one.max_drawdown ? Math.abs(one.max_drawdown.value) : null)} từ đỉnh; thanh khoản ${LEVEL[risk.data?.liquidity?.level ?? ""] ?? "—"} về rủi ro.`
+    ? `Một năm qua giá dao động ${percent(one.volatility)}/năm (rủi ro ${LEVEL[one.volatility_level ?? ""] ?? "—"}), từng giảm ${percent(one.max_drawdown ? Math.abs(one.max_drawdown.value) : null)} từ đỉnh; rủi ro thanh khoản ${LEVEL[risk.data?.liquidity?.level ?? ""] ?? "—"}.`
     : risk.loading
       ? "Đang tải…"
       : "Chưa đủ dữ liệu giá để đánh giá rủi ro.";

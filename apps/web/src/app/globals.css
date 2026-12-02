@@ -1610,7 +1610,9 @@ tbody tr:hover th {
   cursor: help;
   outline: none;
 }
-.term-tip {
+/* `.term .term-tip` (not `.term-tip`) so container rules such as
+   `.research-summary span { display: block }` cannot unhide it. */
+.term .term-tip {
   position: absolute;
   left: 0;
   bottom: calc(100% + 8px);
@@ -1626,9 +1628,9 @@ tbody tr:hover th {
   text-transform: none;
   letter-spacing: 0;
   box-shadow: 0 8px 24px rgb(23 43 66 / 18%);
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.15s;
+  /* display:none, not visibility:hidden: a hidden-but-laid-out tip near the
+     right edge widened the page on 390px phones. */
+  display: none;
   pointer-events: none;
 }
 .term-tip strong {
@@ -1637,8 +1639,7 @@ tbody tr:hover th {
 .term:hover .term-tip,
 .term:focus-visible .term-tip,
 .term:focus .term-tip {
-  visibility: visible;
-  opacity: 1;
+  display: block;
 }
 .term:focus-visible {
   box-shadow: 0 0 0 2px #8aabff;
@@ -1981,15 +1982,24 @@ tbody tr:hover th {
 }
 
 /* ---- VN30 table ---- */
+.vn30-table {
+  /* Scroll inside .table-scroll instead of squeezing labels onto 4 lines. */
+  min-width: 1180px;
+}
 .vn30-table th,
 .vn30-table td {
   vertical-align: top;
+  white-space: nowrap;
+}
+.vn30-table tbody th {
+  min-width: 230px;
 }
 .vn30-name {
   color: var(--muted);
   font-size: 11px;
   font-weight: 400;
-  max-width: 220px;
+  max-width: 210px;
+  white-space: normal;
 }
 .sort-button {
   border: 0;

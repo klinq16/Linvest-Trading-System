@@ -193,9 +193,9 @@ export default function Candlestick({
         pane,
       );
       line.setData(rsiPoints);
-      line.createPriceLine({ price: 70, color: "#df525e", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: "70" });
-      line.createPriceLine({ price: 30, color: "#169b70", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: "30" });
-      instance.panes()[pane]?.setHeight(PANE_HEIGHT.rsi);
+      // Axis label already shows 70/30; a title would print it twice.
+      line.createPriceLine({ price: 70, color: "#df525e", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: "" });
+      line.createPriceLine({ price: 30, color: "#169b70", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: "" });
       pane += 1;
     }
     if (show.macd) {
@@ -222,8 +222,21 @@ export default function Candlestick({
         pane,
       );
       signal.setData(macdData.signal);
-      instance.panes()[pane]?.setHeight(PANE_HEIGHT.macd);
     }
+    // Size panes only after all exist: adding a pane re-splits the height,
+    // which squeezed RSI to a sliver when it was sized before MACD was added.
+    // Repeat on the next frame because autoSize measures the host async.
+    // Stretch factors are proportional, so all panes keep their share; calling
+    // setHeight per pane let the last call steal height from the RSI pane.
+    const sizePanes = () => {
+      const panes = instance.panes();
+      panes[0]?.setStretchFactor(MAIN_HEIGHT);
+      let i = 1;
+      if (show.rsi) panes[i++]?.setStretchFactor(PANE_HEIGHT.rsi);
+      if (show.macd) panes[i]?.setStretchFactor(PANE_HEIGHT.macd);
+    };
+    sizePanes();
+    const frame = requestAnimationFrame(sizePanes);
     instance.subscribeCrosshairMove((event) => {
       const point = event.seriesData.get(series);
       if (!point || !("open" in point)) return;
@@ -239,6 +252,7 @@ export default function Candlestick({
       );
     });
     return () => {
+      cancelAnimationFrame(frame);
       instance.remove();
       chart.current = null;
       overlays.current = [];
