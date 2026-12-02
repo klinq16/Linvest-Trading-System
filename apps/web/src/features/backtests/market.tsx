@@ -7,9 +7,9 @@ import { ChevronRight, Info, Search } from "lucide-react";
 import { Empty, Panel, Skeleton, State } from "@/components/ui/common";
 import { useApi } from "@/lib/api/client";
 import { windowed } from "@/lib/backtest";
-import { date, number, percent } from "@/lib/format";
+import { date, number } from "@/lib/format";
 import { runParam } from "@/lib/backtest";
-import { DrawdownChart, EquityChart, REASONS, STRATEGY, points, type Equity, type Stats } from "./common";
+import { DrawdownChart, EquityChart, REASONS, STRATEGY, pct1, points, type Equity, type Stats } from "./common";
 import "./market.css";
 
 type Results = {
@@ -66,7 +66,7 @@ const SOURCE_NOTE =
   "đối chiếu 30 mã VN30 trong 3 năm, hai nguồn khớp nhau và không có phiên giảm vượt biên độ sàn, tức giá đã điều chỉnh cổ tức/chia tách.";
 const PAGE = 50;
 
-const signed = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : ""}${percent(v)}`);
+const signed = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : ""}${pct1(v)}`);
 const tone = (v: number | null | undefined) => (v == null ? "" : v > 0 ? "positive" : v < 0 ? "negative" : "");
 
 function Kpi({ label, value, sub, cls = "" }: { label: string; value: string; sub?: string; cls?: string }) {
@@ -175,9 +175,9 @@ function SectorHeat({ d, sector, choose }: { d: Report; sector: string; choose: 
                   </span>
                 </td>
                 <td>
-                  {percent(s.results.rule_v1.max_drawdown)} / {percent(s.results.hold.max_drawdown)}
+                  {pct1(s.results.rule_v1.max_drawdown)} / {pct1(s.results.hold.max_drawdown)}
                 </td>
-                <td>{percent(s.results.rule_v1.win_rate)}</td>
+                <td>{pct1(s.results.rule_v1.win_rate)}</td>
               </tr>
             );
           })}
@@ -278,7 +278,7 @@ function StockResults({ run, sector, pinned }: { run: string; sector: string; pi
                   <td className={tone(hold?.return)}>{signed(hold?.return)}</td>
                   <td className={tone(gap)}>{points(gap)}</td>
                   <td>{number(rule?.sharpe, 2)}</td>
-                  <td>{percent(rule?.max_drawdown)}</td>
+                  <td>{pct1(rule?.max_drawdown)}</td>
                   <td>{number(rule?.trades)}</td>
                   <td>
                     <Link className="explore-open" href={`/backtest/${s.ticker}${pinned ? `?run=${pinned}` : ""}`}>
@@ -410,9 +410,9 @@ export default function MarketBacktest() {
               <div className="bt-kpis">
                 <Kpi label="Lợi suất tích lũy" value={signed(rule.return)} cls={tone(rule.return)} sub={`Mua và giữ ${signed(hold.return)}`} />
                 <Kpi label="CAGR" value={signed(rule.cagr)} cls={tone(rule.cagr)} sub={`Mua và giữ ${signed(hold.cagr)}`} />
-                <Kpi label="Sụt giảm lớn nhất" value={percent(rule.max_drawdown)} cls="negative" sub={`Mua và giữ ${percent(hold.max_drawdown)}`} />
+                <Kpi label="Sụt giảm lớn nhất" value={pct1(rule.max_drawdown)} cls="negative" sub={`Mua và giữ ${pct1(hold.max_drawdown)}`} />
                 <Kpi label="Sharpe" value={number(rule.sharpe, 2)} sub={`Mua và giữ ${number(hold.sharpe, 2)}`} />
-                <Kpi label="Tỷ lệ thắng" value={percent(rule.win_rate)} sub={`${number(rule.trades)} giao dịch hoàn tất`} />
+                <Kpi label="Tỷ lệ thắng" value={pct1(rule.win_rate)} sub={`${number(rule.trades)} giao dịch hoàn tất`} />
               </div>
 
               <div className="sector-row">

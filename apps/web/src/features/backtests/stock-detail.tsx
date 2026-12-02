@@ -5,8 +5,8 @@ import { ChevronLeft, ChevronRight, CircleCheck, CircleX, CircleHelp } from "luc
 import { useApi } from "@/lib/api/client";
 import { runParam } from "@/lib/backtest";
 import { Empty, Panel, Skeleton, State } from "@/components/ui/common";
-import { date, number, percent } from "@/lib/format";
-import { DrawdownChart, EquityChart, REASONS, STRATEGY, points, type Equity, type Stats } from "./common";
+import { date, number } from "@/lib/format";
+import { DrawdownChart, EquityChart, REASONS, STRATEGY, pct1, points, type Equity, type Stats } from "./common";
 import TradeChart, { type Bar, type Trade } from "./trade-chart";
 import "./market.css";
 
@@ -46,7 +46,7 @@ type Detail = {
 };
 
 const signed = (v: number | null | undefined) =>
-  v == null ? "—" : `${v > 0 ? "+" : ""}${percent(v)}`;
+  v == null ? "—" : `${v > 0 ? "+" : ""}${pct1(v)}`;
 const tone = (v: number | null | undefined) => (v == null ? "" : v > 0 ? "positive" : v < 0 ? "negative" : "");
 
 function Kpi({ label, value, sub, cls = "" }: { label: string; value: string; sub?: string; cls?: string }) {
@@ -117,8 +117,8 @@ export default function BacktestStock({ ticker }: { ticker: string }) {
                 <Kpi label="Lợi suất quy tắc" value={signed(rule.return)} cls={tone(rule.return)} sub={`CAGR ${signed(rule.cagr)}`} />
                 <Kpi label="Mua và giữ" value={signed(hold.return)} cls={tone(hold.return)} sub={`Chênh lệch ${points((rule.return - hold.return) * 100)}`} />
                 <Kpi label="Sharpe" value={number(rule.sharpe, 2)} sub={`Mua và giữ ${number(hold.sharpe, 2)}`} />
-                <Kpi label="Sụt giảm lớn nhất" value={percent(rule.max_drawdown)} cls="negative" sub={`Mua và giữ ${percent(hold.max_drawdown)}`} />
-                <Kpi label="Giao dịch hoàn tất" value={number(rule.trades)} sub={`Tỷ lệ thắng ${percent(rule.win_rate)}`} />
+                <Kpi label="Sụt giảm lớn nhất" value={pct1(rule.max_drawdown)} cls="negative" sub={`Mua và giữ ${pct1(hold.max_drawdown)}`} />
+                <Kpi label="Giao dịch hoàn tất" value={number(rule.trades)} sub={`Tỷ lệ thắng ${pct1(rule.win_rate)}`} />
               </div>
 
               <Panel className="vn30-panel">

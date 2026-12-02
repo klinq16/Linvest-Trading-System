@@ -41,6 +41,10 @@ export const REASONS: Record<string, string> = {
   suspected_unadjusted_price: "Nghi giá chưa điều chỉnh quyền",
 };
 
+const pct1Format = new Intl.NumberFormat("vi-VN", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Fraction as a percentage with one decimal, so 0,0297 reads "3,0%" like the report. */
+export const pct1 = (v: number | null | undefined) => (v == null || !Number.isFinite(v) ? "—" : pct1Format.format(v));
+
 /** Signed percentage-point gap, e.g. "+3,2 điểm %". */
 export function points(v: number | null | undefined, digits = 1) {
   if (v == null || !Number.isFinite(v)) return "—";
