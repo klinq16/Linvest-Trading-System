@@ -68,6 +68,8 @@ export default function Shell({ children }: { children: ReactNode }) {
               href={href}
               className={`nav-item ${pathname === href ? "active" : ""}`}
               aria-current={pathname === href ? "page" : undefined}
+              // Labels are hidden on tablets (icon-only rail); keep a hint.
+              title={name}
             >
               <Icon size={19} aria-hidden="true" />
               {name}

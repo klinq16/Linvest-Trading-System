@@ -23,7 +23,13 @@ export default function QuickRead({
 
   const first = overview.series[0];
   const last = overview.series.at(-1);
-  const roeMedian = peers.data?.metrics.find((m) => m.key === "roe")?.median;
+  const roeStat = peers.data?.metrics.find((m) => m.key === "roe");
+  const roeMedian = roeStat?.median;
+  // Name the group and its size: "median of 6 software firms (1%)" is honest
+  // context for FPT, a bare "sector median 1%" reads like a data error.
+  const group = peers.data?.name
+    ? `${roeStat?.count ?? peers.data.count} DN nhóm ${peers.data.name}`
+    : "ngành";
   let business = "Chưa đủ BCTC để tóm tắt.";
   if (last && first && first !== last && first.profit && last.profit) {
     const growth = last.profit / first.profit - 1;
@@ -31,7 +37,7 @@ export default function QuickRead({
     if (last.roe != null)
       business +=
         roeMedian != null
-          ? `; ROE ${percent(last.roe)} ${last.roe >= roeMedian ? "cao hơn" : "thấp hơn"} trung vị ngành (${percent(roeMedian)}).`
+          ? `; ROE ${percent(last.roe)} ${last.roe >= roeMedian ? "cao hơn" : "thấp hơn"} trung vị ${group} (${percent(roeMedian)}).`
           : `; ROE ${percent(last.roe)}.`;
     else business += ".";
   }

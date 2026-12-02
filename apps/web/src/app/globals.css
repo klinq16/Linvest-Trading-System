@@ -1285,6 +1285,15 @@ tbody tr:hover th {
     min-height: 43px;
     border-radius: 4px 4px 0 0;
     margin: 0;
+    /* One line per item; the row scrolls instead of wrapping to 3 lines. */
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sidebar nav,
+  .tabs {
+    /* Fade the right edge so it is clear more items scroll in. */
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+    padding-right: 24px;
   }
   .nav-item svg {
     width: 14px;
