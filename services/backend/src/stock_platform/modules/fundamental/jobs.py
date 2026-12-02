@@ -7,7 +7,7 @@ from pathlib import Path
 
 import httpx
 import pandas as pd
-from sqlalchemy import select, update
+from sqlalchemy import insert, select, update
 
 from stock_platform.core.settings import PROJECT_ROOT, settings
 from stock_platform.integrations.ssi import ssi
@@ -173,26 +173,42 @@ def collect_prices(db, ticker, full=False):
         raise ValueError("Stale SSI prices")
     cutoff = datetime.now(VN)
     date = cutoff.date() if cutoff.hour >= 16 else cutoff.date() - timedelta(days=1)
+    # Keyed by session so a repeated bar cannot break the batched insert.
+    bars = list(
+        {
+            bar["time"]: bar
+            for bar in data["bars"]
+            if valid_bar(bar) and datetime.fromisoformat(bar["time"]).date() <= date
+        }.values()
+    )
+    if not bars:
+        raise ValueError("No valid closed sessions")
+    # Only load stored rows inside the fetched window: a daily run touches ~30
+    # sessions, not the whole history, which matters on a remote database.
+    first = min(bar["time"] for bar in bars)
     existing = {
         r.time: r
-        for r in db.scalars(select(DailyPrice).where(DailyPrice.ticker == ticker))
+        for r in db.scalars(
+            select(DailyPrice).where(
+                DailyPrice.ticker == ticker, DailyPrice.time >= first
+            )
+        )
     }
-    count = 0
-    for bar in data["bars"]:
-        if not valid_bar(bar) or datetime.fromisoformat(bar["time"]).date() > date:
-            continue
+    fresh = []
+    stamp = now()
+    for bar in bars:
         values = {k: float(bar[k]) for k in ("open", "high", "low", "close", "volume")}
         old = existing.get(bar["time"])
         if old is None:
-            db.add(
-                DailyPrice(
-                    ticker=ticker,
-                    time=bar["time"],
+            fresh.append(
+                {
+                    "ticker": ticker,
+                    "time": bar["time"],
                     **values,
-                    source=data.get("source", "SSI"),
-                    basis=data.get("basis", "unverified")[:30],
-                    fetched_at=now(),
-                )
+                    "source": data.get("source", "SSI"),
+                    "basis": data.get("basis", "unverified")[:30],
+                    "fetched_at": stamp,
+                }
             )
         else:
             previous = {k: getattr(old, k) for k in values}
@@ -207,11 +223,11 @@ def collect_prices(db, ticker, full=False):
                 )
                 for key, value in values.items():
                     setattr(old, key, value)
-                old.fetched_at = now()
-        count += 1
-    if not count:
-        raise ValueError("No valid closed sessions")
-    return count
+                old.fetched_at = stamp
+    if fresh:
+        # One batched INSERT (executemany) instead of one ORM object per session.
+        db.execute(insert(DailyPrice), fresh)
+    return len(bars)
 
 
 def collect_quarters(db, ds, symbol):

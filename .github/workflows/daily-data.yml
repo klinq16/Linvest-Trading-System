@@ -1,0 +1,60 @@
+name: Daily VN30 data refresh
+# After each trading session: collect closed-session prices from SSI FastConnect
+# and rebuild the VN30 valuations in the demo database. The web and API only read
+# the stored results, so the demo shows the latest closed session.
+on:
+  schedule:
+    # 09:30 UTC = 16:30 Vietnam time, Monday–Friday. Prices of the current day are
+    # accepted only after 16:00 (see collect_prices). Holidays are a harmless no-op.
+    - cron: '30 9 * * 1-5'
+  workflow_dispatch:
+concurrency:
+  group: daily-data
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: services/backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SSI_API_KEY: ${{ secrets.SSI_API_KEY }}
+      SSI_API_SECRET: ${{ secrets.SSI_API_SECRET }}
+      # Narratives use the rule-based fallback; no AI cost in scheduled runs.
+      LLM_ENABLED: '0'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check configuration
+        id: config
+        working-directory: .
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$SSI_API_KEY" ] || [ -z "$SSI_API_SECRET" ]; then
+            echo "::notice::DATABASE_URL, SSI_API_KEY or SSI_API_SECRET secret is not set; skipping refresh."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.config.outputs.ready == 'true'
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          python-version: '3.12'
+      - if: steps.config.outputs.ready == 'true'
+        run: uv sync --frozen --extra recommendations
+      - name: Collect prices and rebuild VN30
+        if: steps.config.outputs.ready == 'true'
+        # The CLI prints only counts and exception types, never credentials.
+        run: uv run linvest recommendations daily --universe VN30 --with-peers
+      - name: Check the public API
+        if: steps.config.outputs.ready == 'true'
+        working-directory: .
+        run: |
+          curl -fsS --max-time 60 https://linvest-demo-api.vercel.app/api/v1/universes/VN30/summary \
+            | python3 -c "import sys,json; r=json.load(sys.stdin)['rows']; ready=sum(x['status']=='ready' for x in r); s=max((x['session'] or '') for x in r); print(f'VN30 ready {ready}/{len(r)}, latest session {s}')"

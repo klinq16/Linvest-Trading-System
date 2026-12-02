@@ -209,6 +209,32 @@ def test_upgrade_downgrade_and_watch_precedence():
     )
 
 
+def test_collect_prices_batches_new_rows_and_records_revisions(store, monkeypatch):
+    from stock_platform.persistence.models import PriceRevision
+
+    def bar(day, close):
+        return {"time": day, "open": close, "high": close, "low": close, "close": close, "volume": 100}
+
+    feed = {"bars": [bar("2026-11-02", 10), bar("2026-11-03", 11), bar("2026-11-03", 11)]}
+    monkeypatch.setattr(jobs.ssi, "prices", lambda ticker, days: feed)
+    with store() as db:
+        db.add(DailyPrice(ticker="AAA", time="2020-01-02", open=5, high=5, low=5,
+                          close=5, volume=1, source="SSI", basis="x", fetched_at="t"))
+        db.commit()
+        assert jobs.collect_prices(db, "AAA") == 2  # repeated bar counted once
+        db.commit()
+        feed["bars"] = [bar("2026-11-03", 12), bar("2026-11-04", 13)]
+        assert jobs.collect_prices(db, "AAA") == 2
+        db.commit()
+        rows = {r.time: r.close for r in db.scalars(select(DailyPrice).where(DailyPrice.ticker == "AAA"))}
+        assert rows == {"2020-01-02": 5, "2026-11-02": 10, "2026-11-03": 12, "2026-11-04": 13}
+        revisions = list(db.scalars(select(PriceRevision)))
+        assert [(r.time, r.previous["close"]) for r in revisions] == [("2026-11-03", 11.0)]
+        feed["bars"] = [{"time": "2026-11-05", "open": 0, "high": 0, "low": 0, "close": 0, "volume": 0}]
+        with pytest.raises(ValueError):
+            jobs.collect_prices(db, "AAA")
+
+
 def test_rating_reason_uses_plain_wording():
     reasons = [
         combine({"quality": 70, "growth": 70, "sector": 70}, 0.15, "CAO").rating_reason,

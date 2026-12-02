@@ -21,7 +21,28 @@ Git and deployment uploads. No secrets are needed in the web bundle.
 
 `APP_ENV=production` disables owner-local AI/SSI credential editing. AI generation
 is disabled; pages read existing narratives with the rule-based fallback. No
-scheduled collectors or analysis jobs run on Vercel in this demo.
+collectors run on Vercel itself.
+
+## Daily data refresh
+
+The GitHub Actions workflow `.github/workflows/daily-data.yml` runs at 16:30
+Vietnam time, Monday to Friday, and can be started manually from the Actions tab.
+It runs `linvest recommendations daily --universe VN30 --with-peers`: closed-session
+prices from SSI FastConnect for VN30 and their largest same-industry peers, then a
+rebuild of the 30 valuations with `LLM_ENABLED=0`. It ends by reading the public
+VN30 summary.
+
+Repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `DATABASE_URL` | Neon connection string (direct endpoint) of the demo branch |
+| `SSI_API_KEY` | SSI FastConnect consumer ID |
+| `SSI_API_SECRET` | SSI FastConnect consumer secret |
+
+Without these secrets the workflow logs a notice and skips the refresh. A daily
+run fetches about 30 sessions per symbol; only rows inside that window are read,
+and new sessions are written in one batched insert.
 
 Market-wide rule backtests are available at `/backtest`, computed offline and
 published to the existing database. The 01/12/2026 run covers 1,563 requested
@@ -45,10 +66,10 @@ snapshot URL on that origin and blocks other browser network destinations.
 
 ## Updating the deployment
 
-Vercel CLI is authenticated and each local project directory is linked. From
-`services/backend` run `vercel deploy --prod`; from `apps/web` run the same
-command to update the frontend. Environment changes need a new deployment.
-Automatic Git deployments have not been connected.
+Pushing to `main` on GitHub triggers a production deployment (verified for the
+web project on 02/12/2026). A manual deployment is still possible: from
+`services/backend` run `vercel deploy --prod`, and from `apps/web` the same
+command. Environment changes need a new deployment.
 
 The backend `app.py` adds `src` to the import path because Vercel installs the
 dependencies but does not install this package's source layout automatically.
