@@ -6,7 +6,7 @@ Cập nhật 02/12/2026, trên commit đang ở `main`. Bốn lớp kiểm thử
 
 | Lệnh (thư mục) | Kết quả |
 |---|---|
-| `pytest -q` (`services/backend`) | **155 passed, 5 skipped** (bỏ qua khi thiếu thư viện tùy chọn) |
+| `pytest -q` (`services/backend`) | **157 passed, 5 skipped** (bỏ qua khi thiếu thư viện tùy chọn) |
 | `ruff check src tests --select F` | sạch |
 | `alembic upgrade head` trên SQLite mới | thành công (CI) |
 | `node --test --experimental-strip-types tests/*.mjs tests/*.cjs` (`apps/web`) | **17 pass, 0 fail** |
@@ -16,7 +16,7 @@ CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull
 
 | Nhóm (file) | Số test | Nội dung chính |
 |---|---|---|
-| `test_fundamental.py` | 41 | Định giá theo loại doanh nghiệp, Gordon/P/B hợp lý, phần bù ngân hàng, mức sàn Ke, nhóm so sánh hẹp nhất ≥ 3 mã, bỏ EV khi bảng cân đối thiếu, ngưỡng nhãn, câu giải thích trung tính, ghi giá theo khối và lịch sử điều chỉnh giá, API chỉ đọc |
+| `test_fundamental.py` | 43 | Định giá theo loại doanh nghiệp, Gordon/P/B hợp lý, phần bù ngân hàng, mức sàn Ke, nhóm so sánh hẹp nhất ≥ 3 mã, bỏ EV khi bảng cân đối thiếu, ngưỡng nhãn, giới hạn độ tin cậy khi chênh lệch trên 40%, lý do khi nhóm điểm bị loại, câu giải thích trung tính, ghi giá theo khối và lịch sử điều chỉnh giá, API chỉ đọc |
 | `test_ml.py` | 22 | Pipeline nghiên cứu ML, migration lên/xuống, khóa tác vụ |
 | `test_research_commentary.py` | 11 | Nhận định chỉ dùng số đã tính, kiểm tra placeholder |
 | `test_news.py` | 10 | Thu tin, gộp trùng, phân loại khớp nguyên từ, mã dễ nhầm |

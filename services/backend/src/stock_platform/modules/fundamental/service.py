@@ -41,6 +41,21 @@ from .narrative import fallback
 
 VERSION = "fundamental-v1"
 MIN_SCORED_NEWS = 3
+
+
+def missing_reason(key, news, sentiment, valuation) -> str:
+    """Why a score group is left out, in words a beginner can check."""
+    if key == "sentiment":
+        if not news:
+            return "Không có tin trong 30 ngày gần nhất."
+        return (
+            f"Có {len(news)} tin trong 30 ngày nhưng chỉ {sentiment.n_scored} tiêu đề "
+            f"mang sắc thái tích cực/tiêu cực (cần ít nhất {MIN_SCORED_NEWS}); phần lớn là "
+            "công bố thông tin trung tính, nên nhóm tin tức không được chấm điểm."
+        )
+    if key == "valuation" and getattr(valuation, "confidence", None) == "THẤP":
+        return "Độ tin cậy định giá thấp nên không dùng để chấm điểm."
+    return "Không đủ dữ liệu hợp lệ."
 KINDS = {
     "bank": "BANK",
     "securities": "SECURITIES",
@@ -672,7 +687,9 @@ def analyze(db, ctx, symbol):
                 k: {
                     "value": scores[k],
                     "weight": result.weights_used.get(k, 0),
-                    "reason": "Không đủ dữ liệu hợp lệ" if scores[k] is None else "",
+                    "reason": missing_reason(k, news, sentiment, values)
+                    if scores[k] is None
+                    else "",
                 }
                 for k in scores
             },

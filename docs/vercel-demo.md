@@ -34,7 +34,8 @@ collectors run on Vercel itself.
 The GitHub Actions workflow `.github/workflows/daily-data.yml` runs at 16:30
 Vietnam time, Monday to Friday, and can be started manually from the Actions tab.
 It first runs `linvest sync-market` (heatmap: last 100 sessions of every listed
-symbol), then `linvest recommendations daily --universe VN30 --with-peers`: closed-session
+symbol) and `linvest sync-news --universe VN30 --days 30` (a news outage does not stop
+the run), then `linvest recommendations daily --universe VN30 --with-peers`: closed-session
 prices from SSI FastConnect for VN30 and their largest same-industry peers, then a
 rebuild of the 30 valuations with `LLM_ENABLED=0`. It ends by reading the public
 VN30 summary.

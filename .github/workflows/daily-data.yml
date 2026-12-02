@@ -51,6 +51,11 @@ jobs:
       - name: Refresh market heatmap (all listed symbols, last 100 sessions)
         if: steps.config.outputs.ready == 'true'
         run: uv run linvest sync-market
+      - name: Collect 30 days of VN30 news (CafeF, VnExpress)
+        if: steps.config.outputs.ready == 'true'
+        # A source outage must not block prices and valuations.
+        continue-on-error: true
+        run: uv run linvest sync-news --universe VN30 --days 30
       - name: Collect prices and rebuild VN30
         if: steps.config.outputs.ready == 'true'
         # The CLI prints only counts and exception types, never credentials.

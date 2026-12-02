@@ -235,6 +235,20 @@ def test_collect_prices_batches_new_rows_and_records_revisions(store, monkeypatc
             jobs.collect_prices(db, "AAA")
 
 
+def test_missing_news_score_explains_neutral_headlines():
+    from stock_platform.modules.fundamental.analysis.sentiment import analyze_news
+
+    news = [
+        {"title": "MWG: CBTT giao dịch với người có liên quan", "published_at": "2026-11-20"},
+        {"title": "MWG: Nghị quyết HĐQT", "published_at": "2026-11-21"},
+    ]
+    text = service.missing_reason("sentiment", news, analyze_news(news), None)
+    assert "Có 2 tin" in text and "chỉ 0 tiêu đề" in text and "trung tính" in text
+    assert service.missing_reason("sentiment", [], analyze_news([]), None).startswith("Không có tin")
+    low = SimpleNamespace(confidence="THẤP")
+    assert "Độ tin cậy định giá thấp" in service.missing_reason("valuation", [], None, low)
+
+
 def test_large_gap_caps_confidence_at_medium():
     from stock_platform.modules.fundamental.analysis.valuation import confidence_level
 
