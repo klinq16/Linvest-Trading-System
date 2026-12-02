@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CartesianGrid,
   Legend,
@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Badge, Panel, SectionTitle, State } from "@/components/ui/common";
+import { Badge, Empty, Panel, SectionTitle, State } from "@/components/ui/common";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
 import "./market.css";
@@ -384,7 +384,21 @@ export default function MarketBacktest() {
   });
   const stocks = useApi<StockPage>(
     run ? `/api/v1/backtests/rules/stocks?${params}` : null,
+    0,
+    true,
   );
+  const listTop = useRef<HTMLDivElement>(null);
+  const pages = Math.max(1, Math.ceil((stocks.data?.total ?? 0) / 50));
+  function goPage(next: number) {
+    setOffset(next);
+    // Keep the reader at the start of the list, not at the pager below it.
+    const node = listTop.current;
+    if (node) node.scrollTop = 0;
+    if (node && node.getBoundingClientRect().top < 0) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  }
   const active = sector ? detail.data : d?.overall;
   function chooseSector(value: string) {
     setSector(value);
@@ -594,7 +608,11 @@ export default function MarketBacktest() {
               }
             />
             <State loading={stocks.loading} error={stocks.error} />
-            <div className="backtest-table">
+            <div
+              ref={listTop}
+              className={`backtest-table tall${stocks.refreshing ? " is-refreshing" : ""}`}
+              aria-busy={stocks.refreshing}
+            >
               <table>
                 <thead>
                   <tr>
@@ -640,20 +658,29 @@ export default function MarketBacktest() {
                 </tbody>
               </table>
             </div>
-            {stocks.data?.items.length === 0 && <p>Không có mã khớp bộ lọc.</p>}
-            <div className="backtest-pagination">
+            {stocks.data?.items.length === 0 && (
+              <Empty title="Không có mã khớp bộ lọc">
+                Thử bỏ bộ lọc ngành, chọn “Tất cả” ở phạm vi, hoặc tìm theo mã
+                chứng khoán (ví dụ FPT).
+              </Empty>
+            )}
+            <div className="backtest-pagination pager">
               <button
                 className="button"
-                disabled={offset === 0 || stocks.loading}
-                onClick={() => setOffset(Math.max(0, offset - 50))}
+                disabled={offset === 0 || stocks.loading || stocks.refreshing}
+                onClick={() => goPage(Math.max(0, offset - 50))}
               >
                 Trang trước
               </button>
-              <span>Trang {Math.floor(offset / 50) + 1}</span>
+              <span aria-live="polite">
+                Trang {Math.floor(offset / 50) + 1}/{pages}
+                {stocks.data ? ` · ${number(stocks.data.total)} mã` : ""}
+                {stocks.refreshing ? " · đang tải…" : ""}
+              </span>
               <button
                 className="button"
-                disabled={!stocks.data?.has_more || stocks.loading}
-                onClick={() => setOffset(offset + 50)}
+                disabled={!stocks.data?.has_more || stocks.loading || stocks.refreshing}
+                onClick={() => goPage(offset + 50)}
               >
                 Trang sau
               </button>

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { type ReactNode } from "react";
 import StockSearch from "@/features/stocks/search";
+import { BackToTop } from "./back-to-top";
 import { BRAND } from "@/lib/brand";
 import { DISCLAIMER } from "@/lib/rating";
 
@@ -85,7 +86,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             Trước khi quyết định.
           </h3>
           <p>BCTC, chỉ số và bối cảnh ngành trong cùng một góc nhìn.</p>
-          <Link href="/bat-dau">
+          <Link href="/bat-dau" className="sidebar-guide-link">
             Cách đọc một mã cổ phiếu <ArrowUpRight size={15} />
           </Link>
         </div>
@@ -113,6 +114,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1}>
           {children}
         </main>
+        <BackToTop />
         <footer className="app-footer">
           <span translate="no">
             {BRAND.name} · {BRAND.slogan}

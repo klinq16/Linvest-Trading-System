@@ -2665,3 +2665,101 @@ details.fold[open] > summary {
     padding: 8px 6px;
   }
 }
+
+/* ---- Back to top: after one screen of scrolling, out of the content's way ---- */
+.back-to-top {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #ffffffe6;
+  color: var(--blue);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: blur(4px);
+}
+.back-to-top:hover {
+  background: #fff;
+  border-color: #c9d6f6;
+}
+@media (max-width: 600px) {
+  .back-to-top {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 40px;
+    height: 40px;
+    opacity: 0.92;
+  }
+}
+
+/* ---- Sidebar guide box: one line on medium widths or short screens ---- */
+@media (max-width: 1200px), (max-height: 760px) {
+  .sidebar-bottom {
+    padding: 12px 14px;
+  }
+  .sidebar-bottom > svg,
+  .sidebar-bottom h3,
+  .sidebar-bottom p {
+    display: none;
+  }
+  .sidebar-bottom .sidebar-guide-link {
+    margin: 0;
+  }
+}
+
+/* ---- Sticky contents on the stock page ---- */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 -4px;
+  padding: 8px 4px;
+  background: #f3f6faf2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.section-nav::-webkit-scrollbar {
+  display: none;
+}
+.section-nav a,
+.section-nav button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.section-nav a[aria-current="location"] {
+  border-color: var(--blue);
+  background: #edf2ff;
+  color: var(--blue);
+}
+.section-nav button {
+  color: var(--muted);
+}
+.question-heading,
+.anchor-target {
+  scroll-margin-top: 64px;
+}
+@media (max-width: 600px) {
+  .section-nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+}

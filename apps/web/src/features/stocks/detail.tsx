@@ -25,6 +25,7 @@ import RiskCard, { PerformanceChips } from "@/features/risk/risk-card";
 import EventTimeline from "@/features/news/event-timeline";
 import ValuationSnapshot from "@/features/recommendations/valuation-snapshot";
 import QuickRead from "./quick-read";
+import SectionNav from "./section-nav";
 
 const tabs = [
   { id: "overview", name: "Tổng quan" },
@@ -37,9 +38,9 @@ const tabs = [
   { id: "ai", name: "Nhận định AI" },
 ];
 
-function QuestionHeading({ n, title, sub }: { n: string; title: string; sub: string }) {
+function QuestionHeading({ n, title, sub, id }: { n: string; title: string; sub: string; id?: string }) {
   return (
-    <div className="question-heading">
+    <div className="question-heading" id={id}>
       <span>{n}</span>
       <div>
         <h2>{title}</h2>
@@ -104,7 +105,9 @@ export default function StockDetail({ ticker }: { ticker: string }) {
               </Link>
             </div>
           </div>
-          <QuickRead ticker={ticker} overview={d} />
+          <div id="doc-nhanh" className="anchor-target">
+            <QuickRead ticker={ticker} overview={d} />
+          </div>
           <PerformanceChips ticker={ticker} />
           <div className="notice">
             <ShieldCheck size={18} />
@@ -127,7 +130,8 @@ export default function StockDetail({ ticker }: { ticker: string }) {
           </nav>
           {tab === "overview" && (
             <>
-              <QuestionHeading n="01" title="Doanh nghiệp làm ăn thế nào?" sub="Doanh thu, lợi nhuận, ROE, ROA nhiều năm; so với ngành ở tab So sánh ngành" />
+              <SectionNav onTab={setTab} />
+              <QuestionHeading id="tai-chinh" n="01" title="Doanh nghiệp làm ăn thế nào?" sub="Doanh thu, lợi nhuận, ROE, ROA nhiều năm; so với ngành ở tab So sánh ngành" />
               <div className="stat-grid">
                 {[
                   {
@@ -238,10 +242,10 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                   )}
                 </Panel>
               </div>
-              <QuestionHeading n="02" title="Giá hiện tại đắt hay rẻ?" sub="Giá hợp lý ước tính theo ba kịch bản, từ bản đánh giá cơ bản đã lưu" />
+              <QuestionHeading id="dinh-gia" n="02" title="Giá hiện tại đắt hay rẻ?" sub="Giá hợp lý ước tính theo ba kịch bản, từ bản đánh giá cơ bản đã lưu" />
               <ValuationSnapshot ticker={ticker} />
               <SSIChart symbol={ticker} />
-              <QuestionHeading n="03" title="Mua vào có rủi ro gì?" sub="Biến động, sụt giảm, thanh khoản từ giá SSI và các sự kiện doanh nghiệp gần đây" />
+              <QuestionHeading id="rui-ro" n="03" title="Mua vào có rủi ro gì?" sub="Biến động, sụt giảm, thanh khoản từ giá SSI và các sự kiện doanh nghiệp gần đây" />
               <RiskCard ticker={ticker} />
               <EventTimeline ticker={ticker} />
             </>

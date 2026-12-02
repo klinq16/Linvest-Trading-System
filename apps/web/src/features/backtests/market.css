@@ -210,3 +210,32 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Long stock list: header stays visible while scrolling inside the table. */
+.backtest-table.tall {
+  max-height: min(72vh, 900px);
+  overflow: auto;
+  border: 1px solid #e7edf5;
+  border-radius: 10px;
+}
+.backtest-table.tall thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f7f9fc;
+  box-shadow: inset 0 -1px 0 #e7edf5;
+}
+.backtest-table.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.backtest-sector-link:focus-visible,
+.backtest-table button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .backtest-table.is-refreshing {
+    transition: none;
+  }
+}

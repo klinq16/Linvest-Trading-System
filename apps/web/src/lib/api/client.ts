@@ -14,12 +14,18 @@ class TimeoutError extends Error {
   }
 }
 
-export function useApi<T>(path: string | null, refreshMs = 0) {
+// keepPrevious: when `path` changes (e.g. next page), keep showing the old
+// data with `refreshing` instead of blanking the view. Off by default so a
+// different stock never shows the previous one's numbers.
+export function useApi<T>(path: string | null, refreshMs = 0, keepPrevious = false) {
+  // `refreshing` is true while a new request runs and older data is still shown
+  // (pagination, polling), so callers can dim the view and lock controls.
   const [state, setState] = useState<{
     data: T | null;
     error: string | null;
     loading: boolean;
-  }>({ data: null, error: null, loading: !!path });
+    refreshing: boolean;
+  }>({ data: null, error: null, loading: !!path, refreshing: false });
   useEffect(() => {
     if (!path) return;
     const abort = new AbortController();
@@ -31,6 +37,7 @@ export function useApi<T>(path: string | null, refreshMs = 0) {
         ...previous,
         error: null,
         loading: !previous.data,
+        refreshing: !!previous.data,
       }));
       // Give up after TIMEOUT_MS so a stuck request ends in an error with a
       // retry button instead of an endless spinner.
@@ -52,7 +59,7 @@ export function useApi<T>(path: string | null, refreshMs = 0) {
         })
         .then((data) => {
           if (!abort.signal.aborted)
-            setState({ data, error: null, loading: false });
+            setState({ data, error: null, loading: false, refreshing: false });
         })
         .catch((e: Error) => {
           if (abort.signal.aborted) return;
@@ -65,6 +72,7 @@ export function useApi<T>(path: string | null, refreshMs = 0) {
               ? "Máy chủ phản hồi quá lâu."
               : e.message || "Không kết nối được API. Kiểm tra backend đang chạy.",
             loading: false,
+            refreshing: false,
           });
         })
         .finally(() => {
@@ -73,7 +81,10 @@ export function useApi<T>(path: string | null, refreshMs = 0) {
           inFlight = false;
         });
     };
-    setState({ data: null, error: null, loading: true });
+    setState((previous) => {
+      const data = keepPrevious ? previous.data : null;
+      return { data, error: null, loading: !data, refreshing: !!data };
+    });
     load();
     const interval = refreshMs
       ? setInterval(() => {
@@ -84,6 +95,6 @@ export function useApi<T>(path: string | null, refreshMs = 0) {
       abort.abort();
       if (interval) clearInterval(interval);
     };
-  }, [path, refreshMs]);
+  }, [path, refreshMs, keepPrevious]);
   return state;
 }
