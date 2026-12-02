@@ -73,12 +73,11 @@ def make_snapshot(prices, rows, ticker, snapshot_hash, backtest_start=None, sour
                 "message":"Không đủ lịch sử hợp lệ trong kỳ backtest đã chọn.", "checks":[], "disclaimer":DISCLAIMER}
     for mode in ("rule_v1", "hold"):
         result = simulate(prices, evaluation, mode=mode, capital=1e8)
-        history.append(
-            (
-                mode,
-                {k: v for k, v in result.items() if k not in ("orders", "positions")},
-            )
-        )
+        kept = {k: v for k, v in result.items() if k not in ("orders", "positions")}
+        position = (result.get("positions") or {}).get(ticker)
+        if position and position.get("holding"):
+            kept["open_position"] = position
+        history.append((mode, kept))
     benchmark = prices[prices.ticker == "VNINDEX"].copy()
     benchmark["time"] = pd.to_datetime(benchmark.time)
     benchmark = benchmark[

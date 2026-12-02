@@ -85,3 +85,67 @@ test("VN30 buckets, filters and sorting", async () => {
   assert.deepEqual(sortRows(rows, "gap").map((x) => x.ticker), ["AAA", "BBB", "CCC", "DDD", "EEE"],
     "low-confidence and missing gaps sink");
 });
+
+test("backtest drawdown and window rebasing", async () => {
+  const { drawdowns, windowed, maxDrawdown } = await import("../src/lib/backtest.ts");
+  const rows = [
+    { time: "2025-01-01", rule_v1: 100, hold: 100 },
+    { time: "2025-06-01", rule_v1: 120, hold: 90 },
+    { time: "2026-01-01", rule_v1: 90, hold: 110 },
+  ];
+  const dd = drawdowns(rows, ["rule_v1", "hold"]);
+  assert.equal(dd[0].rule_v1, 0);
+  assert.equal(dd[2].rule_v1, -25); // 90 / peak 120
+  assert.equal(dd[2].hold, 0); // new peak
+  assert.equal(maxDrawdown(rows, "rule_v1"), -0.25);
+  const w = windowed(rows, ["rule_v1", "hold"], 250);
+  assert.deepEqual(w.map((r) => r.time), ["2025-06-01", "2026-01-01"]);
+  assert.equal(w[0].rule_v1, 100);
+  assert.equal(w[1].rule_v1, 75);
+  assert.equal(windowed(rows, ["rule_v1"], null), rows);
+});
+
+test("valuation simulation reproduces stored scenarios and ignores unchanged inputs", async () => {
+  const { evaluate, simulate, impacts, matrix, defaultsOf, gapTone } = await import("../src/lib/valuation-sim.ts");
+  // Stored MWG analysis: DCF bear/bull are the model's own WACC ±1pt, g ∓2pt runs.
+  const shares = 1477035294;
+  const dcf = {
+    key: "dcf_fcff",
+    weight: 0.35,
+    values: { bear: 70976.30305857446, base: 83418.656339556, bull: 100068.22992939458 },
+    inputs: { "FCFF cơ sở (bq 3 năm)": 6526070529056.066, WACC: 0.10203171266976077, "Tăng trưởng giai đoạn đầu": 0.12416331825797133, "Tăng trưởng dài hạn": 0.03 },
+  };
+  const pe = {
+    key: "pe_relative",
+    weight: 0.35,
+    values: { bear: 118480, base: 154650, bull: 168250 },
+    inputs: { "EPS dự phóng": 5353.333230726699, "P/E mục tiêu": 28.888533377499577 },
+  };
+  const pb = {
+    key: "pb_relative",
+    weight: 0.3,
+    values: { bear: 61137, base: 68153, bull: 127920 },
+    inputs: { BVPS: 22071.081522916542, "P/B mục tiêu": 3.0878887851416192, "Số CP hiện tại": shares },
+  };
+  const methods = [pe, pb, dcf];
+  const d = defaultsOf(methods);
+  const bear = evaluate([dcf, pb], { wacc: d.wacc + 0.01, g: d.g - 0.02 }).values.dcf_fcff;
+  const bull = evaluate([dcf, pb], { wacc: d.wacc - 0.01, g: d.g + 0.02 }).values.dcf_fcff;
+  assert.ok(Math.abs(bear - dcf.values.bear) < 1, `bear ${bear}`);
+  assert.ok(Math.abs(bull - dcf.values.bull) < 1, `bull ${bull}`);
+  // No change keeps the stored anchor exactly; a higher P/E raises it by weight × EPS × ΔP/E.
+  assert.equal(simulate(methods, {}, 108955).fair, 108955);
+  const up = simulate(methods, { pe: d.pe + 1 }, 108955);
+  assert.ok(Math.abs(up.change - 0.35 * 5353.333230726699) < 1e-6);
+  // A WACC at or below terminal growth + 1pt is rejected, not priced.
+  assert.ok(simulate(methods, { wacc: 0.035 }, 108955).invalid);
+  const tornado = impacts(methods);
+  assert.ok(tornado.length >= 3 && tornado[0].span >= tornado.at(-1).span);
+  assert.ok(tornado.every((r) => r.down <= 0 && r.up >= 0));
+  const m = matrix(methods, 108955);
+  assert.equal(m.rows.length, 5);
+  assert.equal(m.rows[2][2], 108955); // centre cell = stored base
+  assert.equal(gapTone(150, 100), "deep");
+  assert.equal(gapTone(100, 100), "fair");
+  assert.equal(gapTone(60, 100), "high");
+});

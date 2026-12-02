@@ -1,34 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { ChartTooltip, endLabel } from "@/components/ui/chart-parts";
-import { CHART, axisDate, axisProps, spanDays } from "@/lib/chart-theme";
-import { Badge, Empty, Panel, SectionTitle, State } from "@/components/ui/common";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import { ChevronRight, Info, Search } from "lucide-react";
+import { Empty, Panel, Skeleton, State } from "@/components/ui/common";
 import { useApi } from "@/lib/api/client";
+import { windowed } from "@/lib/backtest";
 import { date, number, percent } from "@/lib/format";
+import { runParam } from "@/lib/backtest";
+import { DrawdownChart, EquityChart, REASONS, STRATEGY, points, type Equity, type Stats } from "./common";
 import "./market.css";
 
-type Stats = {
-  return: number;
-  cagr: number;
-  sharpe: number;
-  max_drawdown: number;
-  trades?: number;
-  win_rate?: number | null;
-  open_positions?: number;
-};
-type Equity = { time: string; rule_v1: number; hold: number };
 type Results = {
   status: string;
   count: number;
@@ -69,333 +52,152 @@ type Stock = {
   ticker: string;
   name: string;
   sector: string;
-  industry: string;
-  exchange: string;
   status: string;
   eligible: boolean;
   reason: string;
-  start: string | null;
-  end: string | null;
   results: Record<string, Stats>;
 };
-type StockPage = {
-  items: Stock[];
-  total: number;
-  has_more: boolean;
-  offset: number;
-};
-type Detail = {
-  summary: Stock;
-  backtest?: {
-    start: string;
-    end: string;
-    equity?: Equity[];
-    results: Record<string, Stats>;
-    vnindex: Stats;
-    note: string;
-    capital: number;
-  };
-  source?: string;
-  disclaimer: string;
-  message?: string;
-};
+type StockPage = { items: Stock[]; total: number; has_more: boolean; offset: number };
+
 // The backtest needs 3+ years of history for ~1,560 symbols; SSI serves 89-day
 // windows (about 30 s per symbol), so the long series come from a public source.
 const SOURCE_NOTE =
   "Dữ liệu chính của Linvest là SSI FastConnect. Riêng chuỗi giá dài cho backtest toàn thị trường lấy từ nguồn công khai Vietcap; " +
   "đối chiếu 30 mã VN30 trong 3 năm, hai nguồn khớp nhau và không có phiên giảm vượt biên độ sàn, tức giá đã điều chỉnh cổ tức/chia tách.";
+const PAGE = 50;
 
-const reasons: Record<string, string> = {
-  ready: "Đủ cùng kỳ",
-  no_data: "Chưa có giá",
-  failed: "Lỗi nguồn giá",
-  stale_price: "Thiếu phiên cuối",
-  insufficient_history: "Lịch sử ngắn",
-  insufficient_indicators: "Thiếu chỉ báo",
-  insufficient_data: "Chưa đủ dữ liệu",
-  calculation_failed: "Chưa tính được",
-  suspected_unadjusted_price: "Nghi giá chưa điều chỉnh quyền",
-};
+const signed = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : ""}${percent(v)}`);
+const tone = (v: number | null | undefined) => (v == null ? "" : v > 0 ? "positive" : v < 0 ? "negative" : "");
 
-function StatsTable({
-  results,
-  benchmark,
-}: {
-  results: Record<string, Stats>;
-  benchmark?: Stats;
-}) {
-  const rows: [string, Stats][] = Object.entries(results);
-  if (benchmark) rows.push(["vnindex", benchmark]);
+function Kpi({ label, value, sub, cls = "" }: { label: string; value: string; sub?: string; cls?: string }) {
+  return (
+    <div className="bt-kpi">
+      <span>{label}</span>
+      <b className={cls}>{value}</b>
+      {sub && <small>{sub}</small>}
+    </div>
+  );
+}
+
+function Verdict({ active, d, scopeName }: { active: Results; d: Report; scopeName: string }) {
+  const rule = active.results.rule_v1;
+  const hold = active.results.hold;
+  if (!rule || !hold) return null;
+  const gap = (rule.return - hold.return) * 100;
+  const ddGain = (rule.max_drawdown - hold.max_drawdown) * 100;
+  const sectors = d.sectors.filter((s) => s.count > 0 && s.results.rule_v1 && s.results.hold);
+  const beating = sectors.filter((s) => s.results.rule_v1.return > s.results.hold.return).length;
+  const wins = gap > 0;
+  return (
+    <Panel className="vn30-panel bt-verdict">
+      <h2>Kết quả kiểm chứng</h2>
+      <div className={`bt-verdict-box ${wins ? "win" : "lose"}`}>
+        <span>So với mua và giữ cùng rổ · {scopeName}</span>
+        <strong>{wins ? "Quy tắc vượt mua và giữ" : "Quy tắc chưa vượt mua và giữ"}</strong>
+      </div>
+      <dl className="health-list">
+        <div>
+          <dt>Chênh lệch lợi suất</dt>
+          <dd className={tone(gap)}>{points(gap)}</dd>
+        </div>
+        <div>
+          <dt>Sụt giảm lớn nhất nông hơn</dt>
+          <dd className={tone(ddGain)}>{points(ddGain)}</dd>
+        </div>
+        <div>
+          <dt>Ngành quy tắc vượt mua và giữ</dt>
+          <dd>
+            {beating}/{sectors.length}
+          </dd>
+        </div>
+        <div>
+          <dt>Giao dịch hoàn tất</dt>
+          <dd>{number(rule.trades)}</dd>
+        </div>
+        <div>
+          <dt>Mã đủ cùng kỳ</dt>
+          <dd>{number(active.count)}</dd>
+        </div>
+        <div>
+          <dt>VN-Index cùng kỳ (bối cảnh)</dt>
+          <dd className={tone(d.vnindex?.return)}>{signed(d.vnindex?.return)}</dd>
+        </div>
+      </dl>
+      <p className="footnote">
+        So với mua-và-giữ cùng rổ mới công bằng: VN-Index tính theo vốn hóa, còn rổ ở đây chia đều 100 triệu đồng mỗi mã.
+      </p>
+    </Panel>
+  );
+}
+
+function SectorHeat({ d, sector, choose }: { d: Report; sector: string; choose: (s: string) => void }) {
+  const rows = d.sectors
+    .filter((s) => s.count > 0 && s.results.rule_v1 && s.results.hold)
+    .map((s) => ({ s, gap: (s.results.rule_v1.return - s.results.hold.return) * 100 }))
+    .sort((a, b) => b.gap - a.gap);
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.gap)));
   return (
     <div className="backtest-table">
-      <table>
+      <table className="bt-heat">
         <thead>
           <tr>
-            <th>Phương án</th>
-            <th>Lợi suất</th>
-            <th>CAGR</th>
-            <th>Sharpe</th>
-            <th>Sụt giảm lớn nhất</th>
-            <th>GD hoàn tất</th>
+            <th>Ngành</th>
+            <th>Mã đủ / tổng</th>
+            <th>Quy tắc</th>
+            <th>Mua và giữ</th>
+            <th>Chênh lệch</th>
+            <th>Sụt giảm: quy tắc / giữ</th>
             <th>Tỷ lệ thắng</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(([key, s]) => (
-            <tr key={key}>
-              <th scope="row">
-                {key === "rule_v1"
-                  ? "Quy tắc EMA / MACD / RSI"
-                  : key === "hold"
-                    ? "Mua và giữ cùng rổ, sau chi phí"
-                    : "VN-Index · bối cảnh (theo vốn hóa)"}
-              </th>
-              <td>{percent(s.return)}</td>
-              <td>{percent(s.cagr)}</td>
-              <td>{number(s.sharpe, 2)}</td>
-              <td>{percent(s.max_drawdown)}</td>
-              <td>{number(s.trades)}</td>
-              <td>{percent(s.win_rate)}</td>
-            </tr>
-          ))}
+          {rows.map(({ s, gap }) => {
+            const a = Math.min(1, Math.abs(gap) / max);
+            return (
+              <tr key={s.sector} className={s.sector === sector ? "selected" : ""}>
+                <th scope="row">
+                  <button className="backtest-sector-link" onClick={() => choose(s.sector === sector ? "" : s.sector)}>
+                    {s.sector}
+                  </button>
+                </th>
+                <td>
+                  {s.count}/{s.requested}
+                </td>
+                <td className={tone(s.results.rule_v1.return)}>{signed(s.results.rule_v1.return)}</td>
+                <td className={tone(s.results.hold.return)}>{signed(s.results.hold.return)}</td>
+                <td>
+                  <span
+                    className={`bt-cell ${gap >= 0 ? "up" : "down"}`}
+                    style={{ background: gap >= 0 ? `rgba(5,115,77,${0.08 + a * 0.22})` : `rgba(179,38,59,${0.08 + a * 0.22})` }}
+                  >
+                    {gap >= 0 ? "▲ " : "▼ "}
+                    {points(gap)}
+                  </span>
+                </td>
+                <td>
+                  {percent(s.results.rule_v1.max_drawdown)} / {percent(s.results.hold.max_drawdown)}
+                </td>
+                <td>{percent(s.results.rule_v1.win_rate)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
 
-function EquityChart({ rows }: { rows: Equity[] }) {
-  const span = spanDays(rows[0]?.time, rows.at(-1)?.time);
-  return (
-    <div
-      className="backtest-equity"
-      role="img"
-      aria-label="Đường vốn quy tắc và mua giữ, chuẩn hóa vốn ban đầu 100"
-    >
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 14, right: 118, left: 0, bottom: 8 }}>
-          <CartesianGrid stroke={CHART.grid} vertical={false} />
-          <XAxis
-            dataKey="time"
-            {...axisProps}
-            tickFormatter={axisDate(span)}
-            minTickGap={48}
-          />
-          <YAxis
-            width={48}
-            domain={["auto", "auto"]}
-            {...axisProps}
-            tickFormatter={(v) => number(Number(v), 0)}
-          />
-          <ReferenceLine y={100} stroke={CHART.reference} strokeDasharray="4 4" />
-          <Tooltip
-            content={<ChartTooltip against="hold" againstLabel="mua và giữ" />}
-          />
-          <Line
-            name="Quy tắc"
-            type="linear"
-            dataKey="rule_v1"
-            stroke={CHART.rule}
-            dot={false}
-            strokeWidth={2.2}
-            isAnimationActive={false}
-            label={endLabel("Quy tắc", CHART.rule, rows.length)}
-          />
-          <Line
-            name="Mua và giữ"
-            type="linear"
-            dataKey="hold"
-            stroke={CHART.hold}
-            dot={false}
-            strokeWidth={2}
-            isAnimationActive={false}
-            label={endLabel("Mua và giữ", CHART.hold, rows.length)}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-// Educational verdict generated from the published numbers, never hand-written.
-function Conclusion({ d }: { d: Report }) {
-  const rule = d.overall.results.rule_v1;
-  const hold = d.overall.results.hold;
-  if (!rule || !hold) return null;
-  const beatsHold = rule.return > hold.return;
-  const shallower = rule.max_drawdown > hold.max_drawdown;
-  const beatsIndex = d.vnindex && rule.return > d.vnindex.return;
-  return (
-    <Panel className="backtest-conclusion">
-      <SectionTitle
-        title="Kết luận: quy tắc kỹ thuật phổ biến có thắng thị trường không?"
-        sub={`${number(d.eligible)} mã đủ cùng kỳ · ${date(d.start)} – ${date(d.end)} · đã trừ phí, thuế, trượt giá`}
-      />
-      <div className="backtest-verdict">
-        <div>
-          <span>Quy tắc EMA/MACD/RSI</span>
-          <strong className={rule.return >= 0 ? "positive" : "negative"}>
-            {percent(rule.return)}
-          </strong>
-          <small>Sụt giảm lớn nhất {percent(rule.max_drawdown)}</small>
-        </div>
-        <div>
-          <span>Mua và giữ cùng rổ (chia đều vốn)</span>
-          <strong className={hold.return >= 0 ? "positive" : "negative"}>
-            {percent(hold.return)}
-          </strong>
-          <small>Sụt giảm lớn nhất {percent(hold.max_drawdown)}</small>
-        </div>
-        {d.vnindex && (
-          <div>
-            <span>VN-Index · bối cảnh</span>
-            <strong className={d.vnindex.return >= 0 ? "positive" : "negative"}>
-              {percent(d.vnindex.return)}
-            </strong>
-            <small>Sụt giảm lớn nhất {percent(d.vnindex.max_drawdown)}</small>
-          </div>
-        )}
-      </div>
-      <ul className="backtest-lessons">
-        <li>
-          <strong>
-            {beatsHold
-              ? "Quy tắc có lợi suất cao hơn mua-và-giữ cùng rổ"
-              : "Quy tắc không thắng mua-và-giữ cùng rổ"}
-          </strong>{" "}
-          trong kỳ này, sau chi phí giao dịch.
-          {shallower
-            ? ` Đổi lại, mức sụt giảm lớn nhất nhỏ hơn (${percent(rule.max_drawdown)} so với ${percent(hold.max_drawdown)}): quy tắc đứng ngoài thị trường phần lớn thời gian nên giảm rủi ro nhưng cũng bỏ lỡ đà tăng.`
-            : ""}
-        </li>
-        {d.vnindex && (
-          <li>
-            {beatsIndex ? "Quy tắc cao hơn VN-Index." : "Quy tắc thấp hơn VN-Index."}{" "}
-            VN-Index tính theo vốn hóa nên phụ thuộc nhiều vào vài mã lớn, còn
-            rổ ở đây chia đều vốn cho từng mã đủ dữ liệu. Vì vậy chênh lệch với
-            VN-Index không chỉ do quy tắc; so với mua-và-giữ cùng rổ mới là phép
-            so sánh công bằng.
-          </li>
-        )}
-        <li>
-          Bài học: một bộ chỉ báo phổ biến, ngưỡng cố định, không bảo đảm thắng
-          thị trường sau phí và thuế. Kết quả quá khứ không phải dự báo; danh
-          mục hiện tại có thiên lệch sống sót.
-        </li>
-      </ul>
-    </Panel>
-  );
-}
-
-function StockDetail({
-  ticker,
-  run,
-  close,
-}: {
-  ticker: string;
-  run: string;
-  close: () => void;
-}) {
-  useEffect(() => {
-    document.querySelector(".backtest-detail")?.scrollIntoView({
-      block: "start",
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-  }, [ticker]);
-  const result = useApi<Detail>(
-    `/api/v1/backtests/rules/stocks/${encodeURIComponent(ticker)}?run_id=${run}`,
-  );
-  const d = result.data;
-  return (
-    <Panel className="backtest-detail">
-      <SectionTitle
-        title={`Backtest ${ticker}`}
-        action={
-          <button className="button" onClick={close}>
-            Đóng chi tiết
-          </button>
-        }
-      />
-      <State loading={result.loading} error={result.error} />
-      {d && (
-        <>
-          <p>
-            {d.summary.name} · {d.summary.sector}
-          </p>
-          <p className="footnote">
-            {date(d.backtest?.start)} – {date(d.backtest?.end)} · Vốn{" "}
-            {number((d.backtest?.capital ?? 1e8) / 1e6)} triệu VND
-          </p>
-          {d.message && <p className="notice">{d.message}</p>}
-          {d.backtest ? (
-            <>
-              <StatsTable
-                results={d.backtest.results}
-                benchmark={d.backtest.vnindex}
-              />
-              {d.backtest.equity?.length ? (
-                <EquityChart rows={d.backtest.equity} />
-              ) : (
-                <p className="footnote">
-                  Lượt backtest này chưa lưu đường vốn theo mã; chạy lại tác
-                  vụ backtest để có biểu đồ riêng.
-                </p>
-              )}
-            </>
-          ) : (
-            <p>Chưa đủ lịch sử để chạy backtest cho mã này.</p>
-          )}
-          <p className="footnote">{d.backtest?.note}</p>
-          <p className="footnote">
-            Nguồn bổ trợ: {d.source} · {d.disclaimer}
-          </p>
-          <Link
-            className="text-link"
-            href={`/stock/${ticker}?tab=recommendation`}
-          >
-            Mở phân tích và đánh giá vị thế {ticker}
-          </Link>
-        </>
-      )}
-    </Panel>
-  );
-}
-
-export default function MarketBacktest() {
-  const report = useApi<Report>("/api/v1/backtests/rules");
-  const d = report.data;
-  const [sector, setSector] = useState("");
-  const [scope, setScope] = useState("all");
+function StockResults({ run, sector, pinned }: { run: string; sector: string; pinned: string | null }) {
+  const [scope, setScope] = useState("eligible");
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
-  const run = d?.run_id;
-  const detail = useApi<Sector>(
-    run && sector
-      ? `/api/v1/backtests/rules/sector?name=${encodeURIComponent(sector)}&run_id=${run}`
-      : null,
-  );
-  const params = new URLSearchParams({
-    run_id: run || "",
-    sector,
-    q: query,
-    scope,
-    limit: "50",
-    offset: String(offset),
-  });
-  const stocks = useApi<StockPage>(
-    run ? `/api/v1/backtests/rules/stocks?${params}` : null,
-    0,
-    true,
-  );
   const listTop = useRef<HTMLDivElement>(null);
-  const pages = Math.max(1, Math.ceil((stocks.data?.total ?? 0) / 50));
+  const params = new URLSearchParams({ run_id: run, sector, q: query, scope, limit: String(PAGE), offset: String(offset) });
+  const stocks = useApi<StockPage>(`/api/v1/backtests/rules/stocks?${params}`, 0, true);
+  const pages = Math.max(1, Math.ceil((stocks.data?.total ?? 0) / PAGE));
   function goPage(next: number) {
     setOffset(next);
-    // Keep the reader at the start of the list, not at the pager below it.
     const node = listTop.current;
     if (node) node.scrollTop = 0;
     if (node && node.getBoundingClientRect().top < 0) {
@@ -403,35 +205,147 @@ export default function MarketBacktest() {
       node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
   }
+  function search(e: FormEvent) {
+    e.preventDefault();
+    setQuery(draft.trim().toUpperCase());
+    setOffset(0);
+  }
+  return (
+    <>
+      <div className="bt-list-tools">
+        <form onSubmit={search} className="explore-search bt-search" role="search">
+          <Search size={17} aria-hidden="true" />
+          <label className="sr-only" htmlFor="bt-q">
+            Tìm mã
+          </label>
+          <input id="bt-q" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tìm mã, ví dụ FPT" maxLength={20} />
+          <button className="start-cta" type="submit">
+            Tìm
+          </button>
+        </form>
+        <div className="seg small" role="group" aria-label="Phạm vi danh sách">
+          {[
+            ["eligible", "Đủ cùng kỳ"],
+            ["excluded", "Chưa đủ / bị loại"],
+            ["all", "Tất cả"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={scope === id}
+              onClick={() => {
+                setScope(id);
+                setOffset(0);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <State loading={stocks.loading && !stocks.data} error={stocks.error} />
+      <div ref={listTop} className={`backtest-table tall${stocks.refreshing ? " is-refreshing" : ""}`} aria-busy={stocks.refreshing}>
+        <table>
+          <thead>
+            <tr>
+              <th>Mã / doanh nghiệp</th>
+              <th>Ngành</th>
+              <th>Quy tắc</th>
+              <th>Mua và giữ</th>
+              <th>Chênh lệch</th>
+              <th>Sharpe</th>
+              <th>Sụt giảm lớn nhất</th>
+              <th>GD</th>
+              <th>
+                <span className="sr-only">Chi tiết</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {stocks.data?.items.map((s) => {
+              const rule = s.results.rule_v1;
+              const hold = s.results.hold;
+              const gap = rule && hold ? (rule.return - hold.return) * 100 : null;
+              return (
+                <tr key={s.ticker}>
+                  <th scope="row">
+                    <Link href={`/backtest/${s.ticker}${pinned ? `?run=${pinned}` : ""}`}>{s.ticker}</Link>
+                    <small>{s.name}</small>
+                    {!s.eligible && <span className="backtest-state excluded">{REASONS[s.reason] || s.reason}</span>}
+                  </th>
+                  <td>{s.sector}</td>
+                  <td className={tone(rule?.return)}>{signed(rule?.return)}</td>
+                  <td className={tone(hold?.return)}>{signed(hold?.return)}</td>
+                  <td className={tone(gap)}>{points(gap)}</td>
+                  <td>{number(rule?.sharpe, 2)}</td>
+                  <td>{percent(rule?.max_drawdown)}</td>
+                  <td>{number(rule?.trades)}</td>
+                  <td>
+                    <Link className="explore-open" href={`/backtest/${s.ticker}${pinned ? `?run=${pinned}` : ""}`}>
+                      Chi tiết <ChevronRight size={15} aria-hidden="true" />
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {stocks.data?.items.length === 0 && (
+        <Empty title="Không có mã khớp bộ lọc">
+          Thử bỏ bộ lọc ngành, chọn “Tất cả” ở phạm vi, hoặc tìm theo mã chứng khoán (ví dụ FPT).
+        </Empty>
+      )}
+      <div className="backtest-pagination pager">
+        <button className="button" disabled={offset === 0 || stocks.loading || stocks.refreshing} onClick={() => goPage(Math.max(0, offset - PAGE))}>
+          Trang trước
+        </button>
+        <span aria-live="polite">
+          Trang {Math.floor(offset / PAGE) + 1}/{pages}
+          {stocks.data ? ` · ${number(stocks.data.total)} mã` : ""}
+          {stocks.refreshing ? " · đang tải…" : ""}
+        </span>
+        <button className="button" disabled={!stocks.data?.has_more || stocks.loading || stocks.refreshing} onClick={() => goPage(offset + PAGE)}>
+          Trang sau
+        </button>
+      </div>
+    </>
+  );
+}
+
+export default function MarketBacktest() {
+  const pinned = runParam(useSearchParams().get("run"));
+  const report = useApi<Report>(`/api/v1/backtests/rules${pinned ? `?run_id=${pinned}` : ""}`);
+  const d = report.data;
+  const [sector, setSector] = useState("");
+  const [range, setRange] = useState<number | null>(null);
+  const [showConfig, setShowConfig] = useState(false);
+  const run = d?.run_id;
+  const detail = useApi<Sector>(
+    run && sector ? `/api/v1/backtests/rules/sector?name=${encodeURIComponent(sector)}&run_id=${run}` : null,
+  );
   const active = sector ? detail.data : d?.overall;
-  function chooseSector(value: string) {
-    setSector(value);
-    setOffset(0);
-    setSelected(null);
-  }
-  function search(event: FormEvent) {
-    event.preventDefault();
-    const ticker = draft.trim().toUpperCase();
-    setQuery(ticker);
-    setOffset(0);
-    // A ticker search opens that stock's own result instead of the aggregate.
-    setSelected(/^[A-Z0-9]{3,12}$/.test(ticker) ? ticker : null);
-  }
+  const scopeName = sector || "toàn thị trường";
+  const equity = useMemo(() => windowed(active?.equity ?? [], ["rule_v1", "hold"], range) as Equity[], [active, range]);
+  const rule = active?.results.rule_v1;
+  const hold = active?.results.hold;
   return (
     <div className="page-stack market-backtest">
       <div className="page-heading">
         <div>
           <div className="breadcrumb">Nghiên cứu / Backtest</div>
-          <h1>Kiểm tra quy tắc trên các ngành.</h1>
+          <h1>Backtest quy tắc</h1>
           <p>
-            Trang này dùng để học: các quy tắc kỹ thuật phổ biến (EMA29/EMA50,
-            MACD, RSI) có thật sự thắng thị trường sau phí và thuế không? Kết
-            quả được công bố trung thực, kể cả khi quy tắc thua.
+            Kiểm chứng một quy tắc kỹ thuật phổ biến trên dữ liệu lịch sử: nó có thật sự thắng chiến lược mua-và-giữ sau
+            phí và thuế không? Kết quả được công bố trung thực, kể cả khi quy tắc thua.
           </p>
         </div>
-        <Badge tone="blue">Quy tắc cố định · Không dùng ML</Badge>
+        <a className="text-link bt-method-link" href="#phuong-phap">
+          <Info size={15} aria-hidden="true" /> Phương pháp kiểm chứng
+        </a>
       </div>
-      <State loading={report.loading} error={report.error} />
+      <State error={report.error} />
+      {report.loading && !d && <Skeleton rows={8} label="Đang đọc kết quả backtest" />}
       {d?.status === "pending" && (
         <Panel>
           <p>{d.message}</p>
@@ -439,271 +353,145 @@ export default function MarketBacktest() {
       )}
       {d && run && (
         <>
-          <Conclusion d={d} />
-          <Panel>
-            <div className="backtest-coverage">
-              <div>
-                <span>Mã trong danh mục</span>
-                <strong>{number(d.requested)}</strong>
+          <Panel className="bt-config">
+            <div className="bt-fields">
+              <div className="bt-field">
+                <span>Chiến lược</span>
+                <b>{STRATEGY}</b>
               </div>
-              <div>
-                <span>Đủ cùng kỳ so sánh</span>
-                <strong>{number(d.eligible)}</strong>
+              <label className="bt-field">
+                <span>Phạm vi</span>
+                <select value={sector} onChange={(e) => setSector(e.target.value)}>
+                  <option value="">Toàn thị trường ({number(d.eligible)} mã)</option>
+                  {d.sectors
+                    .filter((s) => s.count > 0)
+                    .map((s) => (
+                      <option key={s.sector} value={s.sector}>
+                        {s.sector} ({s.count} mã)
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <div className="bt-field">
+                <span>Giai đoạn</span>
+                <b>
+                  {date(d.start)} – {date(d.end)}
+                </b>
               </div>
-              <div>
-                <span>Chưa đủ / bị loại</span>
-                <strong>{number(d.excluded)}</strong>
-              </div>
-              <div>
-                <span>Phiên kết thúc</span>
-                <strong>{date(d.end)}</strong>
+              <div className="bt-field">
+                <span>So sánh với</span>
+                <b>Mua và giữ cùng rổ</b>
               </div>
             </div>
-            <p className="footnote">
-              {date(d.start)} – {date(d.end)} · Tính {date(d.created_at)} · Nguồn
-              bổ trợ: {d.source}
-            </p>
-            <p className="footnote">{SOURCE_NOTE}</p>
-            <p className="footnote">
-              Phí mỗi chiều {number(d.costs.fee * 100, 3)}%, thuế bán{" "}
-              {number(d.costs.tax * 100, 3)}%, trượt giá mỗi chiều{" "}
-              {number(d.costs.slippage * 100, 3)}%.
-            </p>
-            <p>{d.methodology}</p>
-            <details>
-              <summary>Xem lý do loại khỏi tổng hợp</summary>
-              <ul>
-                {Object.entries(d.exclusions).map(([key, n]) => (
-                  <li key={key}>
-                    {reasons[key] || key}: {number(n)} mã
-                  </li>
-                ))}
+            <div className="bt-config-foot">
+              <span>Đã tính phí, thuế bán và trượt giá · vốn 100 triệu đồng mỗi mã</span>
+              <button type="button" className="explore-open as-button" aria-expanded={showConfig} onClick={() => setShowConfig((v) => !v)}>
+                {showConfig ? "Ẩn cấu hình" : "Xem cấu hình chi tiết"}
+              </button>
+            </div>
+            {showConfig && (
+              <ul className="bt-config-detail">
+                <li>
+                  Mua khi cả 7 điều kiện cùng đạt sau một phiên chưa đạt: giá trên EMA29, EMA29 trên EMA50, MACD trên đường
+                  tín hiệu, RSI14 từ 50 đến 70, khối lượng trên trung bình 20 phiên, VN-Index trên EMA50, GTGD từ 5 tỷ đồng/phiên.
+                </li>
+                <li>Bán khi giá đóng cửa ≤ EMA50, chạm mức dừng 2 ATR14, hoặc đủ 20 phiên. Lệnh khớp giá mở cửa phiên sau; tiền bán về T+2.</li>
+                <li>
+                  Phí {number(d.costs.fee * 100, 3)}% mỗi chiều, thuế bán {number(d.costs.tax * 100, 2)}%, trượt giá{" "}
+                  {number(d.costs.slippage * 100, 2)}% mỗi chiều; lô 100 cổ phiếu, mỗi lệnh tối đa 10% GTGD bình quân.
+                </li>
               </ul>
-            </details>
-          </Panel>
-          <Panel>
-            <div className="backtest-controls">
-              <label>
-                Ngành
-                <select
-                  value={sector}
-                  onChange={(e) => chooseSector(e.target.value)}
-                >
-                  <option value="">Toàn bộ ngành</option>
-                  {d.sectors.map((s) => (
-                    <option key={s.sector} value={s.sector}>
-                      {s.sector} ({s.count}/{s.requested})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Độ phủ danh sách
-                <select
-                  value={scope}
-                  onChange={(e) => {
-                    setScope(e.target.value);
-                    setOffset(0);
-                  }}
-                >
-                  <option value="all">Tất cả mã</option>
-                  <option value="eligible">Đủ cùng kỳ</option>
-                  <option value="excluded">Chưa đủ / bị loại</option>
-                </select>
-              </label>
-              <form onSubmit={search}>
-                <label>
-                  Tìm mã trong danh sách
-                  <input
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder="Ví dụ: FPT"
-                    maxLength={20}
-                  />
-                </label>
-                <button className="button" type="submit">
-                  Tìm
-                </button>
-              </form>
-            </div>
-          </Panel>
-          <Panel>
-            <SectionTitle
-              title={sector ? `Tổng hợp ngành ${sector}` : "Tổng hợp các ngành"}
-              sub="Vốn ban đầu bằng nhau cho từng mã, không tái cân bằng"
-            />
-            {sector && <State loading={detail.loading} error={detail.error} />}
-            {active?.count ? (
-              <>
-                <StatsTable results={active.results} benchmark={d.vnindex} />
-                {!!active.equity?.length && (
-                  <EquityChart rows={active.equity} />
-                )}
-                <p className="footnote">
-                  {active.count} mã · Vốn ban đầu{" "}
-                  {number((active.capital ?? 0) / 1e9, 2)} tỷ VND. Tỷ lệ thắng
-                  tính theo số giao dịch hoàn tất; drawdown tính từ đường vốn
-                  tổng hợp. Vị thế còn mở được định giá theo giá đóng cửa, chưa
-                  trừ chi phí thoát giả định.
-                </p>
-              </>
-            ) : (
-              active &&
-              !detail.loading && (
-                <p className="notice">
-                  Ngành này chưa có mã đủ dữ liệu cho kỳ so sánh chung.
-                </p>
-              )
             )}
           </Panel>
-          <Panel>
-            <SectionTitle
-              title="So sánh theo ngành"
-              sub="Cùng kỳ và cùng bộ quy tắc; các mã thiếu dữ liệu được công bố riêng"
-            />
-            <div className="backtest-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Ngành</th>
-                    <th>Đủ / tổng</th>
-                    <th>Lợi suất quy tắc</th>
-                    <th>Mua và giữ</th>
-                    <th>Sụt giảm lớn nhất</th>
-                    <th>GD hoàn tất</th>
-                    <th>Tỷ lệ thắng</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.sectors.map((s) => (
-                    <tr
-                      key={s.sector}
-                      className={s.sector === sector ? "selected" : ""}
-                    >
-                      <th scope="row">
-                        <button
-                          className="backtest-sector-link"
-                          onClick={() => chooseSector(s.sector)}
-                        >
-                          {s.sector}
+
+          {sector && <State loading={detail.loading} error={detail.error} />}
+          {active && rule && hold ? (
+            <>
+              <div className="bt-kpis">
+                <Kpi label="Lợi suất tích lũy" value={signed(rule.return)} cls={tone(rule.return)} sub={`Mua và giữ ${signed(hold.return)}`} />
+                <Kpi label="CAGR" value={signed(rule.cagr)} cls={tone(rule.cagr)} sub={`Mua và giữ ${signed(hold.cagr)}`} />
+                <Kpi label="Sụt giảm lớn nhất" value={percent(rule.max_drawdown)} cls="negative" sub={`Mua và giữ ${percent(hold.max_drawdown)}`} />
+                <Kpi label="Sharpe" value={number(rule.sharpe, 2)} sub={`Mua và giữ ${number(hold.sharpe, 2)}`} />
+                <Kpi label="Tỷ lệ thắng" value={percent(rule.win_rate)} sub={`${number(rule.trades)} giao dịch hoàn tất`} />
+              </div>
+
+              <div className="sector-row">
+                <Panel className="vn30-panel">
+                  <div className="vn30-table-head">
+                    <h2>Đường vốn tích lũy · {scopeName}</h2>
+                    <div className="seg small" role="group" aria-label="Khoảng thời gian">
+                      {[
+                        [365, "1 năm"],
+                        [730, "2 năm"],
+                        [null, "Toàn kỳ"],
+                      ].map(([v, label]) => (
+                        <button key={String(label)} type="button" aria-pressed={range === v} onClick={() => setRange(v as number | null)}>
+                          {label}
                         </button>
-                      </th>
-                      <td>
-                        {s.count}/{s.requested}
-                      </td>
-                      <td>{percent(s.results.rule_v1?.return)}</td>
-                      <td>{percent(s.results.hold?.return)}</td>
-                      <td>{percent(s.results.rule_v1?.max_drawdown)}</td>
-                      <td>{number(s.results.rule_v1?.trades)}</td>
-                      <td>{percent(s.results.rule_v1?.win_rate)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Panel>
-          <Panel>
-            <SectionTitle
-              title="Kết quả từng cổ phiếu"
-              sub={
-                stocks.data
-                  ? `${number(stocks.data.total)} mã theo bộ lọc · 50 mã mỗi trang`
-                  : "Đang đọc kết quả đã tính"
-              }
-            />
-            <State loading={stocks.loading} error={stocks.error} />
-            <div
-              ref={listTop}
-              className={`backtest-table tall${stocks.refreshing ? " is-refreshing" : ""}`}
-              aria-busy={stocks.refreshing}
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mã / doanh nghiệp</th>
-                    <th>Ngành</th>
-                    <th>Độ phủ</th>
-                    <th>Lợi suất</th>
-                    <th>Sụt giảm lớn nhất</th>
-                    <th>GD hoàn tất</th>
-                    <th>Chi tiết</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stocks.data?.items.map((s) => (
-                    <tr key={s.ticker}>
-                      <th scope="row">
-                        <Link href={`/stock/${s.ticker}?tab=recommendation`}>
-                          {s.ticker}
-                        </Link>
-                        <small>{s.name}</small>
-                      </th>
-                      <td>{s.sector}</td>
-                      <td>
-                        <span
-                          className={`backtest-state ${s.eligible ? "ready" : "excluded"}`}
-                        >
-                          {reasons[s.reason] || s.reason}
-                        </span>
-                      </td>
-                      <td>{percent(s.results.rule_v1?.return)}</td>
-                      <td>{percent(s.results.rule_v1?.max_drawdown)}</td>
-                      <td>{number(s.results.rule_v1?.trades)}</td>
-                      <td>
-                        <button
-                          className="button"
-                          onClick={() => setSelected(s.ticker)}
-                        >
-                          Xem {s.ticker}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {stocks.data?.items.length === 0 && (
-              <Empty title="Không có mã khớp bộ lọc">
-                Thử bỏ bộ lọc ngành, chọn “Tất cả” ở phạm vi, hoặc tìm theo mã
-                chứng khoán (ví dụ FPT).
-              </Empty>
-            )}
-            <div className="backtest-pagination pager">
-              <button
-                className="button"
-                disabled={offset === 0 || stocks.loading || stocks.refreshing}
-                onClick={() => goPage(Math.max(0, offset - 50))}
-              >
-                Trang trước
-              </button>
-              <span aria-live="polite">
-                Trang {Math.floor(offset / 50) + 1}/{pages}
-                {stocks.data ? ` · ${number(stocks.data.total)} mã` : ""}
-                {stocks.refreshing ? " · đang tải…" : ""}
-              </span>
-              <button
-                className="button"
-                disabled={!stocks.data?.has_more || stocks.loading || stocks.refreshing}
-                onClick={() => goPage(offset + 50)}
-              >
-                Trang sau
-              </button>
-            </div>
-          </Panel>
-          {selected && (
-            <StockDetail
-              key={`${run}:${selected}`}
-              ticker={selected}
-              run={run}
-              close={() => setSelected(null)}
-            />
+                      ))}
+                    </div>
+                  </div>
+                  {equity.length ? <EquityChart rows={equity} /> : <p className="footnote">Chưa có đường vốn cho phạm vi này.</p>}
+                  <p className="footnote">
+                    Gốc 100 ở đầu khoảng đã chọn. Vốn {number((active.capital ?? 0) / 1e9, 1)} tỷ đồng chia đều {number(active.count)} mã, không tái
+                    cân bằng.
+                  </p>
+                </Panel>
+                <Verdict active={active} d={d} scopeName={scopeName} />
+              </div>
+
+              {!!equity.length && (
+                <Panel className="vn30-panel">
+                  <h2>Mức sụt giảm từ đỉnh</h2>
+                  <DrawdownChart rows={equity} />
+                  <p className="footnote">
+                    Đỏ: quy tắc; nét đứt: mua và giữ. Quy tắc đứng ngoài thị trường phần lớn thời gian nên sụt giảm nông hơn,
+                    đổi lại bỏ lỡ các nhịp tăng.
+                  </p>
+                </Panel>
+              )}
+            </>
+          ) : (
+            active &&
+            !detail.loading && <p className="notice">Phạm vi này chưa có mã đủ dữ liệu cho kỳ so sánh chung.</p>
           )}
+
+          <Panel className="vn30-panel">
+            <div className="vn30-table-head">
+              <h2>Hiệu quả theo ngành</h2>
+              <small className="footnote">Xếp theo chênh lệch với mua và giữ; bấm tên ngành để xem riêng</small>
+            </div>
+            <SectorHeat d={d} sector={sector} choose={setSector} />
+          </Panel>
+
+          <Panel className="vn30-panel">
+            <div className="vn30-table-head">
+              <h2>Kết quả chi tiết theo cổ phiếu{sector ? ` · ${sector}` : ""}</h2>
+              <small className="footnote">Bấm một mã để xem biểu đồ điểm mua/bán và nhật ký giao dịch</small>
+            </div>
+            <StockResults key={sector} run={run} sector={sector} pinned={pinned} />
+          </Panel>
+
+          <Panel className="vn30-panel" >
+            <h2 id="phuong-phap">Phương pháp kiểm chứng và bài học</h2>
+            <ul className="backtest-lessons">
+              <li>
+                Một bộ chỉ báo phổ biến với ngưỡng cố định không bảo đảm thắng thị trường sau phí và thuế. Kết quả quá khứ không
+                phải dự báo.
+              </li>
+              <li>{d.methodology}</li>
+              <li>
+                {number(d.requested)} mã trong danh mục, {number(d.eligible)} mã đủ cùng kỳ; {number(d.excluded)} mã bị loại khỏi
+                tổng hợp ({Object.entries(d.exclusions).map(([k, n]) => `${REASONS[k] || k} ${number(n)}`).join(", ")}).
+              </li>
+              <li>{SOURCE_NOTE}</li>
+            </ul>
+            <p className="footnote">
+              Lượt tính {run} · {d.version} · tính {date(d.created_at)}. Mô phỏng trên lịch sử, chưa phải kiểm chứng ngoài mẫu
+              độc lập; danh mục hiện tại có thiên lệch sống sót. Không thay đổi bản đánh giá cơ bản hay giá hợp lý ước tính.
+            </p>
+          </Panel>
           <p className="backtest-disclaimer">{d.disclaimer}</p>
-          <p className="footnote">
-            Lượt tính {run} · {d.version}. Kết quả là mô phỏng trên lịch sử,
-            chưa phải kiểm chứng ngoài mẫu độc lập. Không thay đổi bản đánh
-            giá cơ bản hay giá hợp lý ước tính.
-          </p>
         </>
       )}
     </div>

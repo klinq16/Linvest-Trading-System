@@ -82,7 +82,13 @@ def test_rule_exit_at_next_open_after_closed_ema_signal():
     rows.loc[rows.index[3], "price_ema50"] = -0.01
     result = simulate(prices, rows, mode="rule_v1", capital=1e8)
     assert result["trades"] == 1
-    assert result["trade_log"][0]["time"] == str(rows.iloc[4].time.date())
+    trade = result["trade_log"][0]
+    assert trade["time"] == str(rows.iloc[4].time.date())
+    # The web trade log: entry at the next open, exit reason, prices with slippage.
+    assert trade["entry_time"] == str(rows.iloc[1].time.date())
+    assert trade["sessions"] == 3
+    assert trade["reason"] == "Giá đóng cửa xuống dưới hoặc bằng EMA50."
+    assert trade["entry_price"] > 0 and trade["exit_price"] > 0
 
 
 def test_rule_live_checks_do_not_change_when_future_prices_change():

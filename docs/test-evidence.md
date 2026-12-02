@@ -9,7 +9,7 @@ Cập nhật 02/12/2026, trên commit đang ở `main`. Bốn lớp kiểm thử
 | `pytest -q` (`services/backend`) | **163 test, 0 fail**. Máy chỉ cài gói cơ bản: 158 passed, 5 skipped |
 | `ruff check src tests --select F` | sạch |
 | `alembic upgrade head` trên SQLite mới | thành công (CI) |
-| `node --test --experimental-strip-types tests/*.mjs tests/*.cjs` (`apps/web`) | **23 pass, 0 fail** |
+| `node --test --experimental-strip-types tests/*.mjs tests/*.cjs` (`apps/web`) | **25 pass, 0 fail** |
 | `tsc --noEmit`, `next build` (`apps/web`) | sạch, build production thành công |
 
 **Vì sao số "skipped" khác nhau giữa các máy.** Tổng luôn là 163 test backend. 5 test chỉ chạy khi có thư viện tùy chọn, nếu thiếu thì pytest bỏ qua thay vì báo lỗi:
@@ -42,7 +42,7 @@ CI (`.github/workflows/ci.yml`) chạy các lệnh trên ở mỗi push và pull
 | Còn lại (`company_type`, `report_storage`, `report_content`, `peer_table`, `sectors`) | 12 | Phân loại doanh nghiệp, lưu báo cáo, nội dung PDF, thống kê ngành (trung vị bỏ ROE = 0 khi thiếu BCTC, lợi nhuận cùng mẫu, chỉ số ngành theo vốn hóa) |
 | Web: `technical-chart.test.cjs` | 9 | RSI/MACD/Bollinger ở trình duyệt khớp backend tới 1e-9 |
 | Web: `rating`, `report-charts`, `pdf-policy` | 8 | Đổi mã nhãn sang nhãn hiển thị, cờ chênh lệch trên 40%, biểu đồ báo cáo, chính sách URL của trình kết xuất PDF |
-| Web: `ui-helpers` | 6 | Thước giá (bi quan–lạc quan, giá hợp lý, giá hiện tại cùng một trục), đếm nhãn cho chip tóm tắt VN30, giãn nhãn ba kịch bản không chồng nhau, tìm từ điển không dấu và lọc theo nhóm, độ rộng thị trường và cổ phiếu nổi bật chỉ tính mã có phiên mới nhất, nhóm định giá/lọc/sắp xếp của trang VN30 |
+| Web: `ui-helpers` | 8 | Thước giá (bi quan–lạc quan, giá hợp lý, giá hiện tại cùng một trục), đếm nhãn cho chip tóm tắt VN30, giãn nhãn ba kịch bản không chồng nhau, tìm từ điển không dấu và lọc theo nhóm, độ rộng thị trường và cổ phiếu nổi bật chỉ tính mã có phiên mới nhất, nhóm định giá/lọc/sắp xếp của trang VN30, đường sụt giảm và cắt kỳ của biểu đồ backtest, mô phỏng định giá (dựng lại đúng kịch bản bi quan/lạc quan của DCF, giá gốc không đổi khi giữ nguyên giả định, ma trận và mức ảnh hưởng) |
 
 ## 2. Đối chiếu số liệu
 

@@ -61,7 +61,7 @@ export function ChartTooltip({
 
 // Recharts <Line label={endLabel(...)}>: name and last value at the line end,
 // so readers do not need to match colours against a legend.
-export function endLabel(name: string, color: string, length: number, digits = 1) {
+export function endLabel(name: string, color: string, length: number, digits = 1, dy = 0) {
   function EndLabel(props: { x?: number | string; y?: number | string; index?: number; value?: unknown }) {
     const { index } = props;
     const x = Number(props.x);
@@ -70,7 +70,7 @@ export function endLabel(name: string, color: string, length: number, digits = 1
     if (index !== length - 1 || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(value))
       return null;
     return (
-      <text x={x + 6} y={y} dy={4} fill={color} fontSize={11.5} fontWeight={700}>
+      <text x={x + 6} y={y} dy={4 + dy} fill={color} fontSize={11.5} fontWeight={700}>
         {name} {number(value, digits)}
       </text>
     );

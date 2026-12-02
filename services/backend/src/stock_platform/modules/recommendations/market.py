@@ -94,6 +94,37 @@ def compact_equity(results, step=5):
     ]
 
 
+def chart_bars(prices, rows, ticker, start):
+    """Daily OHLC with EMA29/EMA50 over the backtest window, for the trade chart:
+    [time, open, high, low, close, ema29, ema50], prices rounded to the dong."""
+    own = rows[(rows.ticker == ticker) & (rows.time >= pd.Timestamp(start))]
+    ratios = own.set_index(own.time.dt.strftime("%Y-%m-%d"))[["price_ema29", "price_ema50"]]
+    out = []
+    for bar in prices[prices.time >= start].itertuples():
+        day = str(bar.time)[:10]
+        if day not in ratios.index:
+            continue
+        e29, e50 = ratios.loc[day]
+        out.append(
+            [
+                day,
+                *(round(float(v)) for v in (bar.open, bar.high, bar.low, bar.close)),
+                round(bar.close / (1 + e29)) if pd.notna(e29) else None,
+                round(bar.close / (1 + e50)) if pd.notna(e50) else None,
+            ]
+        )
+    return out
+
+
+def public_trades(result):
+    """Closed round trips of one stock for the web log, newest first."""
+    keys = ("entry_time", "entry_price", "time", "exit_price", "return", "sessions", "reason", "shares")
+    return [
+        {k: t.get(k) for k in keys}
+        for t in reversed(result.get("trade_log") or [])
+    ]
+
+
 def summary_for(symbol, payload, eligible, reason):
     backtest = payload.get("backtest", {})
     return clean(
@@ -150,6 +181,8 @@ def prepare(symbol, metadata, benchmark, start, end, run_id):
     payload = service.make_snapshot(
         combined, rows, ticker, run_id, backtest_start=start, source=market_data.SOURCE
     )
+    if payload.get("backtest"):
+        payload["chart"] = chart_bars(prices, rows, ticker, start)
     eligible, reason = True, "ready"
     if prices.time.max() != end:
         eligible, reason = False, "stale_price"
@@ -199,7 +232,9 @@ def _write_batch(records):
             db.commit()
 
 
-def build(years=3):
+def build(years=3, end=None, publish=True):
+    """``end`` pins the last session (to reproduce an earlier run); with
+    ``publish=False`` every record is written but the public pointer is not moved."""
     manifest_path = market_data.ROOT / "sync-manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not manifest.get("finished_at"):
@@ -212,6 +247,8 @@ def build(years=3):
         raise ValueError("full_universe_sync_required")
     benchmark_meta = manifest["results"].get("VNINDEX", {})
     benchmark = market_data.read_prices("VNINDEX", benchmark_meta)
+    if end is not None:
+        benchmark = benchmark[benchmark.time.astype(str) <= end]
     end = str(benchmark.time.max())
     requested_start = pd.Timestamp(end) - pd.DateOffset(years=years)
     calendar = pd.DatetimeIndex(pd.to_datetime(benchmark.time))
@@ -314,7 +351,9 @@ def build(years=3):
         # Keep reproducible equity/trades locally; the API needs statistics only.
         public = json.loads(json.dumps(clean(payload)))
         if public.get("backtest", {}).get("results"):
-            public["backtest"]["equity"] = compact_equity(public["backtest"]["results"])
+            public["backtest"]["equity"] = compact_equity(public["backtest"]["results"], step=2)
+            rule = public["backtest"]["results"].get("rule_v1", {})
+            public["backtest"]["trades"] = public_trades(rule)
         for result in public.get("backtest", {}).get("results", {}).values():
             result.pop("equity", None)
             result.pop("trade_log", None)
@@ -406,6 +445,9 @@ def build(years=3):
     )
     _write_batch([{"key": f"bt-run:{run_id}", "payload": report, "fetched_at": now()}])
     # All per-stock and sector records are committed before publishing this pointer.
+    if not publish:
+        return {"status": "built", "run_id": run_id, "eligible": len(eligible_items),
+                "start": start, "end": end, "overall": overall["results"]}
     with Session() as db:
         current, _ = market_data.universe(db)
         if current != dataset_id:

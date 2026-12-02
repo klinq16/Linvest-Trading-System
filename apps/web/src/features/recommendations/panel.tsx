@@ -343,8 +343,12 @@ export default function RecommendationPanel({ ticker }: { ticker: string }) {
       <details className="rule-ml-details">
         <summary>Tín hiệu kỹ thuật, đánh giá vị thế và backtest</summary>
         <p>
+          <Link className="text-link" href={`/backtest/${ticker}`}>
+            Xem backtest {ticker}: điểm mua/bán và nhật ký giao dịch
+          </Link>{" "}
+          ·{" "}
           <Link className="text-link" href="/backtest">
-            Xem backtest toàn ngành
+            Backtest toàn thị trường
           </Link>
         </p>
         <RuleRecommendations ticker={ticker} />

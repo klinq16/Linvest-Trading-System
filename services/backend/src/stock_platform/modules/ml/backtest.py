@@ -69,19 +69,21 @@ def simulate(prices, scores, threshold=0.6, costs=None, mode="model", capital=1e
             previous = by_signal.get((name, previous_day))
             # Exit after 20 actual holding sessions. Retry max three sessions.
             exit_due = i - a["entry_i"] >= HORIZON
+            reason = "Đã đủ 20 phiên nắm giữ."
             if mode == "rule_v1" and a["qty"] and previous is not None:
                 prior_bar = by_bar.get((name, previous_day))
                 if prior_bar is not None:
-                    exit_due = bool(
-                        exits(
-                            prior_bar.close,
-                            prior_bar.close / (1 + previous.price_ema50),
-                            a["stop"],
-                            i - a["entry_i"],
-                        )
+                    reasons = exits(
+                        prior_bar.close,
+                        prior_bar.close / (1 + previous.price_ema50),
+                        a["stop"],
+                        i - a["entry_i"],
                     )
+                    exit_due = bool(reasons)
+                    reason = reasons[0] if reasons else reason
             if a["qty"] and exit_due and a["order"] is None:
                 a["order"] = ("sell", i)
+                a["exit_reason"] = reason
             if not a["qty"] and a["order"] is None and previous is not None:
                 trigger = (
                     (mode == "hold" and not a["bought"])
@@ -152,6 +154,7 @@ def simulate(prices, scores, threshold=0.6, costs=None, mode="model", capital=1e
                                 entry_value=gross,
                                 initial_value=gross,
                                 entry_qty=qty,
+                                entry_px=px,
                                 exit_value=0.0,
                                 bought=True,
                             )
@@ -174,6 +177,15 @@ def simulate(prices, scores, threshold=0.6, costs=None, mode="model", capital=1e
                                         "return": a["exit_value"] / a["initial_value"]
                                         - 1,
                                         "shares": a["entry_qty"],
+                                        # Execution prices include slippage;
+                                        # the exit price is the average over
+                                        # partial fills, before fee and tax.
+                                        "entry_time": str(calendar[a["entry_i"]].date()),
+                                        "entry_price": a["entry_px"],
+                                        "exit_price": a["exit_value"]
+                                        / (a["entry_qty"] * (1 - costs["fee"] - costs["tax"])),
+                                        "sessions": i - a["entry_i"],
+                                        "reason": a.get("exit_reason"),
                                     }
                                 )
                                 a["order"] = None
@@ -199,6 +211,7 @@ def simulate(prices, scores, threshold=0.6, costs=None, mode="model", capital=1e
                 "entry_session": str(calendar[a["entry_i"]].date())
                 if a["qty"]
                 else None,
+                "entry_price": a.get("entry_px") if a["qty"] else None,
                 "holding_sessions": len(calendar) - 1 - a["entry_i"] if a["qty"] else 0,
                 "exit_pending": bool(a["order"] and a["order"][0] == "sell"),
             }
