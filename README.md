@@ -199,6 +199,13 @@ flowchart LR
 
 Thu thập và tính toán chạy ngoài web (CLI hoặc workflow theo lịch); API và web chỉ đọc kết quả đã lưu, nên khóa SSI không bao giờ ra trình duyệt. Trên Vercel, API chạy ở Singapore cạnh database. Chi tiết: [triển khai demo](docs/vercel-demo.md), [backtest và kiểm chứng giá](docs/market-rule-backtests.md), [bằng chứng kiểm thử](docs/test-evidence.md), [dữ liệu mẫu](data_sample/README.md).
 
+## Hướng phát triển
+
+- Dữ liệu BCTC quý và lợi nhuận 4 quý gần nhất (TTM) cho EPS, ROE; ngày công bố BCTC để đánh giá đúng thời điểm. Hiện định giá dùng BCTC năm và ghi rõ kỳ.
+- Backtest chính các nhãn đánh giá định giá theo thời điểm công bố; chi phí vốn theo beta và theo ngành.
+- Mở rộng đánh giá đầy đủ từ VN30 ra nhóm thanh khoản cao rồi toàn thị trường; đồng bộ rổ chỉ số tự động với HOSE.
+- Đối chiếu lịch quyền cho các mã UPCoM ít giao dịch trong chuỗi giá backtest.
+
 ## Dành cho người phát triển
 
 Linvest sử dụng **Next.js, React, TypeScript** cho giao diện và **FastAPI, Python, SQLAlchemy, Alembic** cho backend. Database hỗ trợ SQLite và PostgreSQL; dịch vụ PDF sử dụng Chromium qua Puppeteer.
