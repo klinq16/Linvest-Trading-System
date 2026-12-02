@@ -2288,3 +2288,29 @@ tbody tr:hover th {
     padding: 28px 18px 48px;
   }
 }
+
+/* ---- Collapsible secondary detail (yearly tables, data notes) ---- */
+details.fold {
+  margin-top: 12px;
+}
+details.fold > summary {
+  cursor: pointer;
+  color: var(--blue, #315be8);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 0;
+  list-style-position: inside;
+}
+details.fold > summary:focus-visible {
+  outline: 2px solid #8aabff;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+details.fold[open] > summary {
+  margin-bottom: 8px;
+}
+@media print {
+  details.fold > summary {
+    display: none;
+  }
+}

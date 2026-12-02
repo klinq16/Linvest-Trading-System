@@ -175,6 +175,9 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                     </span>
                   </div>
                   <FinancialChart rows={d.series} />
+                  {/* Same numbers as the chart; collapsed to keep the page short. */}
+                  <details className="fold">
+                    <summary>Xem số liệu từng năm</summary>
                   <div className="table-scroll">
                     <table>
                       <thead>
@@ -197,6 +200,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                       </tbody>
                     </table>
                   </div>
+                  </details>
                 </Panel>
                 <Panel>
                   <SectionTitle title="Thông tin doanh nghiệp" />
@@ -222,11 +226,16 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                       Website doanh nghiệp <ExternalLink size={14} />
                     </a>
                   )}
-                  <div className="small-note">
-                    {d.notes.map((n) => (
-                      <p key={n}>{n}</p>
-                    ))}
-                  </div>
+                  {d.notes.length > 0 && (
+                    <details className="fold">
+                      <summary>Ghi chú về dữ liệu ({d.notes.length})</summary>
+                      <div className="small-note">
+                        {d.notes.map((n) => (
+                          <p key={n}>{n}</p>
+                        ))}
+                      </div>
+                    </details>
+                  )}
                 </Panel>
               </div>
               <QuestionHeading n="02" title="Giá hiện tại đắt hay rẻ?" sub="Giá hợp lý ước tính theo ba kịch bản, từ bản đánh giá cơ bản đã lưu" />
