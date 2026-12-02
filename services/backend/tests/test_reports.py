@@ -311,3 +311,10 @@ def test_low_confidence_or_history_defaults_are_flagged():
     note = default_warnings(["pb_base"], sector, bank)
     assert len(note) == 1 and "ROE bình quân 21,8%" in note[0]
     assert default_warnings(["pb_base"], sector, {**bank, "upside": 0.2}) == []
+    # Any other gap of 50% or more, either direction, gets a general caveat.
+    plain = {"confidence": "CAO", "upside": 0.571, "methods": [{"inputs": {"P/E mục tiêu": 20}}]}
+    general = default_warnings(["pe_base"], sector, plain)
+    assert len(general) == 1 and general[0].startswith("Chênh lệch +57% ")
+    assert default_warnings(["pe_base"], sector, {**plain, "upside": -0.69})[0].startswith("Chênh lệch -69%")
+    # Low confidence already carries its own warning.
+    assert len(default_warnings(["pe_base"], sector, {**plain, "confidence": "THẤP"})) == 1

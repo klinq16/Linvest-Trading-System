@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
-import { RATING_HINT, ratingLabel } from "@/lib/rating";
+import { LARGE_GAP_NOTE, RATING_HINT, isLargeGap, ratingLabel } from "@/lib/rating";
 import { Change, Panel, State, Term } from "@/components/ui/common";
 import type { Analysis } from "./fundamental";
 
@@ -60,6 +60,11 @@ export default function ValuationSnapshot({ ticker }: { ticker: string }) {
                 : ""}
               . Mức chênh lệch {percent(d.valuation.upside)} chỉ để tham khảo,
               không đủ để kết luận giá đắt hay rẻ.
+            </p>
+          )}
+          {!lowConfidence && isLargeGap(d.valuation.upside) && (
+            <p className="footnote" role="note">
+              {LARGE_GAP_NOTE}
             </p>
           )}
           <p className="footnote">

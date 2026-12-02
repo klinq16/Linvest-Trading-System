@@ -97,6 +97,12 @@ type Detail = {
   disclaimer: string;
   message?: string;
 };
+// The backtest needs 3+ years of history for ~1,560 symbols; SSI serves 89-day
+// windows (about 30 s per symbol), so the long series come from a public source.
+const SOURCE_NOTE =
+  "Dữ liệu chính của Linvest là SSI FastConnect. Riêng chuỗi giá dài cho backtest toàn thị trường lấy từ nguồn công khai Vietcap; " +
+  "đối chiếu 30 mã VN30 trong 3 năm, hai nguồn khớp nhau và không có phiên giảm vượt biên độ sàn, tức giá đã điều chỉnh cổ tức/chia tách.";
+
 const reasons: Record<string, string> = {
   ready: "Đủ cùng kỳ",
   no_data: "Chưa có giá",
@@ -339,7 +345,7 @@ function StockDetail({
           )}
           <p className="footnote">{d.backtest?.note}</p>
           <p className="footnote">
-            {d.source} · {d.disclaimer}
+            Nguồn bổ trợ: {d.source} · {d.disclaimer}
           </p>
           <Link
             className="text-link"
@@ -436,10 +442,10 @@ export default function MarketBacktest() {
               </div>
             </div>
             <p className="footnote">
-              {date(d.start)} – {date(d.end)} · Tính {date(d.created_at)} ·{" "}
-              {d.source}
+              {date(d.start)} – {date(d.end)} · Tính {date(d.created_at)} · Nguồn
+              bổ trợ: {d.source}
             </p>
-            <p className="footnote">{d.basis}</p>
+            <p className="footnote">{SOURCE_NOTE}</p>
             <p className="footnote">
               Phí mỗi chiều {number(d.costs.fee * 100, 3)}%, thuế bán{" "}
               {number(d.costs.tax * 100, 3)}%, trượt giá mỗi chiều{" "}

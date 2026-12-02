@@ -2066,6 +2066,21 @@ tbody tr:hover th {
   font-variant-numeric: tabular-nums;
 }
 
+.slow-notice {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.notice .retry-button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.gap-flag {
+  color: var(--muted);
+  cursor: help;
+  margin-left: 2px;
+}
+
 /* ---- Loading placeholder ---- */
 .skeleton {
   display: grid;

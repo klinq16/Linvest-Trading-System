@@ -1,6 +1,7 @@
 import { AlertCircle, Database, LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { lookup } from "@/lib/glossary";
+import { RetryButton, SlowNotice } from "./state-extras";
 
 export function Panel({
   children,
@@ -42,6 +43,7 @@ export function State({
       <div className="notice error" role="alert">
         <AlertCircle size={18} />
         <span>{error} Kiểm tra kết nối và thử tải lại trang.</span>
+        <RetryButton />
       </div>
     );
   if (loading)
@@ -50,6 +52,7 @@ export function State({
         <div className="loading" role="status">
           <LoaderCircle className="spinner" size={20} /> Đang tải dữ liệu…
         </div>
+        <SlowNotice />
         <div aria-hidden="true">
           <Skeleton rows={3} />
         </div>

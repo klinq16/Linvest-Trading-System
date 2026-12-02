@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
-import { DISCLAIMER, RATING_HINT, ratingLabel } from "@/lib/rating";
+import { DISCLAIMER, LARGE_GAP_NOTE, RATING_HINT, isLargeGap, ratingLabel } from "@/lib/rating";
 import { Change, PagePurpose, Panel, Skeleton, State, Term } from "@/components/ui/common";
+import { SlowNotice } from "@/components/ui/state-extras";
 
 type Row = {
   ticker: string;
@@ -38,6 +39,12 @@ type Summary = {
 type Key = keyof Row;
 
 const hasAnalysis = (r: Row) => r.status === "ready" || r.status === "stale";
+
+const GapFlag = () => (
+  <span className="gap-flag" title={LARGE_GAP_NOTE} aria-label={LARGE_GAP_NOTE}>
+    *
+  </span>
+);
 
 const COLUMNS: { key: Key; label: React.ReactNode; numeric?: boolean }[] = [
   { key: "ticker", label: "Mã" },
@@ -122,6 +129,7 @@ export default function VN30() {
       {r.loading && !d && (
         <Panel>
           <Skeleton rows={8} label="Đang tải rổ VN30…" />
+          <SlowNotice />
         </Panel>
       )}
       {d && (
@@ -172,6 +180,7 @@ export default function VN30() {
                     <td className="muted">{x.sector ?? "—"}</td>
                     <td title={RATING_HINT}>
                       {hasAnalysis(x) ? ratingLabel(x.rating) : <span className="muted">Chưa có đánh giá</span>}
+                      {x.status === "stale" && <div className="vn30-name">dữ liệu cũ</div>}
                     </td>
                     <td className="numeric">{number(x.price, 0)}</td>
                     <td className="numeric">{number(x.target_base, 0)}</td>
@@ -185,7 +194,10 @@ export default function VN30() {
                           <div className="vn30-name">({percent(x.upside)})</div>
                         </span>
                       ) : (
-                        <Change value={x.upside} digits={1} pill />
+                        <>
+                          <Change value={x.upside} digits={1} pill />
+                          {isLargeGap(x.upside) && <GapFlag />}
+                        </>
                       )}
                     </td>
                     <td>{x.confidence ? x.confidence.toLowerCase() : "—"}</td>
@@ -214,6 +226,7 @@ export default function VN30() {
                   <div className="vn30-name">{x.name}</div>
                   <div className="vn30-card-rating">
                     {hasAnalysis(x) ? ratingLabel(x.rating) : <span className="muted">Chưa có đánh giá</span>}
+                    {x.status === "stale" && <span className="muted"> · dữ liệu cũ</span>}
                   </div>
                   <dl>
                     <div>
@@ -228,7 +241,10 @@ export default function VN30() {
                         {x.confidence === "THẤP" ? (
                           <span className="muted">Chưa đủ căn cứ</span>
                         ) : (
-                          <Change value={x.upside} digits={1} />
+                          <>
+                            <Change value={x.upside} digits={1} />
+                            {isLargeGap(x.upside) && <GapFlag />}
+                          </>
                         )}
                       </dd>
                     </div>
@@ -255,6 +271,9 @@ export default function VN30() {
               </li>
             ))}
           </ul>
+          {rows.some((x) => x.confidence !== "THẤP" && isLargeGap(x.upside)) && (
+            <p className="footnote">* {LARGE_GAP_NOTE}</p>
+          )}
           <p className="footnote">
             {d.note} Giá đến {date(d.rows.find((x) => x.prices_as_of)?.prices_as_of)}. Xem{" "}
             <Link href="/cach-tinh">cách tính</Link>.

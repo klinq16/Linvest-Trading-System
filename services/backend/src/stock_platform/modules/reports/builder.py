@@ -204,6 +204,16 @@ def default_warnings(defaulted, defaults, rec_valuation) -> list[str]:
             + (f" với ROE bình quân {roe * 100:.1f}%".replace(".", ",") if roe else "")
             + ". Công thức này rất nhạy: ROE giảm vài điểm % hoặc chi phí vốn Ke cao hơn sẽ kéo giá hợp lý xuống đáng kể."
         )
+    elif (
+        upside is not None
+        and abs(upside) >= 0.5
+        and rec_valuation.get("confidence") != "THẤP"
+    ):
+        warnings.append(
+            f"Chênh lệch {upside * 100:+.0f}% so với giá hiện tại là rất lớn. "
+            "Mức này thường phản ánh giả định (bội số mục tiêu, tăng trưởng, chi phí vốn) hơn là cơ hội chắc chắn; "
+            "hãy xem kịch bản bi quan và phần giả định trước khi dựa vào con số này."
+        )
     return warnings
 
 

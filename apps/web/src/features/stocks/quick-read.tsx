@@ -2,7 +2,7 @@
 import { useApi } from "@/lib/api/client";
 import type { PeerStats, StockOverview } from "@/lib/api/types";
 import { number, percent } from "@/lib/format";
-import { ratingLabel } from "@/lib/rating";
+import { isLargeGap, ratingLabel } from "@/lib/rating";
 import type { Analysis } from "@/features/recommendations/fundamental";
 import type { Risk } from "@/features/risk/risk-card";
 
@@ -45,7 +45,7 @@ export default function QuickRead({
   const r = rec.data;
   const analysed = r && (r.status === "ready" || r.status === "stale") && r.valuation;
   const price = analysed
-    ? `${ratingLabel(r.rating)}: giá ${number(r.price, 0)} so với giá hợp lý cơ sở ${number(r.valuation.target.base, 0)} đ/cp (${r.valuation.upside == null ? "—" : `${r.valuation.upside >= 0 ? "+" : ""}${percent(r.valuation.upside)}`}), độ tin cậy ${r.valuation.confidence?.toLowerCase() ?? "—"}.`
+    ? `${ratingLabel(r.rating)}: giá ${number(r.price, 0)} so với giá hợp lý cơ sở ${number(r.valuation.target.base, 0)} đ/cp (${r.valuation.upside == null ? "—" : `${r.valuation.upside >= 0 ? "+" : ""}${percent(r.valuation.upside)}`}), độ tin cậy ${r.valuation.confidence?.toLowerCase() ?? "—"}.${isLargeGap(r.valuation.upside) ? " Chênh lệch lớn thường đến từ giả định, cần đọc kỹ phần định giá." : ""}${r.status === "stale" ? " Dữ liệu cũ." : ""}`
     : rec.loading
       ? "Đang tải…"
       : "Chưa có bản đánh giá cơ bản cho mã này.";
