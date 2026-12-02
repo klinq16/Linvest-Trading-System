@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronRight, Download } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Building2, ChevronRight, CircleHelp, Download, Scale } from "lucide-react";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
 import { DISCLAIMER, LARGE_GAP_NOTE, isLargeGap, ratingLabel } from "@/lib/rating";
@@ -47,6 +47,13 @@ const CONF = [
   { key: "THẤP", label: "Thấp", color: "#8f3f00" },
 ];
 const SECTOR_COLORS = ["#2f5fd0", "#4f7be0", "#10859b", "#8b46de", "#7b8797", "#c46a12", "#5b6b80", "#a3b1c2"];
+
+const KPI_ICON: Record<Bucket, React.ReactNode> = {
+  low: <ArrowDownRight size={18} aria-hidden="true" />,
+  fair: <Scale size={18} aria-hidden="true" />,
+  high: <ArrowUpRight size={18} aria-hidden="true" style={{ transform: "rotate(-45deg)" }} />,
+  none: <CircleHelp size={18} aria-hidden="true" />,
+};
 
 const GapFlag = () => (
   <span className="gap-flag" title={LARGE_GAP_NOTE} aria-label={LARGE_GAP_NOTE}>
@@ -152,6 +159,10 @@ export default function VN30() {
           <ul className="vn30-kpis">
             <li>
               <button type="button" aria-pressed={!filters.bucket} onClick={() => set({ bucket: "" })}>
+                <span className="kpi-top">
+                  <Building2 size={18} aria-hidden="true" />
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </span>
                 <span>Doanh nghiệp</span>
                 <b>
                   {done}/{total}
@@ -169,6 +180,10 @@ export default function VN30() {
                     aria-pressed={filters.bucket === b.id}
                     onClick={() => set({ bucket: filters.bucket === b.id ? "" : b.id })}
                   >
+                    <span className="kpi-top">
+                      {KPI_ICON[b.id]}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </span>
                     <span>{b.short}</span>
                     <b>{n}</b>
                     <small>{percent(total ? n / total : 0)} số doanh nghiệp</small>
@@ -177,6 +192,61 @@ export default function VN30() {
               );
             })}
           </ul>
+
+          {filters.bucket && (
+            <Panel className="vn30-panel kpi-result">
+              <div className="vn30-table-head">
+                <h2>
+                  {BUCKETS.find((b) => b.id === filters.bucket)!.label}
+                  <small> · {rows.length} mã</small>
+                </h2>
+                <button type="button" className="text-button" onClick={() => set({ bucket: "" })}>
+                  Bỏ lọc
+                </button>
+              </div>
+              <div className="table-scroll">
+                <table className="kpi-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Mã</th>
+                      <th scope="col">Ngành</th>
+                      <th scope="col" className="numeric">Giá</th>
+                      <th scope="col" className="numeric">Giá hợp lý</th>
+                      <th scope="col" className="numeric">Chênh lệch</th>
+                      <th scope="col">Độ tin cậy</th>
+                      <th scope="col">
+                        <span className="sr-only">Chi tiết</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((x) => (
+                      <tr key={x.ticker}>
+                        <th scope="row">
+                          <button type="button" className="ticker-button" onClick={() => setDetail(x.ticker)}>
+                            {x.ticker}
+                          </button>
+                        </th>
+                        <td className="muted">{x.sector ?? "—"}</td>
+                        <td className="numeric">{number(x.price, 0)}</td>
+                        <td className="numeric">{number(x.target_base, 0)}</td>
+                        <td className="numeric">
+                          <b>{bucketOf(x) === "none" ? "Chưa đủ căn cứ" : signed(x.upside)}</b>
+                        </td>
+                        <td>{x.confidence ? x.confidence.toLowerCase() : "—"}</td>
+                        <td>
+                          <button type="button" className="explore-open as-button" onClick={() => setDetail(x.ticker)}>
+                            Chi tiết <ChevronRight size={15} aria-hidden="true" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="footnote">Bấm một mã để xem chi tiết định giá, kịch bản và rủi ro. Danh mục đầy đủ có bộ lọc ở phần dưới.</p>
+            </Panel>
+          )}
 
           <div className="overview-row">
             <Panel className="vn30-panel">

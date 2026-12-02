@@ -43,6 +43,27 @@ export default function News({ ticker }: { ticker: string }) {
           Thử lại
         </button>
       )}
+      <div className="news-chips" role="group" aria-label="Lọc theo nhóm tin">
+        {[["", "Tất cả"], ...Object.entries(NEWS_LABELS)].map(([key, label]) => {
+          const counts = r.data?.category_counts;
+          const n = key ? counts?.[key] ?? 0 : counts ? Object.values(counts).reduce((a, c) => a + c, 0) : null;
+          if (key && counts && !n && kind !== key) return null;
+          return (
+            <button
+              key={key || "all"}
+              type="button"
+              aria-pressed={kind === key}
+              onClick={() => {
+                setKind(key);
+                setPage(1);
+              }}
+            >
+              {label}
+              {n != null && <span> {n}</span>}
+            </button>
+          );
+        })}
+      </div>
       <form
         className="news-filters"
         onSubmit={(e) => {
@@ -51,23 +72,6 @@ export default function News({ ticker }: { ticker: string }) {
           setQuery(input.trim());
         }}
       >
-        <label>
-          Loại sự kiện{" "}
-          <select
-            value={kind}
-            onChange={(e) => {
-              setKind(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">Tất cả</option>
-            {Object.entries(NEWS_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           Tìm tin{" "}
           <input

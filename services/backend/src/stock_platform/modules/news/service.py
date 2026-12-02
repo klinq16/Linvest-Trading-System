@@ -53,9 +53,19 @@ def news_payload(db, ticker, days=30, page=1, kind="", query="", now=None):
         .order_by(NewsSyncRun.id.desc())
         .limit(1)
     )
+    # Story counts per category in the window (before the category filter, after
+    # the text query), so the filter chips can show how many stories each holds.
+    counts = {}
+    for g in groups:
+        if not query or any(
+            query.casefold() in (a["title"] + " " + a["summary"]).casefold()
+            for a in g["articles"]
+        ):
+            counts[g["category"]] = counts.get(g["category"], 0) + 1
     return dict(
         items=matched[(page - 1) * 10 : page * 10],
         total=len(matched),
+        category_counts=counts,
         article_count=len(items),
         page=page,
         **{"from": cutoff},

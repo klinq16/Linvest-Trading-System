@@ -175,6 +175,10 @@ def test_api_filter_validation_and_calendar_cutoff(store):
     with store() as db:
         result = news_payload(db, "VCB", now=datetime(2026, 11, 29, 10, tzinfo=VN))
         assert result["article_count"] == 2
+        # Chip counts cover every category, independent of the category filter.
+        assert sum(result["category_counts"].values()) == result["total"]
+        filtered = news_payload(db, "VCB", kind="dividend", now=datetime(2026, 11, 29, 10, tzinfo=VN))
+        assert filtered["category_counts"] == result["category_counts"]
         assert (
             news_payload(
                 db, "VCB", kind="dividend", now=datetime(2026, 11, 29, 10, tzinfo=VN)

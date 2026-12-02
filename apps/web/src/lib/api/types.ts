@@ -96,6 +96,7 @@ export type NewsResponse = {
   article_count?: number;
   last_success_at?: string | null;
   sync_status?: string;
+  category_counts?: Record<string, number>;
   total: number;
   page: number;
   coverage: string;

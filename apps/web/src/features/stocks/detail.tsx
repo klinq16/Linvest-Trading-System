@@ -27,6 +27,7 @@ import ValuationSnapshot from "@/features/recommendations/valuation-snapshot";
 import QuickRead from "./quick-read";
 import SectionNav from "./section-nav";
 import KeyMetrics from "./key-metrics";
+import Strengths from "@/features/recommendations/strengths";
 import { useEffect } from "react";
 import { pushRecent } from "@/lib/recent";
 
@@ -261,6 +262,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
               <QuestionHeading id="rui-ro" n="03" title="Mua vào có rủi ro gì?" sub="Biến động, sụt giảm, thanh khoản từ giá SSI và các sự kiện doanh nghiệp gần đây" />
               <RiskCard ticker={ticker} />
               <EventTimeline ticker={ticker} />
+              <Strengths ticker={ticker} />
             </>
           )}
           {tab === "financials" && (

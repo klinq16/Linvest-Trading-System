@@ -4912,3 +4912,100 @@ button.pulse-head svg {
 .explore-table td:nth-child(6) {
   white-space: nowrap;
 }
+
+/* News tab: category chips with story counts */
+.news-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.news-chips button {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid #d6dee9;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.news-chips button span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.news-chips button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.news-chips button[aria-pressed="true"] span {
+  color: #d6dee9;
+}
+@media (max-width: 760px) {
+  .news-chips button { min-height: 40px; }
+}
+
+/* Overview: strengths and points to watch */
+.strengths-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.strengths-grid section {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: #f7f9fc;
+}
+.strengths-grid h3 {
+  margin-bottom: 8px;
+  font-size: 14.5px;
+}
+.strengths-grid ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.strengths-grid li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.strengths-grid svg {
+  margin-top: 3px;
+}
+.strengths-grid svg.ok { color: var(--up); }
+.strengths-grid svg.warn { color: var(--val-above); }
+@media (max-width: 760px) {
+  .strengths-grid { grid-template-columns: 1fr; }
+}
+
+/* VN30 KPI cards: icon row and the list a card opens */
+.vn30-kpis .kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.vn30-kpis button:first-child .kpi-top svg:first-child { color: var(--blue); }
+.vn30-kpis .kpi-deep .kpi-top svg:first-child { color: var(--val-deep); }
+.vn30-kpis .kpi-fair .kpi-top svg:first-child { color: var(--val-fair); }
+.vn30-kpis .kpi-high .kpi-top svg:first-child { color: var(--val-high); }
+.kpi-result h2 small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.kpi-table tbody th {
+  background: transparent;
+}
+.explore-open.as-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
