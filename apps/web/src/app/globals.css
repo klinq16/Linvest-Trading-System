@@ -657,7 +657,7 @@ main:focus {
 }
 .chart-data {
   font-size: 12px;
-  color: #718097;
+  color: var(--muted);
   margin-top: 20px;
 }
 .chart-data summary {
@@ -743,7 +743,7 @@ main:focus {
   background: #eaf7f1;
 }
 .badge.amber {
-  color: #976b22;
+  color: #7a5410;
   background: #fff5e5;
 }
 .table-scroll {
@@ -811,7 +811,7 @@ tbody tr:hover th {
 }
 .context-note b {
   font-weight: 500;
-  color: #66788e;
+  color: var(--muted);
 }
 .context-note svg {
   color: #94a4b9;
@@ -831,7 +831,7 @@ tbody tr:hover th {
   gap: 10px;
   align-items: flex-start;
   background: #edf3ff;
-  color: #5e7393;
+  color: var(--muted);
   padding: 13px 16px;
   border: 1px solid #e1eafa;
   border-radius: 7px;
@@ -1754,7 +1754,7 @@ tbody tr:hover th {
 }
 .risk-level.medium {
   background: #fff5e5;
-  color: #976b22;
+  color: #7a5410;
 }
 .risk-level.high {
   background: #fdedf0;
@@ -1875,7 +1875,7 @@ tbody tr:hover th {
   padding: 1px 6px;
   border-radius: 4px;
   background: #fff5e5;
-  color: #976b22;
+  color: #7a5410;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -2128,7 +2128,8 @@ tbody tr:hover th {
   margin: 0;
   padding: 0;
 }
-@media (max-width: 1100px) {
+/* The sidebar takes 238px, so risk columns fold away below 1360px viewport. */
+@media (max-width: 1360px) {
   .vn30-table .col-secondary {
     display: none;
   }
@@ -2839,4 +2840,47 @@ details.fold[open] > summary {
   margin: 0;
   color: var(--ink);
   font-size: inherit;
+}
+.skeleton-line.inline {
+  display: inline-block;
+  width: min(100%, 420px);
+  height: 13px;
+  vertical-align: middle;
+}
+.empty-note {
+  padding: 12px 14px;
+  border: 1px dashed #cfd8e4;
+  border-radius: var(--radius-sm);
+  background: #fafbfd;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* Tone colours win over containers that restyle every span (e.g. .research-summary). */
+.rating-pill.tone-deep, .rating-chip.tone-deep { color: var(--val-deep); background: var(--val-deep-bg); }
+.rating-pill.tone-below, .rating-chip.tone-below { color: var(--val-below); background: var(--val-below-bg); }
+.rating-pill.tone-fair, .rating-chip.tone-fair { color: var(--val-fair); background: var(--val-fair-bg); }
+.rating-pill.tone-above, .rating-chip.tone-above { color: var(--val-above); background: var(--val-above-bg); }
+.rating-pill.tone-high, .rating-chip.tone-high { color: var(--val-high); background: var(--val-high-bg); }
+.rating-pill.tone-none, .rating-chip.tone-none { color: var(--val-none); background: transparent; }
+
+/* Phones: 40px targets for chips, contents bar and the heatmap scope toggle. */
+@media (max-width: 760px) {
+  .rating-chip,
+  .section-nav a,
+  .section-nav button,
+  .heatmap-breadcrumb button,
+  .stock-search-control button,
+  .icon-button {
+    min-height: 40px;
+  }
+  .breadcrumb a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+}
+@media (max-width: 760px) {
+  .stock-search-control button {
+    min-width: 40px;
+  }
 }

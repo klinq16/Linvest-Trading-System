@@ -434,7 +434,7 @@ export default function Candlestick({
           aria-label={`Biểu đồ nến ngày ${ticker}, kéo để di chuyển, cuộn để thu phóng`}
         />
       ) : (
-        <p>Chưa có dữ liệu OHLC hợp lệ để vẽ nến.</p>
+        <p className="empty-note">Chưa có dữ liệu giá mở–cao–thấp–đóng hợp lệ để vẽ nến. Mã có thể mới niêm yết, tạm ngừng giao dịch hoặc chưa được đồng bộ từ SSI.</p>
       )}
       {!!reading.length && (
         <ul className="indicator-reading">

@@ -8,6 +8,11 @@ import type { Risk } from "@/features/risk/risk-card";
 
 const LEVEL: Record<string, string> = { low: "thấp", medium: "trung bình", high: "cao" };
 
+// One shimmering line in place of text that is still loading.
+const InlineSkeleton = () => (
+  <span className="skeleton-line inline" role="status" aria-label="Đang tải" />
+);
+
 // Three short sentences answering the beginner questions, from data already
 // shown further down the page. Each states its period; nothing is advised.
 export default function QuickRead({
@@ -47,14 +52,14 @@ export default function QuickRead({
   const price = analysed
     ? `${ratingLabel(r.rating)}: giá ${number(r.price, 0)} so với giá hợp lý cơ sở ${number(r.valuation.target.base, 0)} đ/cp (${r.valuation.upside == null ? "—" : `${r.valuation.upside >= 0 ? "+" : ""}${percent(r.valuation.upside)}`}), độ tin cậy ${r.valuation.confidence?.toLowerCase() ?? "—"}.${isLargeGap(r.valuation.upside) ? " Chênh lệch lớn thường đến từ giả định, cần đọc kỹ phần định giá." : ""}${r.status === "stale" ? " Dữ liệu cũ." : ""}`
     : rec.loading
-      ? "Đang tải…"
+      ? null
       : "Chưa có bản đánh giá cơ bản cho mã này.";
 
   const one = risk.data?.windows?.["1y"];
   const riskText = one
     ? `Một năm qua giá dao động ${percent(one.volatility)}/năm (rủi ro ${LEVEL[one.volatility_level ?? ""] ?? "—"}), từng giảm ${percent(one.max_drawdown ? Math.abs(one.max_drawdown.value) : null)} từ đỉnh; rủi ro thanh khoản ${LEVEL[risk.data?.liquidity?.level ?? ""] ?? "—"}.`
     : risk.loading
-      ? "Đang tải…"
+      ? null
       : "Chưa đủ dữ liệu giá để đánh giá rủi ro.";
 
   return (
@@ -67,11 +72,11 @@ export default function QuickRead({
         </div>
         <div>
           <dt>Giá đắt hay rẻ?</dt>
-          <dd>{price}</dd>
+          <dd>{price ?? <InlineSkeleton />}</dd>
         </div>
         <div>
           <dt>Rủi ro gì?</dt>
-          <dd>{riskText}</dd>
+          <dd>{riskText ?? <InlineSkeleton />}</dd>
         </div>
       </dl>
     </section>

@@ -218,7 +218,7 @@ export default function StockDetail({ ticker }: { ticker: string }) {
                     <dt>Phân ngành</dt>
                     <dd>{d.profile.icb4}</dd>
                     <dt>Dữ liệu có sẵn</dt>
-                    <dd>{d.years.join(", ") || "Chưa có BCTC"}</dd>
+                    <dd>{d.years.join(", ") || "Chưa có BCTC năm trong bộ dữ liệu"}</dd>
                   </dl>
                   {/^https?:\/\//.test(d.profile.website) && (
                     <a

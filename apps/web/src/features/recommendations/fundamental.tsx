@@ -547,7 +547,7 @@ function AnalysisView({
               </table>
             </div>
             {!d.valuation.methods.length && (
-              <p>Chưa có phương pháp đủ dữ liệu.</p>
+              <p className="empty-note">Chưa có phương pháp định giá nào đủ dữ liệu cho mã này (thường do thiếu BCTC hoặc giá). Xem mục “Giả định và lý do bỏ qua” bên dưới.</p>
             )}
             <details>
               <summary>Giả định và lý do bỏ qua</summary>
@@ -790,7 +790,7 @@ export default function FundamentalRecommendations({
             </table>
           </div>
           {!history.loading && history.data?.items.length === 0 && (
-            <p>Chưa có lịch sử.</p>
+            <p className="empty-note">Chưa có bản đánh giá trước đó. Lịch sử sẽ hiện sau lần cập nhật kế tiếp (workflow hằng ngày sau mỗi phiên).</p>
           )}
           <div className="research-pagination">
             <button
