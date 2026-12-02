@@ -7,7 +7,7 @@
 .backtest-coverage span {
   display: block;
   font-size: 12px;
-  color: #63758c;
+  color: var(--muted);
   margin-bottom: 8px;
 }
 .backtest-coverage strong {
@@ -80,7 +80,7 @@
 }
 .backtest-table thead {
   background: #f7f9fc;
-  color: #63758c;
+  color: var(--muted);
 }
 .backtest-table tbody th {
   font-weight: 500;
@@ -89,7 +89,7 @@
 .backtest-table small {
   display: block;
   font-size: 10px;
-  color: #738398;
+  color: var(--muted);
   max-width: 210px;
   white-space: normal;
   margin-top: 5px;

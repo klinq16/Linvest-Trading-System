@@ -51,6 +51,10 @@ def test_universe_summary_reads_stored_results_only():
     vcb = next(r for r in d["rows"] if r["ticker"] == "VCB")
     assert vcb["name"] == "Vietcombank" and vcb["status"] == "pending"
     assert vcb["volatility"] is None  # no stored prices -> no risk numbers invented
+    # Level-2 industry is shown, and the scenario range fields exist for the ruler.
+    assert vcb["sector"] == "Ngân hàng"
+    assert {"target_bear", "target_bull"} <= vcb.keys() and vcb["target_bear"] is None
+    assert d["announced"] == "2026-07-15"
 
 
 def test_read_endpoints_allow_short_edge_cache():

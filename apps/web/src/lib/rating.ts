@@ -10,6 +10,36 @@ export const RATING_DISPLAY: Record<string, string> = {
   "THEO DÕI": "Chưa đủ cơ sở kết luận",
 };
 
+// Colour tone of each valuation-position label (see --val-* tokens). Order is
+// cheapest → most expensive; "none" is "not enough basis".
+export type RatingTone = "deep" | "below" | "fair" | "above" | "high" | "none";
+export const RATING_TONE: Record<string, RatingTone> = {
+  MUA: "deep",
+  "KHẢ QUAN": "below",
+  "NẮM GIỮ": "fair",
+  "KÉM KHẢ QUAN": "above",
+  BÁN: "high",
+  "THEO DÕI": "none",
+};
+export const RATING_ORDER = ["MUA", "KHẢ QUAN", "NẮM GIỮ", "KÉM KHẢ QUAN", "BÁN", "THEO DÕI"];
+
+export function ratingTone(code?: string | null): RatingTone {
+  return (code && RATING_TONE[code]) || "none";
+}
+
+// Counts per label in display order, skipping labels with no stock.
+export function ratingCounts(codes: (string | null | undefined)[]) {
+  const counts = new Map<string, number>();
+  for (const c of codes) {
+    const key = c && RATING_TONE[c] ? c : "THEO DÕI";
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return RATING_ORDER.filter((c) => counts.has(c)).map((code) => ({
+    code,
+    count: counts.get(code)!,
+  }));
+}
+
 export const RATING_HINT =
   "Tóm tắt vị trí giá hiện tại so với giá hợp lý ước tính và điểm thành phần; không phải khuyến nghị mua/bán.";
 

@@ -1,12 +1,21 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { useApi } from "@/lib/api/client";
 import { date, number, percent } from "@/lib/format";
-import { DISCLAIMER, LARGE_GAP_NOTE, RATING_HINT, isLargeGap, ratingLabel } from "@/lib/rating";
+import {
+  DISCLAIMER,
+  LARGE_GAP_NOTE,
+  isLargeGap,
+  ratingCounts,
+  ratingLabel,
+  ratingTone,
+} from "@/lib/rating";
 import { Change, PagePurpose, Panel, Skeleton, State, Term } from "@/components/ui/common";
 import { SlowNotice } from "@/components/ui/state-extras";
+import { RatingPill } from "@/components/ui/rating-pill";
+import { PriceRuler } from "@/components/ui/price-ruler";
 
 type Row = {
   ticker: string;
@@ -17,6 +26,8 @@ type Row = {
   price: number | null;
   session: string | null;
   target_base: number | null;
+  target_bear?: number | null;
+  target_bull?: number | null;
   upside: number | null;
   confidence: string | null;
   volatility: number | null;
@@ -40,6 +51,8 @@ type Summary = {
 type Key = keyof Row;
 
 const hasAnalysis = (r: Row) => r.status === "ready" || r.status === "stale";
+// Label used for counting and filtering; rows without analysis count as "not enough basis".
+const labelOf = (r: Row) => (hasAnalysis(r) && r.rating ? r.rating : "THEO DÕI");
 
 const GapFlag = () => (
   <span className="gap-flag" title={LARGE_GAP_NOTE} aria-label={LARGE_GAP_NOTE}>
@@ -47,17 +60,19 @@ const GapFlag = () => (
   </span>
 );
 
-const COLUMNS: { key: Key; label: React.ReactNode; numeric?: boolean }[] = [
+// Gap to fair value: plain sign and number. Colour is reserved for ▲▼ price moves.
+const signed = (v: number | null) =>
+  v == null ? "—" : `${v >= 0 ? "+" : "−"}${percent(Math.abs(v))}`;
+
+const COLUMNS: { key: Key; label: React.ReactNode; numeric?: boolean; secondary?: boolean }[] = [
   { key: "ticker", label: "Mã" },
-  { key: "sector", label: "Ngành" },
   { key: "rating", label: "Đánh giá" },
   { key: "price", label: "Giá", numeric: true },
-  { key: "target_base", label: "Giá hợp lý · cơ sở", numeric: true },
-  { key: "upside", label: <Term k="upside">Chênh lệch</Term>, numeric: true },
-  { key: "confidence", label: "Độ tin cậy" },
-  { key: "volatility", label: <Term k="volatility">Biến động/năm</Term>, numeric: true },
-  { key: "max_drawdown", label: <Term k="drawdown">Giảm sâu nhất</Term>, numeric: true },
-  { key: "return_1m", label: "1 tháng", numeric: true },
+  { key: "target_base", label: "Giá hợp lý", numeric: true },
+  { key: "upside", label: <Term k="upside">Chênh lệch · vị trí giá</Term>, numeric: true },
+  { key: "volatility", label: <Term k="volatility">Biến động/năm</Term>, numeric: true, secondary: true },
+  { key: "max_drawdown", label: <Term k="drawdown">Giảm sâu nhất</Term>, numeric: true, secondary: true },
+  { key: "return_1m", label: "1 tháng", numeric: true, secondary: true },
 ];
 
 export default function VN30() {
@@ -66,6 +81,8 @@ export default function VN30() {
     key: "upside",
     desc: true,
   });
+  const [filter, setFilter] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const rows = useMemo(() => {
     const list = [...(r.data?.rows ?? [])];
     list.sort((a, b) => {
@@ -83,14 +100,25 @@ export default function VN30() {
     });
     return list;
   }, [r.data, sort]);
+  const counts = useMemo(() => ratingCounts((r.data?.rows ?? []).map(labelOf)), [r.data]);
+  const shown = filter ? rows.filter((x) => labelOf(x) === filter) : rows;
+
+  function toggle(ticker: string) {
+    setExpanded((e) => {
+      const next = new Set(e);
+      if (next.has(ticker)) next.delete(ticker);
+      else next.add(ticker);
+      return next;
+    });
+  }
 
   function exportCsv() {
     const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const csv = [
-      ["Mã", "Doanh nghiệp", "Ngành", "Đánh giá", "Giá", "Giá hợp lý cơ sở", "Chênh lệch", "Độ tin cậy", "Biến động/năm", "Giảm sâu nhất 1 năm", "1 tháng", "VN-Index 1 tháng"],
+      ["Mã", "Doanh nghiệp", "Ngành", "Đánh giá", "Giá", "Giá hợp lý cơ sở", "Bi quan", "Lạc quan", "Chênh lệch", "Độ tin cậy", "Biến động/năm", "Giảm sâu nhất 1 năm", "1 tháng", "VN-Index 1 tháng"],
       ...rows.map((x) => [
         x.ticker, x.name, x.sector, hasAnalysis(x) ? ratingLabel(x.rating) : "Chưa có đánh giá",
-        x.price, x.target_base, x.upside, x.confidence, x.volatility, x.max_drawdown, x.return_1m, x.benchmark_1m,
+        x.price, x.target_base, x.target_bear, x.target_bull, x.upside, x.confidence, x.volatility, x.max_drawdown, x.return_1m, x.benchmark_1m,
       ]),
     ]
       .map((line) => line.map(cell).join(","))
@@ -141,14 +169,36 @@ export default function VN30() {
             {d.announced && !d.verified ? " (trích qua báo chí)" : ""} ·{" "}
             {d.analysed}/{d.rows.length} mã đã có bản đánh giá.
           </p>
-          <div className="table-scroll">
+          <ul className="rating-summary" aria-label="Số mã theo nhãn đánh giá; bấm để lọc bảng">
+            {counts.map((c) => (
+              <li key={c.code}>
+                <button
+                  type="button"
+                  className={`rating-chip tone-${ratingTone(c.code)}`}
+                  aria-pressed={filter === c.code}
+                  onClick={() => setFilter((f) => (f === c.code ? null : c.code))}
+                >
+                  <b>{c.count}</b> {ratingLabel(c.code).toLowerCase()}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {filter && (
+            <p className="footnote" role="status">
+              Đang lọc {shown.length} mã “{ratingLabel(filter)}”.{" "}
+              <button type="button" className="text-button" onClick={() => setFilter(null)}>
+                Bỏ lọc
+              </button>
+            </p>
+          )}
+          <div className="vn30-wrap">
             <table className="vn30-table">
               <thead>
                 <tr>
                   {COLUMNS.map((c) => (
                     <th
                       key={c.key}
-                      className={c.numeric ? "numeric" : ""}
+                      className={`${c.numeric ? "numeric" : ""}${c.secondary ? " col-secondary" : ""}`}
                       aria-sort={
                         sort.key === c.key ? (sort.desc ? "descending" : "ascending") : "none"
                       }
@@ -168,112 +218,188 @@ export default function VN30() {
                       </button>
                     </th>
                   ))}
+                  <th className="col-toggle">
+                    <span className="sr-only">Chi tiết</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((x) => (
-                  <tr key={x.ticker}>
-                    <th scope="row">
-                      <Link className="ticker-link" href={`/stock/${x.ticker}`}>
-                        {x.ticker}
-                      </Link>
-                      <div className="vn30-name">{x.name}</div>
-                    </th>
-                    <td className="muted">{x.sector ?? "—"}</td>
-                    <td title={RATING_HINT}>
-                      {hasAnalysis(x) ? ratingLabel(x.rating) : <span className="muted">Chưa có đánh giá</span>}
-                      {x.status === "stale" && <div className="vn30-name">dữ liệu cũ</div>}
-                    </td>
-                    <td className="numeric">{number(x.price, 0)}</td>
-                    <td className="numeric">{number(x.target_base, 0)}</td>
-                    <td className="numeric">
-                      {x.confidence === "THẤP" ? (
-                        <span
-                          className="muted"
-                          title="Độ tin cậy thấp: quá ít cách tính hợp lệ hoặc kết quả lệch xa giá. Không dùng để kết luận đắt hay rẻ."
-                        >
-                          Chưa đủ căn cứ
-                          <div className="vn30-name">({percent(x.upside)})</div>
-                        </span>
-                      ) : (
-                        <>
-                          <Change value={x.upside} digits={1} pill />
-                          {isLargeGap(x.upside) && <GapFlag />}
-                        </>
+                {shown.map((x) => {
+                  const open = expanded.has(x.ticker);
+                  const low = x.confidence === "THẤP";
+                  return (
+                    <Fragment key={x.ticker}>
+                      <tr className={open ? "is-open" : ""}>
+                        <th scope="row">
+                          <Link className="ticker-link" href={`/stock/${x.ticker}`}>
+                            {x.ticker}
+                          </Link>
+                          <div className="vn30-name">{x.name}</div>
+                          <div className="vn30-sub">{x.sector ?? "—"}</div>
+                        </th>
+                        <td>
+                          {hasAnalysis(x) ? (
+                            <RatingPill code={x.rating} small />
+                          ) : (
+                            <span className="muted">Chưa có đánh giá</span>
+                          )}
+                          <div className="vn30-sub">
+                            tin cậy {x.confidence ? x.confidence.toLowerCase() : "—"}
+                            {x.status === "stale" ? " · dữ liệu cũ" : ""}
+                          </div>
+                        </td>
+                        <td className="numeric">{number(x.price, 0)}</td>
+                        <td className="numeric">{number(x.target_base, 0)}</td>
+                        <td className="numeric">
+                          {low ? (
+                            <span
+                              className="muted"
+                              title="Độ tin cậy thấp: quá ít cách tính hợp lệ hoặc kết quả lệch xa giá. Không dùng để kết luận đắt hay rẻ."
+                            >
+                              Chưa đủ căn cứ
+                            </span>
+                          ) : (
+                            <div className="gap-cell">
+                              <span className="gap-value">
+                                {signed(x.upside)}
+                                {isLargeGap(x.upside) && <GapFlag />}
+                              </span>
+                              <PriceRuler
+                                price={x.price}
+                                bear={x.target_bear}
+                                base={x.target_base}
+                                bull={x.target_bull}
+                                width={128}
+                              />
+                            </div>
+                          )}
+                        </td>
+                        <td className="numeric col-secondary">{percent(x.volatility)}</td>
+                        <td className="numeric col-secondary">{percent(x.max_drawdown)}</td>
+                        <td className="numeric col-secondary">
+                          <Change value={x.return_1m} digits={1} />
+                          <div className="vn30-sub">
+                            VN-Index <Change value={x.benchmark_1m} digits={1} />
+                          </div>
+                        </td>
+                        <td className="col-toggle">
+                          <button
+                            type="button"
+                            className="row-toggle"
+                            aria-expanded={open}
+                            aria-label={`${open ? "Ẩn" : "Xem"} chỉ số rủi ro của ${x.ticker}`}
+                            onClick={() => toggle(x.ticker)}
+                          >
+                            {open ? "▴" : "▾"}
+                          </button>
+                        </td>
+                      </tr>
+                      {open && (
+                        <tr className="vn30-more">
+                          <td colSpan={COLUMNS.length + 1}>
+                            <dl>
+                              <div>
+                                <dt>Biến động/năm</dt>
+                                <dd>{percent(x.volatility)}</dd>
+                              </div>
+                              <div>
+                                <dt>Giảm sâu nhất 1 năm</dt>
+                                <dd>{percent(x.max_drawdown)}</dd>
+                              </div>
+                              <div>
+                                <dt>1 tháng</dt>
+                                <dd>
+                                  <Change value={x.return_1m} digits={1} /> · VN-Index{" "}
+                                  <Change value={x.benchmark_1m} digits={1} />
+                                </dd>
+                              </div>
+                            </dl>
+                          </td>
+                        </tr>
                       )}
-                    </td>
-                    <td>{x.confidence ? x.confidence.toLowerCase() : "—"}</td>
-                    <td className="numeric">{percent(x.volatility)}</td>
-                    <td className="numeric negative">{percent(x.max_drawdown)}</td>
-                    <td className="numeric">
-                      <Change value={x.return_1m} digits={1} />
-                      <div className="vn30-name">
-                        VN-Index <Change value={x.benchmark_1m} digits={1} />
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-          {/* Phones: one card per stock instead of a 10-column table. */}
+          {/* Phones: one card per stock instead of a table. */}
           <ul className="vn30-cards">
-            {rows.map((x) => (
-              <li key={x.ticker}>
-                <Link href={`/stock/${x.ticker}`} className="vn30-card">
-                  <div className="vn30-card-head">
-                    <strong>{x.ticker}</strong>
-                    <span className="muted">{x.sector ?? "—"}</span>
-                  </div>
-                  <div className="vn30-name">{x.name}</div>
-                  <div className="vn30-card-rating">
-                    {hasAnalysis(x) ? ratingLabel(x.rating) : <span className="muted">Chưa có đánh giá</span>}
-                    {x.status === "stale" && <span className="muted"> · dữ liệu cũ</span>}
-                  </div>
-                  <dl>
-                    <div>
-                      <dt>Giá / hợp lý</dt>
-                      <dd>
-                        {number(x.price, 0)} / {number(x.target_base, 0)}
-                      </dd>
+            {shown.map((x) => {
+              const low = x.confidence === "THẤP";
+              return (
+                <li key={x.ticker}>
+                  <Link href={`/stock/${x.ticker}`} className="vn30-card">
+                    <div className="vn30-card-head">
+                      <strong>{x.ticker}</strong>
+                      {hasAnalysis(x) ? (
+                        <RatingPill code={x.rating} small />
+                      ) : (
+                        <span className="muted">Chưa có đánh giá</span>
+                      )}
                     </div>
-                    <div>
-                      <dt>Chênh lệch</dt>
-                      <dd>
-                        {x.confidence === "THẤP" ? (
+                    <div className="vn30-name">
+                      {x.name} · {x.sector ?? "—"}
+                    </div>
+                    <div className="vn30-card-price">
+                      <span>
+                        {number(x.price, 0)}{" "}
+                        <span className="muted">/ hợp lý {number(x.target_base, 0)}</span>
+                      </span>
+                      <strong className="gap-value">
+                        {low ? (
                           <span className="muted">Chưa đủ căn cứ</span>
                         ) : (
                           <>
-                            <Change value={x.upside} digits={1} />
+                            {signed(x.upside)}
                             {isLargeGap(x.upside) && <GapFlag />}
                           </>
                         )}
-                      </dd>
+                      </strong>
                     </div>
-                    <div>
-                      <dt>Độ tin cậy</dt>
-                      <dd>{x.confidence ? x.confidence.toLowerCase() : "—"}</dd>
-                    </div>
-                    <div>
-                      <dt>Biến động/năm</dt>
-                      <dd>{percent(x.volatility)}</dd>
-                    </div>
-                    <div>
-                      <dt>Giảm sâu nhất</dt>
-                      <dd className="negative">{percent(x.max_drawdown)}</dd>
-                    </div>
-                    <div>
-                      <dt>1 tháng</dt>
-                      <dd>
-                        <Change value={x.return_1m} digits={1} />
-                      </dd>
-                    </div>
-                  </dl>
-                </Link>
-              </li>
-            ))}
+                    {!low && (
+                      <PriceRuler
+                        price={x.price}
+                        bear={x.target_bear}
+                        base={x.target_base}
+                        bull={x.target_bull}
+                        width={260}
+                      />
+                    )}
+                    <dl>
+                      <div>
+                        <dt>Tin cậy</dt>
+                        <dd>{x.confidence ? x.confidence.toLowerCase() : "—"}</dd>
+                      </div>
+                      <div>
+                        <dt>Biến động/năm</dt>
+                        <dd>{percent(x.volatility)}</dd>
+                      </div>
+                      <div>
+                        <dt>Giảm sâu nhất</dt>
+                        <dd>{percent(x.max_drawdown)}</dd>
+                      </div>
+                      <div>
+                        <dt>1 tháng</dt>
+                        <dd>
+                          <Change value={x.return_1m} digits={1} />
+                        </dd>
+                      </div>
+                    </dl>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-          {rows.some((x) => x.confidence !== "THẤP" && isLargeGap(x.upside)) && (
+          <div className="vn30-legend">
+            <PriceRuler price={100} bear={92} base={120} bull={140} width={120} />
+            <span>
+              Thước giá: dải nhạt là khoảng bi quan–lạc quan, vạch xanh là giá hợp lý
+              cơ sở, chấm đen là giá hiện tại. Màu nhãn chỉ nói vị trí giá so với giá
+              hợp lý; tăng/giảm giá dùng mũi tên ▲▼.
+            </span>
+          </div>
+          {shown.some((x) => x.confidence !== "THẤP" && isLargeGap(x.upside)) && (
             <p className="footnote">* {LARGE_GAP_NOTE}</p>
           )}
           <p className="footnote">
